@@ -108,9 +108,10 @@ mouthing and stillness between words. The script is ready:
 .venv/bin/python experiments/echospeech/demo_server.py      # http://localhost:8770
 ```
 
-It loads `models/digits_pegu_all18_both.pt` and `models/music_pegu_extra.pt` (git-ignored; the
-earlier digit model is on the release
-[digits-all18-2026-11-28](https://github.com/akapegu/sonar-hardware/releases/tag/digits-all18-2026-11-28)).
+It loads `models/digits_pegu_all18_both.pt` and `models/music_pegu_extra.pt` (git-ignored). The music
+model and the earlier digit model (`digits_pegu_all18_extra.pt`, key-press clips only) are on the release
+[digits-all18-2026-11-28](https://github.com/akapegu/sonar-hardware/releases/tag/digits-all18-2026-11-28):
+`mkdir -p models && gh release download digits-all18-2026-11-28 -D models`.
 
 | Key | Action |
 |---|---|
