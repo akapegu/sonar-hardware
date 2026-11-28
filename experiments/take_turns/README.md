@@ -8,7 +8,7 @@ to a new person and device anyway, so we train our own and can choose the signal
 **What.** Both speakers play the official 18–28 kHz chirp, taking turns: speaker 0 on even 5 ms
 frames, speaker 1 on odd frames. The first 2 s are speaker 0 only, which tells the Mac which frames
 belong to which speaker. Each path updates 100 times a second instead of 200, still far faster
-than lip movements. The official SoniSpeech mode (`sonispeech_mode/`) is unchanged.
+than lip movements. The official SoniSpeech mode (`firmware/sonispeech_mode/`) is unchanged.
 
 **Files.**
 

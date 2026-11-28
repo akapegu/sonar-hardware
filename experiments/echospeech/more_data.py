@@ -51,6 +51,8 @@ def main():
                 D[f"{person}/{name}"] = list(zip(c, l))
     def pick(person, prefixes):
         names = sorted(n for n in S if n.startswith(person + "/"))
+        if prefixes == ["none"]:  # new-wearer-only baseline: no sessions from the base person
+            return []
         return names if prefixes == ["all"] else [next(n for n in names if n.split("/")[1].startswith(p)) for p in prefixes]
     base, new = pick(args.person, args.base), pick(newp, args.new)
     base = [n for n in base if n not in new]
@@ -58,9 +60,11 @@ def main():
     pairs = lambda names: [p for n in names for p in S[n]]  # noqa: E731
     res = {}
     t0 = time.time()
-    net, scale = train_model(pairs(base), classes, args, dev, args.seed)
-    res[0] = [accuracy(net, scale, TEST[h], classes, dev) for h in new]
-    print(f"{len(base)} sessions (+0 new): " + "  ".join(f"{h.split('/')[1][:3]} {a * 100:5.1f}%" for h, a in zip(new, res[0]))
+    if base:
+        net, scale = train_model(pairs(base), classes, args, dev, args.seed)
+        res[0] = [accuracy(net, scale, TEST[h], classes, dev) for h in new]
+    if base:
+        print(f"{len(base)} sessions (+0 new): " + "  ".join(f"{h.split('/')[1][:3]} {a * 100:5.1f}%" for h, a in zip(new, res[0]))
           + f"  ({time.time() - t0:.0f} s)", flush=True)
     for k in range(1, len(new)):
         res[k] = []

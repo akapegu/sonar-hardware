@@ -1,5 +1,5 @@
 // EXPERIMENT take_turns (2026-11-26): copy of sonispeech_mode with a take-turns mode added.
-// The official SoniSpeech mode (sonispeech_mode/) is unchanged. With 'T', 1 both speakers play the
+// The official SoniSpeech mode (firmware/sonispeech_mode/) is unchanged. With 'T', 1 both speakers play the
 // official 18-28 kHz chirp on alternate 5 ms frames (speaker 0 even, speaker 1 odd), because our
 // speakers are ~23 dB weaker at 29-39 kHz. See experiments/take_turns/README.md.
 //

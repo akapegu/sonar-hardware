@@ -191,7 +191,7 @@ help, which showed the problem was the clock at the far end, not data timing.
 Fix: a **47 Ω series resistor** from the Teensy pin 21 row to mic 2's CLK wire, placed at the
 Teensy end; mic 1's CLK stays direct. With it, both mics are clean (about −80 dB, 5–45 kHz,
 quiet room) at drive strength 6 (chip default, SPEED 2), stable over 10 s; strength 4 also
-works with less margin. Re-run `tools/pad_scan.py` (needs speaker_sweep, speaker disconnected)
+works with less margin. Re-run `tools/pad_scan.py` (needs firmware/speaker_sweep, speaker disconnected)
 whenever the mic wiring changes, e.g. on the glasses.
 
 ### Amps moved to their own clock pins (2026-11-26)
@@ -246,7 +246,7 @@ parts.
 
 ### Speaker alone vs through the amp (2026-11-26)
 
-`tone_direct/` drives the same speaker straight from Teensy pins 14/15 through 1.5 kΩ (opposite
+`firmware/tone_direct/` drives the same speaker straight from Teensy pins 14/15 through 1.5 kΩ (opposite
 phase, no DC, ~0.1 mW), bypassing the amp; `tools/tone_direct_test.py` compares it with the amp
 sweep. Relative to 20 kHz (mic 1 / mic 2):
 
@@ -265,7 +265,7 @@ DAC/amp for the top few kHz. First check whether the current band still gives us
 
 ### SoniSpeech mode: first run and listening test (2026-11-26)
 
-`sonispeech_mode/` plays the dataset's own chirps (copied from the local dataset with
+`firmware/sonispeech_mode/` plays the dataset's own chirps (copied from the local dataset with
 `tools/make_tx_header.py` into a git-ignored header): amp A 18→28 kHz, amp B 29→39 kHz, 500
 samples each, back to back. `tools/sonispeech_capture.py` saves 100 kHz 2-channel int16 WAVs (the
 dataset format) and re-implements the official echo-profile steps. With amp A only, the direct

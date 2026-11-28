@@ -7,33 +7,42 @@ echoes to a Mac over USB.
 The decoding software (a SoniSpeech reproduction) is in
 [akapegu/sonar-glasses](https://github.com/akapegu/sonar-glasses).
 
-**Status (2026-11-28):** the rig is mounted on a glasses frame. With split bands (speaker 0 at
-18–24 kHz, speaker 1 at 25–31 kHz) silent speech shows on all four echo paths (see
-[Recorded signals](#recorded-signals)). The trained SoniSpeech model does not transfer to a new
-wearer and device, so the demo follows EchoSpeech: a recogniser trained on the wearer's own data.
-**Silent digits work: 90.8% on unseen sessions (one wearer, 14 sessions), with a hands-free live
-demo**; Nine is the weak digit (42% recall, heard as Eight or Six). Results, confusion matrix and
-how to run it: [experiments/echospeech](experiments/echospeech#digit-recognition-results-so-far-one-wearer-silent-digits-zeronine).
-Every measurement is in [docs/rig-handoff.md](docs/rig-handoff.md).
+**Status (2026-11-29):** the rig is mounted on a glasses frame and recognises silently mouthed words
+for one wearer. On sessions it never saw, with the glasses taken off and put back on in between:
+
+| Word set | Accuracy (key-press cut) | Hands-free |
+|---|---|---|
+| Digits, Zero–Nine (18 sessions) | **94.0%** | 82.5% |
+| Music commands: Play, Stop, Resume, Pause, Previous, Next, Volume (6 sessions) | **98.8%** | 85.2% |
+
+The live demo switches between both sets and has a scored test mode. The SoniSpeech model does not
+transfer to a new wearer and device, so the recogniser follows EchoSpeech and is trained on the
+wearer's own short sessions. A second wearer's sessions did not yet give a valid result (too little
+mouth movement in the echo). Results, demo and how to run it: [experiments/echospeech](experiments/echospeech).
+Every hardware measurement is in [docs/rig-handoff.md](docs/rig-handoff.md).
 
 ## Contents
 
 | Path | What it is |
 |---|---|
-| [docs/wiring.html](docs/wiring.html) | Complete wiring diagram (current bench: separate mic/amp clocks, every resistor, pin map) |
-| [docs/rig-handoff.md](docs/rig-handoff.md) | Parts, datasheet links, verified limits, wiring, signal plan, safety rules, bring-up order, open decisions |
-| [blink_test/](blink_test/) | Upload sanity check: blinks the onboard LED (pin 13 only) |
-| [mic_capture/](mic_capture/) | Experiment 1 firmware: clocks both PDM mics (1.6 MHz start-up, then 3.2 MHz) and streams raw bits over USB. Produces no audio. |
-| [tools/mic_capture.py](tools/mic_capture.py) | Mac side: records, checks clock/data health per mic, saves `captures/*.npz` + `.wav`, plots spectra |
-| [speaker_sweep/](speaker_sweep/) | 15–45 kHz sweep on amp A (safety-capped), mics recording; amps on their own clock (SAI2, pins 4/3/2) |
-| [tone_direct/](tone_direct/) | Diagnostic: drives a speaker straight from pins 14/15 through 1.5 kΩ, bypassing the amp |
-| [sonispeech_mode/](sonispeech_mode/) | The dataset's chirps on both amps (18–28 kHz on A, 29–39 kHz on B), level and channel commands from the Mac |
+| [experiments/echospeech/](experiments/echospeech/) | **Silent command recognition**: collection page, training, evaluation, live demo, results |
+| [experiments/split_bands/](experiments/split_bands/) | Current firmware and signal plan: speaker 0 at 18–24 kHz, speaker 1 at 25–31 kHz, both mics |
+| [experiments/take_turns/](experiments/take_turns/) | Earlier signal plan: the speakers take turns |
+| [docs/wiring.html](docs/wiring.html) | Complete wiring diagram (separate mic/amp clocks, every resistor, pin map) |
+| [docs/rig-handoff.md](docs/rig-handoff.md) | Parts, datasheet links, verified limits, wiring, signal plan, safety rules, bring-up order |
+| [firmware/blink_test/](firmware/blink_test/) | Upload sanity check: blinks the onboard LED (pin 13 only) |
+| [firmware/mic_capture/](firmware/mic_capture/) | Clocks both PDM mics (1.6 MHz start-up, then 3.2 MHz) and streams raw bits over USB. No audio. |
+| [firmware/speaker_sweep/](firmware/speaker_sweep/) | 15–45 kHz sweep on amp A (safety-capped) with the mics recording |
+| [firmware/tone_direct/](firmware/tone_direct/) | Diagnostic: drives a speaker straight from pins 14/15 through 1.5 kΩ, bypassing the amp |
+| [firmware/sonispeech_mode/](firmware/sonispeech_mode/) | The SoniSpeech dataset's own chirps on both amps (18–28 / 29–39 kHz) |
+| [tools/mic_capture.py](tools/mic_capture.py) | Records the mics, checks clock/data health per mic, saves `captures/*.npz` + `.wav` (shared helpers) |
 | [tools/sweep_measure.py](tools/sweep_measure.py) | Speaker→mic frequency response by synchronous averaging of the sweep |
-| [tools/sonispeech_capture.py](tools/sonispeech_capture.py) | SoniSpeech-mode recording: dataset-format WAV, official-style echo profiles, optional enhanced movement picture |
+| [tools/sonispeech_capture.py](tools/sonispeech_capture.py) | SoniSpeech-mode recording: dataset-format WAV and official-style echo profiles |
 | [tools/make_tx_header.py](tools/make_tx_header.py) | Copies the official chirps from a local dataset into a git-ignored firmware header |
 | [tools/make_figures.py](tools/make_figures.py) | Regenerates the figures below from local recordings |
 | [tools/run_model.py](tools/run_model.py) | Runs the trained SoniSpeech model (software repo) on a rig recording |
-| [experiments/](experiments/) | take_turns, split_bands (current signal plan), echospeech (silent digit recognition: collection page, training, evaluation, live demo) |
+
+Recordings (`captures/`) and trained models (`models/`) are git-ignored.
 
 ## Recorded signals
 
@@ -74,15 +83,15 @@ arduino-cli config add board_manager.additional_urls https://www.pjrc.com/teensy
 arduino-cli core update-index && arduino-cli core install teensy:avr
 
 arduino-cli board list                      # Teensy shows as usb:<id>, FQBN teensy:avr:teensy40
-arduino-cli compile --fqbn teensy:avr:teensy40 blink_test
-arduino-cli upload  --fqbn teensy:avr:teensy40 -p usb:<id> blink_test
+arduino-cli compile --fqbn teensy:avr:teensy40 firmware/blink_test
+arduino-cli upload  --fqbn teensy:avr:teensy40 -p usb:<id> firmware/blink_test
 ```
 
 ### Mic test (Experiment 1)
 
 ```sh
 python3 -m venv --system-site-packages .venv && .venv/bin/pip install pyserial   # once
-arduino-cli upload --fqbn teensy:avr:teensy40 -p usb:<id> mic_capture
+arduino-cli upload --fqbn teensy:avr:teensy40 -p usb:<id> firmware/mic_capture
 .venv/bin/python tools/mic_capture.py -s 10      # jingle keys near the mics while it records
 ```
 

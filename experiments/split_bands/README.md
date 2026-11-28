@@ -28,7 +28,7 @@ contrast (speaking vs still):
 
 Speaker 1 goes from no speech to a clear pattern, and speaker 0 loses nothing to the narrower band,
 so all four paths carry speech. **Decision: split bands for the demo data collection** (our own
-model; the official mode stays in `sonispeech_mode/` for dataset-matched work).
+model; the official mode stays in `firmware/sonispeech_mode/` for dataset-matched work).
 
 **Repeat runs (same session).** 10 s of silent counting each; the last two without spoken cues
 (`--auto`), which removed the wearer's reaction to the voice and gave the cleanest quiet baseline.
