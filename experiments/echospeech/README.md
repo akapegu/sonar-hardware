@@ -28,6 +28,7 @@ on again (leave-one-session-out). Each session is 30 silent takes (each digit ×
 | More data, EchoSpeech augmentation ([more_data.py](more_data.py)) | s02–s07 + 0 / 1 / 2 / 3 of s09–s12 | each of s09–s12 | 65.8 / 89.2 / 89.2 / **95.0%** |
 | More data, `--aug extra` | same | same | **86.7** / 90.8 / 91.7 / 94.2% |
 | After re-soldering the speakers ([per_digit.py](per_digit.py)) | all other 13 sessions | each of s14–s17 | **90.8%** (83/97/90/93%) |
+| Mics and speakers moved, plus Nine/Eight/Six sessions | all other 17 sessions | s18–s20 (Nine/Eight/Six ×6), s21 (all digits) | **92.9%** (89/94/100/90%) |
 
 Lessons: a small change in the setup (the wire fix, re-wearing) costs a lot until one session from
 the new setup is in training; the re-wearing augmentation recovers most of it without new data.
@@ -51,8 +52,17 @@ Per digit after the re-solder (s14–s17 held out, 12 takes per digit; rows = mo
 | Eight | | | | | | | | | **12** | | 100% | 75% |
 | Nine | | | | | | | 3 | | 4 | **5** | **42%** | 100% |
 
-Nine is the weak digit (heard as Eight or Six); the next step is two short Nine/Eight/Six sessions
-(the collection page has that preset).
+Nine was the weak digit (heard as Eight or Six). After the mics and speakers were moved, three short
+Nine/Eight/Six sessions (s18–s20) and one full digit session (s21) were recorded. Held out one at a time
+(training on all 17 other sessions; [results/per_digit_s18-s21.json](results/per_digit_s18-s21.json)):
+
+| | Eight | Nine | Six | others (3 takes each, s21 only) |
+|---|---|---|---|---|
+| recall | 100% (21/21) | **86%** (18/21, was 42%) | 95% (20/21) | Zero, Two, Four, Five, Seven 3/3; One 2/3, Three 2/3 |
+| precision | 91% | 95% | 95% | |
+
+Nine is now heard as Eight twice and as Two once. The old 14-session model managed 62 of 84 live on the
+same takes while they were recorded. The demo model `digits_pegu_all18_extra.pt` is trained on all 18 sessions.
 
 ### Running it
 
