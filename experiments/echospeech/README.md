@@ -79,7 +79,9 @@ word, its confidence and top 3, and a running digit sequence. **t** turns on tes
 each digit twice in random order and scores every answer), **x** discards a stray trigger, **space**
 is a manual take. Replayed on s09–s12 the word detector found 118 of 120 takes. Demo runs are saved
 to `captures/demo/` (outside the training set). `collect_server.py --model …` shows the model's
-guess after every take while collecting. Models and recordings are git-ignored.
+guess after every take while collecting. Models and recordings are git-ignored; the current demo model is
+attached to the release [digits-all18-2026-11-28](https://github.com/akapegu/sonar-hardware/releases/tag/digits-all18-2026-11-28)
+(`mkdir -p models && gh release download digits-all18-2026-11-28 -D models`).
 
 ## Collecting
 
