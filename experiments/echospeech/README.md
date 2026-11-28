@@ -82,6 +82,19 @@ The detector finds word starts well (median 0.1 s before the key press) but a qu
 trained on both cuts. **For a scored demo, use manual takes (space before and after the word): that
 cut matches training.** Hands-free works but expect about 80%.
 
+### Music commands (Play, Stop, Resume, Pause, Previous, Next, Volume)
+
+Six sessions (s22–s27, each command ×4), each held out in turn, trained on the other five with both
+cuts (`per_digit.py --set music --train-cut both`; [results/per_digit_music_press.json](results/per_digit_music_press.json),
+[results/per_digit_music_auto.json](results/per_digit_music_auto.json)):
+
+| Test cut | Accuracy | Per command |
+|---|---|---|
+| key press | **98.8%** (166/168) | all 100% except Resume and Stop 96% (each once heard as Volume) |
+| detector (hands-free) | **85.2%** (138/162 found) | Next 71%, Play 77%, Pause/Previous/Stop 87–88%, Resume 91%, Volume 96% |
+
+Demo model: `models/music_pegu_extra.pt` (all six sessions, both cuts).
+
 ### Running it
 
 ```bash

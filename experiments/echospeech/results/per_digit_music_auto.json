@@ -1,0 +1,974 @@
+[
+{
+"session": "s22_20261129_023418",
+"true": "Resume",
+"pred": "Resume",
+"conf": 0.9386410713195801
+},
+{
+"session": "s22_20261129_023418",
+"true": "Stop",
+"pred": "Stop",
+"conf": 0.8449233770370483
+},
+{
+"session": "s22_20261129_023418",
+"true": "Resume",
+"pred": "Resume",
+"conf": 0.9336351156234741
+},
+{
+"session": "s22_20261129_023418",
+"true": "Next",
+"pred": "Resume",
+"conf": 0.43578705191612244
+},
+{
+"session": "s22_20261129_023418",
+"true": "Resume",
+"pred": "Resume",
+"conf": 0.927619218826294
+},
+{
+"session": "s22_20261129_023418",
+"true": "Previous",
+"pred": "Previous",
+"conf": 0.8842569589614868
+},
+{
+"session": "s22_20261129_023418",
+"true": "Previous",
+"pred": "Previous",
+"conf": 0.9389683604240417
+},
+{
+"session": "s22_20261129_023418",
+"true": "Stop",
+"pred": "Stop",
+"conf": 0.9028050303459167
+},
+{
+"session": "s22_20261129_023418",
+"true": "Volume",
+"pred": "Volume",
+"conf": 0.887332558631897
+},
+{
+"session": "s22_20261129_023418",
+"true": "Next",
+"pred": "Next",
+"conf": 0.7679515480995178
+},
+{
+"session": "s22_20261129_023418",
+"true": "Stop",
+"pred": "Stop",
+"conf": 0.9200879335403442
+},
+{
+"session": "s22_20261129_023418",
+"true": "Play",
+"pred": "Play",
+"conf": 0.840715765953064
+},
+{
+"session": "s22_20261129_023418",
+"true": "Resume",
+"pred": "Resume",
+"conf": 0.9091722965240479
+},
+{
+"session": "s22_20261129_023418",
+"true": "Stop",
+"pred": "Stop",
+"conf": 0.8871811032295227
+},
+{
+"session": "s22_20261129_023418",
+"true": "Play",
+"pred": "Play",
+"conf": 0.9256823062896729
+},
+{
+"session": "s22_20261129_023418",
+"true": "Next",
+"pred": "Next",
+"conf": 0.5676957368850708
+},
+{
+"session": "s22_20261129_023418",
+"true": "Play",
+"pred": "Pause",
+"conf": 0.2279382199048996
+},
+{
+"session": "s22_20261129_023418",
+"true": "Volume",
+"pred": "Volume",
+"conf": 0.7945014834403992
+},
+{
+"session": "s22_20261129_023418",
+"true": "Previous",
+"pred": "Volume",
+"conf": 0.45030397176742554
+},
+{
+"session": "s22_20261129_023418",
+"true": "Play",
+"pred": "Play",
+"conf": 0.9060007333755493
+},
+{
+"session": "s22_20261129_023418",
+"true": "Pause",
+"pred": "Pause",
+"conf": 0.9246876239776611
+},
+{
+"session": "s22_20261129_023418",
+"true": "Pause",
+"pred": "Pause",
+"conf": 0.907463014125824
+},
+{
+"session": "s22_20261129_023418",
+"true": "Pause",
+"pred": "Pause",
+"conf": 0.8700419664382935
+},
+{
+"session": "s22_20261129_023418",
+"true": "Volume",
+"pred": "Volume",
+"conf": 0.6203866004943848
+},
+{
+"session": "s22_20261129_023418",
+"true": "Volume",
+"pred": "Volume",
+"conf": 0.6208747029304504
+},
+{
+"session": "s22_20261129_023418",
+"true": "Pause",
+"pred": "Pause",
+"conf": 0.846462607383728
+},
+{
+"session": "s22_20261129_023418",
+"true": "Next",
+"pred": "Next",
+"conf": 0.9173036813735962
+},
+{
+"session": "s23_20261129_023551",
+"true": "Resume",
+"pred": "Resume",
+"conf": 0.9361441731452942
+},
+{
+"session": "s23_20261129_023551",
+"true": "Pause",
+"pred": "Pause",
+"conf": 0.9527913928031921
+},
+{
+"session": "s23_20261129_023551",
+"true": "Resume",
+"pred": "Resume",
+"conf": 0.9354583024978638
+},
+{
+"session": "s23_20261129_023551",
+"true": "Pause",
+"pred": "Pause",
+"conf": 0.9319334626197815
+},
+{
+"session": "s23_20261129_023551",
+"true": "Previous",
+"pred": "Previous",
+"conf": 0.8888657093048096
+},
+{
+"session": "s23_20261129_023551",
+"true": "Pause",
+"pred": "Previous",
+"conf": 0.5685632824897766
+},
+{
+"session": "s23_20261129_023551",
+"true": "Next",
+"pred": "Next",
+"conf": 0.7430002689361572
+},
+{
+"session": "s23_20261129_023551",
+"true": "Resume",
+"pred": "Next",
+"conf": 0.7430002689361572
+},
+{
+"session": "s23_20261129_023551",
+"true": "Stop",
+"pred": "Stop",
+"conf": 0.875676691532135
+},
+{
+"session": "s23_20261129_023551",
+"true": "Play",
+"pred": "Play",
+"conf": 0.932993471622467
+},
+{
+"session": "s23_20261129_023551",
+"true": "Previous",
+"pred": "Previous",
+"conf": 0.924228847026825
+},
+{
+"session": "s23_20261129_023551",
+"true": "Previous",
+"pred": "Previous",
+"conf": 0.8529398441314697
+},
+{
+"session": "s23_20261129_023551",
+"true": "Stop",
+"pred": "Stop",
+"conf": 0.7958530783653259
+},
+{
+"session": "s23_20261129_023551",
+"true": "Previous",
+"pred": "Previous",
+"conf": 0.9282554984092712
+},
+{
+"session": "s23_20261129_023551",
+"true": "Resume",
+"pred": "Resume",
+"conf": 0.9092012643814087
+},
+{
+"session": "s23_20261129_023551",
+"true": "Play",
+"pred": "Play",
+"conf": 0.944378674030304
+},
+{
+"session": "s23_20261129_023551",
+"true": "Volume",
+"pred": "Volume",
+"conf": 0.8650515079498291
+},
+{
+"session": "s23_20261129_023551",
+"true": "Volume",
+"pred": "Volume",
+"conf": 0.5912079215049744
+},
+{
+"session": "s23_20261129_023551",
+"true": "Play",
+"pred": "Volume",
+"conf": 0.46317997574806213
+},
+{
+"session": "s23_20261129_023551",
+"true": "Play",
+"pred": "Play",
+"conf": 0.9186683893203735
+},
+{
+"session": "s23_20261129_023551",
+"true": "Stop",
+"pred": "Pause",
+"conf": 0.8141953349113464
+},
+{
+"session": "s23_20261129_023551",
+"true": "Pause",
+"pred": "Pause",
+"conf": 0.8141953349113464
+},
+{
+"session": "s23_20261129_023551",
+"true": "Stop",
+"pred": "Stop",
+"conf": 0.8962261080741882
+},
+{
+"session": "s23_20261129_023551",
+"true": "Next",
+"pred": "Next",
+"conf": 0.9156057834625244
+},
+{
+"session": "s23_20261129_023551",
+"true": "Next",
+"pred": "Volume",
+"conf": 0.560936450958252
+},
+{
+"session": "s23_20261129_023551",
+"true": "Volume",
+"pred": "Volume",
+"conf": 0.560936450958252
+},
+{
+"session": "s23_20261129_023551",
+"true": "Next",
+"pred": "Next",
+"conf": 0.9338235855102539
+},
+{
+"session": "s24_20261129_023834",
+"true": "Pause",
+"pred": "Pause",
+"conf": 0.8826754093170166
+},
+{
+"session": "s24_20261129_023834",
+"true": "Stop",
+"pred": "Stop",
+"conf": 0.4586436450481415
+},
+{
+"session": "s24_20261129_023834",
+"true": "Previous",
+"pred": "Previous",
+"conf": 0.2858009934425354
+},
+{
+"session": "s24_20261129_023834",
+"true": "Play",
+"pred": "Play",
+"conf": 0.8181732892990112
+},
+{
+"session": "s24_20261129_023834",
+"true": "Volume",
+"pred": "Volume",
+"conf": 0.8782853484153748
+},
+{
+"session": "s24_20261129_023834",
+"true": "Stop",
+"pred": "Volume",
+"conf": 0.8099926710128784
+},
+{
+"session": "s24_20261129_023834",
+"true": "Stop",
+"pred": "Stop",
+"conf": 0.534275472164154
+},
+{
+"session": "s24_20261129_023834",
+"true": "Previous",
+"pred": "Previous",
+"conf": 0.8997446298599243
+},
+{
+"session": "s24_20261129_023834",
+"true": "Next",
+"pred": "Next",
+"conf": 0.7184316515922546
+},
+{
+"session": "s24_20261129_023834",
+"true": "Previous",
+"pred": "Previous",
+"conf": 0.9241148233413696
+},
+{
+"session": "s24_20261129_023834",
+"true": "Volume",
+"pred": "Volume",
+"conf": 0.9503211379051208
+},
+{
+"session": "s24_20261129_023834",
+"true": "Volume",
+"pred": "Volume",
+"conf": 0.8033066391944885
+},
+{
+"session": "s24_20261129_023834",
+"true": "Resume",
+"pred": "Resume",
+"conf": 0.4669899642467499
+},
+{
+"session": "s24_20261129_023834",
+"true": "Next",
+"pred": "Next",
+"conf": 0.8315256834030151
+},
+{
+"session": "s24_20261129_023834",
+"true": "Resume",
+"pred": "Resume",
+"conf": 0.8863531947135925
+},
+{
+"session": "s24_20261129_023834",
+"true": "Play",
+"pred": "Resume",
+"conf": 0.5832020044326782
+},
+{
+"session": "s24_20261129_023834",
+"true": "Volume",
+"pred": "Volume",
+"conf": 0.7915270328521729
+},
+{
+"session": "s24_20261129_023834",
+"true": "Play",
+"pred": "Play",
+"conf": 0.947420060634613
+},
+{
+"session": "s24_20261129_023834",
+"true": "Resume",
+"pred": "Resume",
+"conf": 0.9563044309616089
+},
+{
+"session": "s24_20261129_023834",
+"true": "Pause",
+"pred": "Pause",
+"conf": 0.8580427765846252
+},
+{
+"session": "s24_20261129_023834",
+"true": "Stop",
+"pred": "Stop",
+"conf": 0.8053007125854492
+},
+{
+"session": "s24_20261129_023834",
+"true": "Next",
+"pred": "Stop",
+"conf": 0.7681134343147278
+},
+{
+"session": "s24_20261129_023834",
+"true": "Resume",
+"pred": "Resume",
+"conf": 0.9433357119560242
+},
+{
+"session": "s24_20261129_023834",
+"true": "Play",
+"pred": "Play",
+"conf": 0.9321991205215454
+},
+{
+"session": "s24_20261129_023834",
+"true": "Next",
+"pred": "Next",
+"conf": 0.7006509304046631
+},
+{
+"session": "s24_20261129_023834",
+"true": "Previous",
+"pred": "Previous",
+"conf": 0.8638985753059387
+},
+{
+"session": "s24_20261129_023834",
+"true": "Pause",
+"pred": "Pause",
+"conf": 0.8669244647026062
+},
+{
+"session": "s24_20261129_023834",
+"true": "Pause",
+"pred": "Pause",
+"conf": 0.8669244647026062
+},
+{
+"session": "s25_20261129_024002",
+"true": "Previous",
+"pred": "Previous",
+"conf": 0.8911150693893433
+},
+{
+"session": "s25_20261129_024002",
+"true": "Play",
+"pred": "Play",
+"conf": 0.9572681784629822
+},
+{
+"session": "s25_20261129_024002",
+"true": "Play",
+"pred": "Play",
+"conf": 0.955024778842926
+},
+{
+"session": "s25_20261129_024002",
+"true": "Volume",
+"pred": "Volume",
+"conf": 0.8336365818977356
+},
+{
+"session": "s25_20261129_024002",
+"true": "Previous",
+"pred": "Previous",
+"conf": 0.5697996616363525
+},
+{
+"session": "s25_20261129_024002",
+"true": "Next",
+"pred": "Next",
+"conf": 0.918545663356781
+},
+{
+"session": "s25_20261129_024002",
+"true": "Previous",
+"pred": "Previous",
+"conf": 0.8753149509429932
+},
+{
+"session": "s25_20261129_024002",
+"true": "Volume",
+"pred": "Volume",
+"conf": 0.9257476925849915
+},
+{
+"session": "s25_20261129_024002",
+"true": "Pause",
+"pred": "Pause",
+"conf": 0.8957720398902893
+},
+{
+"session": "s25_20261129_024002",
+"true": "Resume",
+"pred": "Resume",
+"conf": 0.7865798473358154
+},
+{
+"session": "s25_20261129_024002",
+"true": "Next",
+"pred": "Resume",
+"conf": 0.7061612606048584
+},
+{
+"session": "s25_20261129_024002",
+"true": "Previous",
+"pred": "Previous",
+"conf": 0.9495491981506348
+},
+{
+"session": "s25_20261129_024002",
+"true": "Resume",
+"pred": "Resume",
+"conf": 0.9236805438995361
+},
+{
+"session": "s25_20261129_024002",
+"true": "Resume",
+"pred": "Resume",
+"conf": 0.7900914549827576
+},
+{
+"session": "s25_20261129_024002",
+"true": "Pause",
+"pred": "Resume",
+"conf": 0.7900914549827576
+},
+{
+"session": "s25_20261129_024002",
+"true": "Next",
+"pred": "Next",
+"conf": 0.8934151530265808
+},
+{
+"session": "s25_20261129_024002",
+"true": "Play",
+"pred": "Play",
+"conf": 0.9485700130462646
+},
+{
+"session": "s25_20261129_024002",
+"true": "Volume",
+"pred": "Play",
+"conf": 0.7973917722702026
+},
+{
+"session": "s25_20261129_024002",
+"true": "Resume",
+"pred": "Resume",
+"conf": 0.6107090711593628
+},
+{
+"session": "s25_20261129_024002",
+"true": "Pause",
+"pred": "Resume",
+"conf": 0.6107090711593628
+},
+{
+"session": "s25_20261129_024002",
+"true": "Stop",
+"pred": "Stop",
+"conf": 0.8154361844062805
+},
+{
+"session": "s25_20261129_024002",
+"true": "Stop",
+"pred": "Stop",
+"conf": 0.8074595928192139
+},
+{
+"session": "s25_20261129_024002",
+"true": "Stop",
+"pred": "Volume",
+"conf": 0.4822179079055786
+},
+{
+"session": "s25_20261129_024002",
+"true": "Volume",
+"pred": "Volume",
+"conf": 0.843052864074707
+},
+{
+"session": "s25_20261129_024002",
+"true": "Next",
+"pred": "Next",
+"conf": 0.3374103605747223
+},
+{
+"session": "s25_20261129_024002",
+"true": "Pause",
+"pred": "Pause",
+"conf": 0.8950045108795166
+},
+{
+"session": "s26_20261129_024144",
+"true": "Pause",
+"pred": "Pause",
+"conf": 0.9312865138053894
+},
+{
+"session": "s26_20261129_024144",
+"true": "Play",
+"pred": "Pause",
+"conf": 0.6588258743286133
+},
+{
+"session": "s26_20261129_024144",
+"true": "Volume",
+"pred": "Volume",
+"conf": 0.7841945886611938
+},
+{
+"session": "s26_20261129_024144",
+"true": "Volume",
+"pred": "Volume",
+"conf": 0.6199653148651123
+},
+{
+"session": "s26_20261129_024144",
+"true": "Previous",
+"pred": "Previous",
+"conf": 0.8729054927825928
+},
+{
+"session": "s26_20261129_024144",
+"true": "Stop",
+"pred": "Stop",
+"conf": 0.9249022603034973
+},
+{
+"session": "s26_20261129_024144",
+"true": "Stop",
+"pred": "Stop",
+"conf": 0.8308585286140442
+},
+{
+"session": "s26_20261129_024144",
+"true": "Play",
+"pred": "Play",
+"conf": 0.8247286677360535
+},
+{
+"session": "s26_20261129_024144",
+"true": "Volume",
+"pred": "Volume",
+"conf": 0.7038800120353699
+},
+{
+"session": "s26_20261129_024144",
+"true": "Resume",
+"pred": "Volume",
+"conf": 0.7038800120353699
+},
+{
+"session": "s26_20261129_024144",
+"true": "Stop",
+"pred": "Stop",
+"conf": 0.8728094100952148
+},
+{
+"session": "s26_20261129_024144",
+"true": "Next",
+"pred": "Next",
+"conf": 0.8258015513420105
+},
+{
+"session": "s26_20261129_024144",
+"true": "Resume",
+"pred": "Resume",
+"conf": 0.7669044733047485
+},
+{
+"session": "s26_20261129_024144",
+"true": "Resume",
+"pred": "Resume",
+"conf": 0.7490056157112122
+},
+{
+"session": "s26_20261129_024144",
+"true": "Stop",
+"pred": "Stop",
+"conf": 0.9232766032218933
+},
+{
+"session": "s26_20261129_024144",
+"true": "Next",
+"pred": "Next",
+"conf": 0.6341968774795532
+},
+{
+"session": "s26_20261129_024144",
+"true": "Next",
+"pred": "Next",
+"conf": 0.5863167643547058
+},
+{
+"session": "s26_20261129_024144",
+"true": "Next",
+"pred": "Next",
+"conf": 0.5155298113822937
+},
+{
+"session": "s26_20261129_024144",
+"true": "Previous",
+"pred": "Previous",
+"conf": 0.8910496830940247
+},
+{
+"session": "s26_20261129_024144",
+"true": "Pause",
+"pred": "Pause",
+"conf": 0.9205938577651978
+},
+{
+"session": "s26_20261129_024144",
+"true": "Pause",
+"pred": "Pause",
+"conf": 0.9205938577651978
+},
+{
+"session": "s26_20261129_024144",
+"true": "Play",
+"pred": "Play",
+"conf": 0.7955405116081238
+},
+{
+"session": "s26_20261129_024144",
+"true": "Pause",
+"pred": "Pause",
+"conf": 0.6353273391723633
+},
+{
+"session": "s26_20261129_024144",
+"true": "Previous",
+"pred": "Previous",
+"conf": 0.890414297580719
+},
+{
+"session": "s26_20261129_024144",
+"true": "Resume",
+"pred": "Resume",
+"conf": 0.31216925382614136
+},
+{
+"session": "s26_20261129_024144",
+"true": "Volume",
+"pred": "Volume",
+"conf": 0.7385959625244141
+},
+{
+"session": "s26_20261129_024144",
+"true": "Previous",
+"pred": "Previous",
+"conf": 0.9402537941932678
+},
+{
+"session": "s27_20261129_024402",
+"true": "Pause",
+"pred": "Pause",
+"conf": 0.4533829689025879
+},
+{
+"session": "s27_20261129_024402",
+"true": "Play",
+"pred": "Next",
+"conf": 0.5876938700675964
+},
+{
+"session": "s27_20261129_024402",
+"true": "Next",
+"pred": "Next",
+"conf": 0.8357378244400024
+},
+{
+"session": "s27_20261129_024402",
+"true": "Resume",
+"pred": "Resume",
+"conf": 0.8637473583221436
+},
+{
+"session": "s27_20261129_024402",
+"true": "Pause",
+"pred": "Pause",
+"conf": 0.4774121940135956
+},
+{
+"session": "s27_20261129_024402",
+"true": "Next",
+"pred": "Pause",
+"conf": 0.4774121940135956
+},
+{
+"session": "s27_20261129_024402",
+"true": "Stop",
+"pred": "Stop",
+"conf": 0.37472349405288696
+},
+{
+"session": "s27_20261129_024402",
+"true": "Next",
+"pred": "Stop",
+"conf": 0.37472349405288696
+},
+{
+"session": "s27_20261129_024402",
+"true": "Play",
+"pred": "Play",
+"conf": 0.8996633887290955
+},
+{
+"session": "s27_20261129_024402",
+"true": "Volume",
+"pred": "Volume",
+"conf": 0.5036736726760864
+},
+{
+"session": "s27_20261129_024402",
+"true": "Previous",
+"pred": "Volume",
+"conf": 0.5036736726760864
+},
+{
+"session": "s27_20261129_024402",
+"true": "Resume",
+"pred": "Resume",
+"conf": 0.8526082634925842
+},
+{
+"session": "s27_20261129_024402",
+"true": "Volume",
+"pred": "Volume",
+"conf": 0.5818675756454468
+},
+{
+"session": "s27_20261129_024402",
+"true": "Stop",
+"pred": "Stop",
+"conf": 0.4665456712245941
+},
+{
+"session": "s27_20261129_024402",
+"true": "Previous",
+"pred": "Stop",
+"conf": 0.4665456712245941
+},
+{
+"session": "s27_20261129_024402",
+"true": "Play",
+"pred": "Play",
+"conf": 0.9082326889038086
+},
+{
+"session": "s27_20261129_024402",
+"true": "Stop",
+"pred": "Stop",
+"conf": 0.9378723502159119
+},
+{
+"session": "s27_20261129_024402",
+"true": "Previous",
+"pred": "Previous",
+"conf": 0.9303174018859863
+},
+{
+"session": "s27_20261129_024402",
+"true": "Volume",
+"pred": "Volume",
+"conf": 0.7087365984916687
+},
+{
+"session": "s27_20261129_024402",
+"true": "Pause",
+"pred": "Pause",
+"conf": 0.8940209746360779
+},
+{
+"session": "s27_20261129_024402",
+"true": "Play",
+"pred": "Play",
+"conf": 0.8157146573066711
+},
+{
+"session": "s27_20261129_024402",
+"true": "Pause",
+"pred": "Pause",
+"conf": 0.387529581785202
+},
+{
+"session": "s27_20261129_024402",
+"true": "Previous",
+"pred": "Previous",
+"conf": 0.9345533847808838
+},
+{
+"session": "s27_20261129_024402",
+"true": "Stop",
+"pred": "Stop",
+"conf": 0.4820536673069
+},
+{
+"session": "s27_20261129_024402",
+"true": "Next",
+"pred": "Stop",
+"conf": 0.4820536673069
+},
+{
+"session": "s27_20261129_024402",
+"true": "Resume",
+"pred": "Resume",
+"conf": 0.6517491936683655
+},
+{
+"session": "s27_20261129_024402",
+"true": "Volume",
+"pred": "Volume",
+"conf": 0.6860379576683044
+}
+]
