@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
 """Live silent-digit demo: mouth digits, the page shows what the glasses recognised.
 
-    .venv/bin/python experiments/echospeech/demo_server.py --model models/digits_pegu_all10_extra.pt
+    .venv/bin/python experiments/echospeech/demo_server.py \
+        --models digits=models/digits_pegu_all18_both.pt music=models/music_pegu_extra.pt
     open http://localhost:8770
+
+Each name=path is one word set; the page switches between them (button or m key), and test mode
+asks from the active set. Missing model files are skipped with a warning.
 
 No key presses needed: word_detect.py finds each mouthed word in the live echo profiles and
 live_recog.py classifies it (the take is cut exactly like a training clip). Space still works as
@@ -32,7 +36,9 @@ from word_detect import WordDetector  # noqa: E402
 
 OUT = ROOT / "captures" / "demo"
 REC = None
-MODEL = None
+MODEL = None   # active Recognizer
+MODELS = {}    # set name -> Recognizer
+ACTIVE = ""
 
 
 class WordsView:
@@ -67,7 +73,7 @@ class Demo:
         d = OUT / time.strftime("%Y%m%d_%H%M%S", time.localtime(self.t0))
         d.mkdir(parents=True, exist_ok=True)
         np.save(d / "raw_words.npy", words)
-        json.dump(dict(model=MODEL.name, trained_on=MODEL.trained_on, k_on=self.k_on, results=self.results,
+        json.dump(dict(model=MODEL.name, word_set=ACTIVE, trained_on=MODEL.trained_on, k_on=self.k_on, results=self.results,
                        note="start/end in 100 kHz samples from the start of raw_words"),
                   open(d / "events.json", "w"), indent=1)
         return d
@@ -101,7 +107,7 @@ class Demo:
                     self.grid = session_grid(words[0:4 * 30 * FS])
                     self.grid_final = REC.now_sample() >= 30 * FS
                 r = MODEL.predict(words, a, b, self.grid)
-                r.update(t=round(a / FS, 2), dur=round((b - a) / FS, 2), how=how, start=int(a), end=int(b))
+                r.update(set=ACTIVE, t=round(a / FS, 2), dur=round((b - a) / FS, 2), how=how, start=int(a), end=int(b))
                 self.results.append(r)
             except Exception as e:
                 self.results.append(dict(error=str(e), t=round(a / FS, 2), how=how))
@@ -150,14 +156,21 @@ class Handler(BaseHTTPRequestHandler):
                 st = DEMO.state = "listening"
             self._json(dict(running=DEMO.running, state=st, manual=DEMO.manual_start is not None,
                             level=round(det.level, 2) if det else 0, k_on=DEMO.k_on, results=DEMO.results[-30:],
-                            n=len(DEMO.results), model=MODEL.name, error=REC.error))
+                            n=len(DEMO.results), model=MODEL.name, active=ACTIVE, classes=MODEL.classes,
+                            sets=list(MODELS), error=REC.error))
         else:
             self._json({"error": "not found"}, 404)
 
     def do_POST(self):
+        global MODEL, ACTIVE
         n = int(self.headers.get("Content-Length", 0))
         req = json.loads(self.rfile.read(n) or b"{}")
-        if self.path == "/start":
+        if self.path == "/model":  # switch word set; takes effect for the next detected word
+            name = req.get("name")
+            if name in MODELS:
+                MODEL, ACTIVE = MODELS[name], name
+            self._json(dict(active=ACTIVE, classes=MODEL.classes))
+        elif self.path == "/start":
             if not DEMO.running:
                 DEMO.start()
             self._json(dict(ok=True))
@@ -181,15 +194,28 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main():
-    global REC, MODEL
+    global REC, MODEL, ACTIVE
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", default=str(ROOT / "models" / "digits_pegu_all14_extra.pt"))
+    ap.add_argument("--models", nargs="+", metavar="NAME=PATH",
+                    default=[f"digits={ROOT / 'models' / 'digits_pegu_all18_both.pt'}",
+                             f"music={ROOT / 'models' / 'music_pegu_extra.pt'}"])
+    ap.add_argument("--model", help="single model (old form), shown as set 'digits'")
     ap.add_argument("--port", type=int, default=8770)
     ap.add_argument("--dry", action="store_true")
     a = ap.parse_args()
-    MODEL = Recognizer(a.model)
+    for spec in ([f"digits={a.model}"] if a.model else a.models):
+        name, _, path = spec.partition("=")
+        if not Path(path).exists():
+            print(f"skipping {name}: {path} not found")
+            continue
+        MODELS[name] = Recognizer(path)
+        print(f"{name}: {MODELS[name].name} {MODELS[name].classes}")
+    if not MODELS:
+        sys.exit("no model found")
+    ACTIVE = next(iter(MODELS))
+    MODEL = MODELS[ACTIVE]
     REC = cs.Recorder(dry=a.dry)
-    print(f"demo: {MODEL.name} ({MODEL.classes}); open http://localhost:{a.port}")
+    print(f"demo: active set {ACTIVE}; open http://localhost:{a.port}")
     ThreadingHTTPServer(("127.0.0.1", a.port), Handler).serve_forever()
 
 

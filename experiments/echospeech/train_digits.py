@@ -27,14 +27,36 @@ ROOT = Path(__file__).resolve().parents[2]
 T = 512  # frames (2.56 s); clips are 280-486 frames
 
 
-def load(person, mode):
+def word_set(name):
+    """--set: a command group from commands.py (digits, music, ...), 'all', or a comma list of words."""
+    from commands import ALL, COMMANDS
+    if name == "all":
+        return None
+    if name in COMMANDS:
+        return set(COMMANDS[name])
+    return {w.strip() for w in name.split(",") if w.strip()}
+
+
+def load(person, mode, words=None, cut="press"):
+    """Non-practice sessions as (name, clips, labels); with words, only those labels, and sessions
+    without any of them are skipped (so digit and music models never see each other's takes).
+    cut: 'press' = clips cut at the space-bar presses (clips_<mode>.npz), 'auto' = cut by the live word
+    detector as in the demo (clips_auto.npz, auto_clips.py, enhanced only), 'both' = both sets."""
+    files = {"press": [f"clips_{mode}.npz"], "auto": ["clips_auto.npz"], "fixed": ["clips_autofix.npz"],
+             "both": [f"clips_{mode}.npz", "clips_auto.npz"],
+             "bothfix": [f"clips_{mode}.npz", "clips_autofix.npz"]}[cut]
     sessions = []
-    for f in sorted(glob.glob(str(ROOT / f"captures/echospeech/{person}/s*/clips_{mode}.npz"))):
-        sdir = Path(f).parent
-        if json.load(open(sdir / "events.json")).get("practice"):
+    for sdir in sorted(Path(p) for p in glob.glob(str(ROOT / f"captures/echospeech/{person}/s*"))):
+        if not (sdir / "events.json").exists() or json.load(open(sdir / "events.json")).get("practice"):
             continue
-        d = np.load(f, allow_pickle=True)
-        sessions.append((sdir.name, list(d["clips"]), [str(y) for y in d["labels"]]))
+        keep = []
+        for fn in files:
+            if not (sdir / fn).exists():
+                continue
+            d = np.load(sdir / fn, allow_pickle=True)
+            keep += [(c, str(y)) for c, y in zip(d["clips"], d["labels"]) if words is None or str(y) in words]
+        if keep:
+            sessions.append((sdir.name, [c for c, _ in keep], [y for _, y in keep]))
     return sessions
 
 
@@ -121,17 +143,20 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--aug", default="echo", choices=["echo", "extra"],
                     help="echo: EchoSpeech's (placement, x0.95-1.05); extra: also gain, range shift, speed")
+    ap.add_argument("--set", default="digits", help="digits, music, ... (commands.py groups), all, or a comma list")
+    ap.add_argument("--cut", default="press", choices=["press", "auto", "fixed", "both", "bothfix"],
+                    help="training clips: space-press cuts, live-detector cuts (auto_clips.py), or both")
     ap.add_argument("--save", metavar="PATH", help="skip cross-validation; train on every session and save the model")
     args = ap.parse_args()
     dev = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
-    sessions = load(args.person, args.mode)
+    sessions = load(args.person, args.mode, word_set(args.set), args.cut)
     classes = sorted({str(y) for _, _, ys in sessions for y in ys})
     print(f"{len(sessions)} sessions, {sum(len(c) for _, c, _ in sessions)} clips, classes {classes}, device {dev}")
     if args.save:
         train = [(x, y) for _, c, l in sessions for x, y in zip(c, l)]
         net, scale = train_model(train, classes, args, dev, args.seed)
         torch.save(dict(state=net.cpu().state_dict(), scale=scale.astype(np.float32), classes=classes, T=T,
-                        mode=args.mode, sessions=[s for s, _, _ in sessions], person=args.person,
+                        mode=args.mode, sessions=[s for s, _, _ in sessions], person=args.person, word_set=args.set, cut=args.cut,
                         epochs=args.epochs), args.save)
         print(f"saved {args.save} (trained on {len(train)} clips from {[s for s, _, _ in sessions]})")
         return

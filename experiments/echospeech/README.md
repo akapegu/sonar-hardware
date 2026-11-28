@@ -64,6 +64,24 @@ Nine/Eight/Six sessions (s18–s20) and one full digit session (s21) were record
 Nine is now heard as Eight twice and as Two once. The old 14-session model managed 62 of 84 live on the
 same takes while they were recorded. The demo model `digits_pegu_all18_extra.pt` is trained on all 18 sessions.
 
+### Hands-free cuts vs key-press cuts (what the live demo really scores)
+
+Training clips are cut at the space-bar presses; the hands-free demo cuts at the word detector's
+boundaries. Replaying s18–s21 through the detector ([auto_clips.py](auto_clips.py)) and holding each
+session out (training on the other 17; `per_digit.py --train-cut … --test-cut …`):
+
+| Training clips | Test: key-press cut | Test: detector cut (hands-free) |
+|---|---|---|
+| key-press only | 92.9% | 78.8% (of the 80 takes the detector found) |
+| key-press + detector cuts (`--cut both`) | **94.0%** | **82.5%** |
+| key-press only, detector start + fixed 1.05 s window | | 72.5% |
+
+The detector finds word starts well (median 0.1 s before the key press) but a quarter of its cuts run
+0.6–2 s long (movement after the word); key-press takes are a steady 1 s. Across all sessions it found
+499 of 510 takes, split 57 and fired 112 extra times. The demo model `digits_pegu_all18_both.pt` is
+trained on both cuts. **For a scored demo, use manual takes (space before and after the word): that
+cut matches training.** Hands-free works but expect about 80%.
+
 ### Running it
 
 ```bash
@@ -71,7 +89,10 @@ same takes while they were recorded. The demo model `digits_pegu_all18_extra.pt`
 .venv/bin/python experiments/echospeech/train_digits.py --aug extra         # leave-one-session-out
 .venv/bin/python experiments/echospeech/train_digits.py --aug extra --save models/digits.pt
 .venv/bin/python experiments/echospeech/per_digit.py --hold s14 s15 s16 s17 # confusion, recall, precision
-.venv/bin/python experiments/echospeech/demo_server.py --model models/digits.pt   # http://localhost:8770
+.venv/bin/python experiments/echospeech/auto_clips.py                       # detector-cut clips (clips_auto.npz)
+.venv/bin/python experiments/echospeech/train_digits.py --aug extra --cut both --save models/digits.pt
+.venv/bin/python experiments/echospeech/train_digits.py --set music --aug extra --cut both --save models/music_pegu_extra.pt
+.venv/bin/python experiments/echospeech/demo_server.py --models digits=models/digits.pt music=models/music_pegu_extra.pt   # :8770, m switches
 ```
 
 The demo needs no key presses: mouth a digit, pause about 1 s, and the page shows the recognised
