@@ -9,6 +9,7 @@ The first call makes macOS ask once to let the terminal/editor control Spotify.
 """
 import subprocess
 import sys
+import time
 
 QUIET, NORMAL = 25, 70
 SCRIPTS = {
@@ -36,6 +37,7 @@ def act(word, timeout=3):
         return f"no Spotify action for {word}"
     try:
         subprocess.run(["osascript", "-e", SCRIPTS[word]], check=True, capture_output=True, timeout=timeout)
+        time.sleep(0.4)  # Spotify reports the old state if asked straight away
         return subprocess.run(["osascript", "-e", NOW], check=True, capture_output=True, text=True,
                               timeout=timeout).stdout.strip()
     except subprocess.CalledProcessError as e:
