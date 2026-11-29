@@ -139,8 +139,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = self.path.partition("?")[0]
-        if path in ("/", "/index.html"):
-            body = (HERE / "demo.html").read_bytes()
+        if path in ("/", "/index.html", "/signals"):
+            body = (HERE / ("signals.html" if path == "/signals" else "demo.html")).read_bytes()
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))

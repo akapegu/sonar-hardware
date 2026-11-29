@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live echo picture</title>
+<style>
+:root { --bg: #14181b; --fg: #e8ecea; --muted: #7d8a90; --line: #2a3238; --accent: #6fd3c1; }
+html, body { height: 100%; margin: 0; background: var(--bg); color: var(--fg); font: 15px system-ui, sans-serif; }
+body { display: grid; grid-template-rows: auto 1fr; gap: 10px; padding: 14px 18px; box-sizing: border-box; }
+header { display: flex; justify-content: space-between; align-items: baseline; color: var(--muted); }
+h1 { margin: 0; font-size: 18px; font-weight: 600; color: var(--fg); letter-spacing: .01em; }
+#hint { font-size: 14px; }
+canvas { width: 100%; height: 100%; min-height: 0; background: #fff; border-radius: 10px; image-rendering: pixelated; }
+kbd { border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; color: var(--fg); font: 12px ui-monospace, monospace; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Live echo picture · 4 speaker → mic paths</h1>
+  <span id="hint"><kbd>Enter</kbd> start</span>
+</header>
+<canvas id="live" aria-label="Live echo profiles of the four speaker-microphone paths"></canvas>
+<script>
+const $ = id => document.getElementById(id);
+const PATHS = ["18–24 kHz → mic 1", "18–24 kHz → mic 2", "25–31 kHz → mic 1", "25–31 kHz → mic 2"];
+let running = false, timer = null;
+async function post(p) { return (await fetch(p, { method: "POST", body: "{}" })).json(); }
+async function toggle() {
+  if (!running) {
+    await post("/start"); running = true; $("hint").innerHTML = "settling… keep still · <kbd>Enter</kbd> stop";
+    timer = setInterval(draw, 100);
+  } else {
+    clearInterval(timer); running = false; await post("/stop"); $("hint").innerHTML = "<kbd>Enter</kbd> start";
+  }
+}
+async function draw() {
+  let r; try { r = await (await fetch("/live")).json(); } catch { return; }
+  if (!r.ready) return;
+  $("hint").innerHTML = `last ${(r.frames / 200).toFixed(1)} s · <kbd>Enter</kbd> stop`;
+  const raw = Uint8Array.from(atob(r.data), c => c.charCodeAt(0));
+  const P = r.paths, B = r.bins, F = r.frames, cv = $("live");
+  const W = Math.round(cv.clientWidth * devicePixelRatio / 2), H = Math.round(cv.clientHeight * devicePixelRatio / 2);
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const gap = Math.max(3, Math.round(H * 0.012)), stripH = Math.floor((H - (P - 1) * gap) / P);
+  const ctx = cv.getContext("2d"), img = ctx.createImageData(W, H), d = img.data;
+  d.fill(255);
+  for (let p = 0; p < P; p++) {
+    const y0 = p * (stripH + gap);
+    for (let y = 0; y < stripH; y++) {
+      const bin = B - 1 - Math.floor(y * B / stripH);
+      for (let x = 0; x < W; x++) {
+        const v = raw[(p * B + bin) * F + Math.min(F - 1, Math.floor(x * F / W))];
+        const t = (v - 127.5) / 127.5, o = ((y0 + y) * W + x) * 4;
+        if (t >= 0) { d[o] = 255; d[o + 1] = 255 * (1 - t); d[o + 2] = 255 * (1 - t); }
+        else { d[o] = 255 * (1 + t); d[o + 1] = 255 * (1 + t); d[o + 2] = 255; }
+      }
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  ctx.font = `${Math.max(11, Math.round(stripH * 0.11))}px system-ui`;
+  for (let p = 0; p < P; p++) {
+    const y = p * (stripH + gap) + 8, label = PATHS[p], w = ctx.measureText(label).width;
+    ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.fillRect(6, y - 2, w + 12, stripH * 0.11 + 10);
+    ctx.fillStyle = "#1f2328"; ctx.fillText(label, 12, y + stripH * 0.11 + 2);
+  }
+}
+document.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); toggle(); } });
+</script>
+</body>
+</html>
