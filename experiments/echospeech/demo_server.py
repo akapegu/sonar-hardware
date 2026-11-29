@@ -11,6 +11,7 @@ asks from the active set. Missing model files are skipped with a warning.
 No key presses needed: word_detect.py finds each mouthed word in the live echo profiles and
 live_recog.py classifies it (the take is cut exactly like a training clip). Space still works as
 a manual fallback (press before mouthing, press after). Sound plays only while the demo runs.
+With --spotify, sure music words (>= 50%) also control the Spotify app (spotify.py).
 Each run is saved to captures/demo/<time>/ (raw words + detected words), outside the training set.
 """
 import argparse
@@ -30,6 +31,7 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(HERE))
 import collect_server as cs  # noqa: E402  (Recorder, level settings)
+import spotify  # noqa: E402
 from build_dataset import FS, PAD_S  # noqa: E402
 from live_recog import Recognizer, session_grid  # noqa: E402
 from word_detect import WordDetector  # noqa: E402
@@ -39,6 +41,8 @@ REC = None
 MODEL = None   # active Recognizer
 MODELS = {}    # set name -> Recognizer
 ACTIVE = ""
+SPOTIFY = False  # --spotify: music-set results control the Spotify app
+SURE = 0.5       # same as the page's UNSURE: unsure words are shown but not acted on
 
 
 class WordsView:
@@ -108,6 +112,8 @@ class Demo:
                     self.grid_final = REC.now_sample() >= 30 * FS
                 r = MODEL.predict(words, a, b, self.grid)
                 r.update(set=ACTIVE, t=round(a / FS, 2), dur=round((b - a) / FS, 2), how=how, start=int(a), end=int(b))
+                if SPOTIFY and ACTIVE == "music" and r["conf"] >= SURE:
+                    r["spotify"] = spotify.act(r["word"])
                 self.results.append(r)
             except Exception as e:
                 self.results.append(dict(error=str(e), t=round(a / FS, 2), how=how))
@@ -194,7 +200,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main():
-    global REC, MODEL, ACTIVE
+    global REC, MODEL, ACTIVE, SPOTIFY
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", nargs="+", metavar="NAME=PATH",
                     default=[f"digits={ROOT / 'models' / 'digits_pegu_all18_both.pt'}",
@@ -202,6 +208,7 @@ def main():
     ap.add_argument("--model", help="single model (old form), shown as set 'digits'")
     ap.add_argument("--port", type=int, default=8770)
     ap.add_argument("--dry", action="store_true")
+    ap.add_argument("--spotify", action="store_true", help="music words control the Spotify app (macOS)")
     a = ap.parse_args()
     for spec in ([f"digits={a.model}"] if a.model else a.models):
         name, _, path = spec.partition("=")
@@ -212,6 +219,9 @@ def main():
         print(f"{name}: {MODELS[name].name} {MODELS[name].classes}")
     if not MODELS:
         sys.exit("no model found")
+    SPOTIFY = a.spotify
+    if SPOTIFY:
+        print("spotify:", spotify.now())
     ACTIVE = next(iter(MODELS))
     MODEL = MODELS[ACTIVE]
     REC = cs.Recorder(dry=a.dry)

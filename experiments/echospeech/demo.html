@@ -231,7 +231,8 @@ function show(r) {
   $("bigword").textContent = sure ? r.word : r.word + "?";
   $("bigword").className = sure ? "" : "unsure";
   $("confbar").style.width = Math.round(r.conf * 100) + "%";
-  $("bigconf").textContent = `${Math.round(r.conf * 100)}% sure${sure ? "" : " · not counted"}${r.how === "manual" ? " · manual" : ""}`;
+  $("bigconf").textContent = `${Math.round(r.conf * 100)}% sure${sure ? "" : " · not counted"}${r.how === "manual" ? " · manual" : ""}` +
+    (r.spotify ? ` · Spotify: ${r.spotify}` : "");
   $("top3").textContent = r.top3.map(([w, p]) => `${w} ${Math.round(p * 100)}%`).join("  ·  ");
 }
 function render(results) {
