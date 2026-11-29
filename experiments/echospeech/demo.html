@@ -70,6 +70,10 @@ body.test #target { display: grid; }
 #verdict { font-size: 22px; font-weight: 700; min-height: 1.3em; }
 #verdict.ok { color: var(--accent); } #verdict.no { color: var(--rec); }
 button.on { background: var(--warn); color: #2a1803; }
+.slot { display: inline-block; min-width: .9em; margin: 0 .06em; padding: 0 .08em; border-bottom: 6px solid var(--line);
+        color: var(--fg); font-family: var(--mono); }
+.slot.cur { border-color: var(--warn); } .slot.ok { color: var(--accent); border-color: var(--accent); }
+.slot.no { color: var(--rec); border-color: var(--rec); }
 </style>
 </head>
 <body>
@@ -79,6 +83,7 @@ button.on { background: var(--warn); color: #2a1803; }
   <span class="spacer"></span>
   <span class="meta" id="meta"></span>
   <button class="ghost" id="setbtn" title="switch word set (m)">Words: digits (m)</button>
+  <button class="ghost" id="codebtn">Random number: off (n)</button>
   <button class="ghost" id="testbtn">Test mode: off (t)</button>
   <button id="go">Start</button>
 </header>
@@ -86,7 +91,7 @@ button.on { background: var(--warn); color: #2a1803; }
 <main>
   <section class="panel" id="big" aria-live="polite">
     <div id="target">
-      <div class="say">mouth this</div>
+      <div class="say" id="say">mouth this</div>
       <div id="targetword">·</div>
       <div id="targetinfo"></div>
     </div>
@@ -125,7 +130,7 @@ button.on { background: var(--warn); color: #2a1803; }
   <span>Just mouth a word and pause ~1 s</span>
   <span><kbd>space</kbd> manual: press, mouth, press</span>
   <span><kbd>Enter</kbd> start / stop</span><span><kbd>c</kbd> clear</span>
-  <span><kbd>m</kbd> switch words</span><span><kbd>t</kbd> test mode</span><span><kbd>x</kbd> undo last scored word (stray trigger)</span>
+  <span><kbd>m</kbd> switch words</span><span><kbd>n</kbd> random 6-digit number</span><span><kbd>t</kbd> test mode</span><span><kbd>x</kbd> undo last scored word (stray trigger)</span>
 </footer>
 
 <script>
@@ -136,13 +141,36 @@ let running = false, shown = 0, seq = [], timers = [];
 // test mode: each word of the active set twice in random order; a result arriving while waiting is scored
 let classes = [], active = "", sets = [];
 let test = false, targets = [], ti = 0, waiting = false, scored = [];
+// random-number mode (n): a random 6-digit number; each sure digit fills the next slot, unsure ones are ignored
+let code = false;
+const CODE_LEN = 6;
 function newTest() {
+  if (code) {
+    const d = Object.keys(DIGIT);
+    targets = Array.from({ length: CODE_LEN }, () => d[Math.floor(Math.random() * d.length)]);
+    ti = 0; scored = []; waiting = true; $("verdict").textContent = ""; showTarget(); return;
+  }
   targets = [...classes, ...classes];
   for (let i = targets.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [targets[i], targets[j]] = [targets[j], targets[i]]; }
   ti = 0; scored = []; waiting = true; $("verdict").textContent = ""; showTarget();
 }
 function showTarget() {
   const right = scored.filter(s => s.ok).length;
+  $("say").textContent = code ? "mouth this number" : "mouth this";
+  if (code) {
+    $("targetword").innerHTML = targets.map((w, i) =>
+      `<span class="slot ${scored[i] ? (scored[i].ok ? "ok" : "no") : (i === ti ? "cur" : "")}">${DIGIT[w]}</span>`).join("");
+    const heard = scored.map(s => DIGIT[s.word] ?? s.word).join(" ");
+    if (ti >= targets.length) {
+      waiting = false;
+      $("targetinfo").textContent = `heard ${heard} · press n twice for a new number`;
+      $("verdict").textContent = right === targets.length ? `✓ all ${right} digits right` : `${right} / ${targets.length} digits right`;
+      $("verdict").className = right === targets.length ? "ok" : "no";
+    } else {
+      $("targetinfo").textContent = (heard ? `heard ${heard} · ` : "") + `digit ${ti + 1} of ${targets.length} · pause ~1 s between digits`;
+    }
+    return;
+  }
   if (ti >= targets.length) {
     $("targetword").textContent = "done"; waiting = false;
     $("targetinfo").textContent = `${right} / ${scored.length} right (${Math.round(100 * right / Math.max(1, scored.length))}%) · press t twice for a new round`;
@@ -153,6 +181,14 @@ function showTarget() {
 }
 function scoreResult(r, n) {
   if (!test || !waiting || r.error) return;
+  if (code) {
+    if (r.conf < UNSURE) { $("verdict").textContent = `unsure (${r.word}?) · mouth it again`; $("verdict").className = ""; return; }
+    const target = targets[ti];
+    scored.push({ n, target, ok: r.word === target, word: r.word });
+    post("/label", { n, target });
+    $("verdict").textContent = ""; ti += 1; showTarget();
+    return;
+  }
   const target = targets[ti], ok = r.word === target && r.conf >= UNSURE;
   scored.push({ n, target, ok, word: r.word });
   post("/label", { n, target });
@@ -167,9 +203,17 @@ function undoScore() {
   scored.pop(); ti = Math.max(0, ti - 1); waiting = true;
   $("verdict").textContent = "last word discarded"; $("verdict").className = ""; showTarget();
 }
+async function setCode(on) {
+  if (on && active !== "digits" && sets.includes("digits")) {
+    const r = await post("/model", { name: "digits" });
+    syncSet({ active: r.active, classes: r.classes, sets });
+  }
+  code = on; setTest(on);
+}
 function setTest(on) {
-  test = on; document.body.classList.toggle("test", on);
-  $("testbtn").textContent = `Test mode: ${on ? "on" : "off"} (t)`; $("testbtn").className = on ? "on" : "ghost";
+  test = on; if (!on) code = false; document.body.classList.toggle("test", on);
+  $("testbtn").textContent = `Test mode: ${on && !code ? "on" : "off"} (t)`; $("testbtn").className = on && !code ? "on" : "ghost";
+  $("codebtn").textContent = `Random number: ${code ? "on" : "off"} (n)`; $("codebtn").className = code ? "on" : "ghost";
   if (on) newTest(); else $("verdict").textContent = "";
 }
 async function get(p) { return (await fetch(p)).json(); }
@@ -271,7 +315,8 @@ async function drawLive() {
 }
 
 $("go").addEventListener("click", toggle);
-$("testbtn").addEventListener("click", () => setTest(!test));
+$("testbtn").addEventListener("click", () => { const was = test && !code; code = false; setTest(!was); });
+$("codebtn").addEventListener("click", () => setCode(!code));
 $("setbtn").addEventListener("click", nextSet);
 get("/status").then(syncSet).catch(() => {});
 $("clear").addEventListener("click", () => { seq = []; render([]); $("hist").innerHTML = ""; });
@@ -281,7 +326,8 @@ document.addEventListener("keydown", async e => {
   if (e.key === "Enter") { e.preventDefault(); toggle(); }
   else if (e.key === " " && running) { e.preventDefault(); await post("/mark"); }
   else if (e.key === "c" || e.key === "C") { seq = []; render([]); $("hist").innerHTML = ""; }
-  else if (e.key === "t" || e.key === "T") setTest(!test);
+  else if (e.key === "t" || e.key === "T") { const was = test && !code; code = false; setTest(!was); }
+  else if (e.key === "n" || e.key === "N") setCode(!code);
   else if (e.key === "m" || e.key === "M") nextSet();
   else if (e.key === "x" || e.key === "X") undoScore();
 });
