@@ -23,3 +23,9 @@ captures/
 firmware/sonispeech_mode/tx_chirps.h
 experiments/take_turns/tx_chirps.h
 models/
+
+# v2: vendor datasheets and private notes stay local
+v2/local/
+# v2 simulation scratch output (ngspice netlist and data)
+v2/simulation/c.cir
+v2/simulation/*.txt

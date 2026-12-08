@@ -21,10 +21,15 @@ wearer's own short sessions. A second wearer's sessions did not yet give a valid
 mouth movement in the echo). Results, demo and how to run it: [experiments/echospeech](experiments/echospeech).
 Every hardware measurement is in [docs/rig-handoff.md](docs/rig-handoff.md).
 
+**Next: v2 (in design).** Custom boards built into a 3D-printed frame: USound MEMS speakers driven
+by a PCM5102A DAC at 192 kHz for a 22–55 kHz chirp band, the same two PDM mics, and a Teensy 4.0 carrier
+in the temple. Build document, schematics, driver simulation and CAD: [v2/](v2/).
+
 ## Contents
 
 | Path | What it is |
 |---|---|
+| [v2/](v2/) | **Next rig (in design)**: board schematics, driver simulation, frame CAD, ordering and bring-up plan |
 | [experiments/echospeech/](experiments/echospeech/) | **Silent command recognition**: collection page, training, evaluation, live demo, results |
 | [experiments/split_bands/](experiments/split_bands/) | Current firmware and signal plan: speaker 0 at 18–24 kHz, speaker 1 at 25–31 kHz, both mics |
 | [experiments/take_turns/](experiments/take_turns/) | Earlier signal plan: the speakers take turns |

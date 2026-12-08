@@ -1,0 +1,477 @@
+# Sonar Rig v2: build document
+
+A wearable test rig for ultrasonic silent-speech sensing: 3D-printed glasses with 2 MEMS speakers and 2 MEMS mics built into the lower rims. A Teensy 4.0 sits in the temple housing and streams over USB. Every circuit comes assembled from JLCPCB; you plug in the Teensy and two cables.
+
+**Status (2026-12-08):** design reviewed, boards not yet laid out or ordered. Changes from the first draft are listed in [section 15](#15-review-changes-2026-12-08).
+
+| Section | |
+|---|---|
+| [1. System overview](#1-system-overview) | [9. Design checks and simulation](#9-design-checks-and-simulation) |
+| [2. Key decisions](#2-key-decisions-and-why) | [10. Frame (3D print)](#10-frame-3d-print) |
+| [3. Ordering](#3-ordering) | [11. Bring-up tests](#11-bring-up-tests-in-order) |
+| [4. Board schematics](#4-board-schematics) | [12. Plan](#12-plan) |
+| [5. Cables](#5-cables-and-connector-pinouts) | [13. Fallbacks and v3](#13-fallbacks-and-v3) |
+| [6. Teensy pin map](#6-teensy-40-pin-map) | [14. Files and datasheets](#14-files-and-datasheets) |
+| [7. Firmware changes](#7-firmware-changes) | [15. Review changes](#15-review-changes-2026-12-08) |
+| [8. Mounting rules](#8-mounting-rules-from-the-datasheets) | |
+
+---
+
+## 1. System overview
+
+```
+ Laptop ── USB ── Teensy 4.0 (plugs into main board)
+                    │ I2S2 (pins 2,3,4)            │ PDM (pin 21 clock, pins 8 + 6 data), 3.3 V
+                    ▼                              ▼
+   MAIN BOARD:  PCM5102A DAC ─► OPA4350 bridge driver ─► J2 ──4-pin cable──► SPEAKER BOARD (right rim)
+                                                       J1 ──6-pin cable──► MIC BOARD (left rim)
+```
+
+| Item | Location | Made by |
+|---|---|---|
+| Main board (DAC + driver + Teensy socket) | left temple housing | JLC, normal PCBA |
+| Mic board (2 × SPH0641LU4H-1) | left lower rim | JLC, normal PCBA |
+| Speaker board (2 × UA-C0503-3T) | right lower rim | JLC, **separate PCBA with low-temp paste** |
+| Teensy 4.0 | plugs into the main board | existing |
+| JST-SH cables: 6-pin (mics), 4-pin (speakers) | through the frame grooves | buy ready-made |
+| Frame (front, 2 temples, lid) | — | 3D-printed, PETG |
+
+**Signal settings**
+- Chirps **22–55 kHz** from the DAC at 192 kHz.
+- 4 speaker-to-mic paths.
+- Mics in ultrasonic mode with a **3.2 MHz** clock, each on its own data pin (as in v1).
+- Raw PDM streams over USB, the same as v1.
+
+---
+
+## 2. Key decisions and why
+
+| Decision | Choice | Why |
+|---|---|---|
+| Speaker | **USound UA-C0503-3T** (5 mm), not xMEMS | Rated to 80 kHz (xMEMS datasheet stops at 40 kHz). In stock with public datasheets. Round shape fits the rim. ~9 nF load (xMEMS ~24 nF). Datasheet baffle plot: 78–89 dB @ 10 cm across 20–55 kHz at 13.5 Vp + 10 V bias; deep dip near 62 kHz, so the band stops at 55 kHz |
+| Mic | **SPH0641LU4H-1**, one data line per mic | Ultrasonic mode (3.072–4.8 MHz clock), response to 80 kHz. Same mic and same wiring as v1, so the v1 capture firmware carries over |
+| Speaker amp | **OPA4350 op-amp bridge**, not the Tarvos chip | Tarvos needs a boost converter and a tiny ball-grid package, too risky for a first board. The op-amp bridge is standard parts, simulated stable (section 9), ~4 Vp per speaker |
+| Speaker DC bias | **None fitted; footprints for adding it later** | The datasheet allows driving without bias. See [Speaker bias](#speaker-bias-not-fitted-footprints-for-later) |
+| Power | **USB from the laptop** via Teensy VIN | No battery for now. Draw is about 150 mA |
+| Assembly | **3 JLC-assembled boards** | No hand soldering of circuits |
+| Speaker soldering | **JLC low-temp paste, ≤ 200 °C peak** | Speakers are rated 200 °C max. JLC's normal oven runs hotter. The speaker's pads are underneath it, so it can't be hand-soldered onto a board |
+
+---
+
+## 3. Ordering
+
+### 3a. JLCPCB (2 orders)
+
+| Order | Contents | Options |
+|---|---|---|
+| A | Main board + mic board panel | Standard PCBA, normal paste. Mic via **Global Sourcing** (out of stock at LCSC). Through-hole assembly for the Teensy headers |
+| B | Speaker board | Standard PCBA, **ENIG**, Advanced Options → Solder Paste (Medium Temp.), plus remark "**LOW temp paste, ≤ 200 °C peak**". Speakers via Global Sourcing or consigned. **Confirm low-temp with JLC support before laying out this board** (the fallback changes the board, section 13). Low-temp option ≈ $80 extra |
+
+For US delivery, JLC pre-collects the tariff (DDP); on small boards it's a few dollars.
+
+**Remark on both orders:** "MEMS parts: no washing, no ultrasonic cleaning, keep acoustic holes clean."
+
+### 3b. Buy separately
+
+| Item | Qty | Notes |
+|---|---|---|
+| JST-SH **6-pin** cable, 1.0 mm, ~150–200 mm, straight-through (e.g. JST A06SR06SR30K152A / …203A) | 2 (1 spare) | Mic cable. DigiKey / Mouser |
+| JST-SH **4-pin** cable, 1.0 mm, ~300 mm, straight-through (JST A04SR04SR30K305A, or "Qwiic / STEMMA QT" 300 mm) | 2 (1 spare) | Speaker cable |
+| Long micro-USB cable | 1 | Teensy to laptop |
+| M2×6 self-tapping screws | 8 | Temple joints and lid |
+| PETG filament | — | Frame |
+| Fine-tip soldering iron, solder, flux | 1 | Only for rework |
+| USB current meter | 1 | Bring-up checks |
+
+---
+
+## 4. Board schematics
+
+**Tool:** EasyEDA (JLC parts library built in, one-click order) or KiCad.
+
+**Rework-friendly rules (all boards):**
+- Use 0805 passives on the main board.
+- **DNP** parts get a footprint on the board but JLC leaves them empty, so you can add them later.
+- Every important signal gets a test pad.
+
+### Board 1: Main board (Teensy 4.0 carrier)
+
+#### Teensy socket
+- **2 × 14-pin female headers**, 2.54 mm pitch, 15.24 mm (0.6") apart. They match Teensy 4.0's two edge rows.
+- Ask JLC to solder them (through-hole assembly option), or have any shop do it.
+
+| Teensy pin | Net |
+|---|---|
+| VIN (USB 5 V) | **+5V** |
+| GND | **GND** |
+| 3.3V | **+3V3** |
+| 2 (OUT2) | **I2S_DIN** |
+| 3 (LRCLK2) | **I2S_LRCK** |
+| 4 (BCLK2) | **I2S_BCK** |
+| 21 (BCLK1) | **PDM_CLK_RAW** |
+| 8 (SAI1 RX_DATA0) | **PDM_DATA1** (mic 1) |
+| 6 (SAI1 RX_DATA1) | **PDM_DATA2** (mic 2) |
+
+Don't cut the VUSB–VIN pad. The board is powered over USB.
+
+#### DAC: U1 = PCM5102APWR (TSSOP-20, JLC part C107671)
+
+| Pin | Name | Connect to |
+|---|---|---|
+| 1 | CPVDD | +3V3_A, with C1 = 10 µF + C2 = 0.1 µF to GND |
+| 2 | CAPP | C3 = 2.2 µF to pin 4 |
+| 3 | CPGND | GND |
+| 4 | CAPM | C3 (other end) |
+| 5 | VNEG | C4 = 2.2 µF to GND |
+| 6 | OUTL | R1 = 470 Ω → **DAC_L**; C5 = 2.2 nF from DAC_L to GND |
+| 7 | OUTR | R2 = 470 Ω → **DAC_R**; C6 = 2.2 nF from DAC_R to GND |
+| 8 | AVDD | +3V3_A, with C7 = 10 µF + C8 = 0.1 µF to GND |
+| 9 | AGND | GND |
+| 10 | DEMP | GND (de-emphasis off) |
+| 11 | FLT | GND (normal filter) |
+| 12 | SCK | GND (internal PLL from BCK) |
+| 13 | BCK | I2S_BCK |
+| 14 | DIN | I2S_DIN |
+| 15 | LRCK | I2S_LRCK |
+| 16 | FMT | GND (I2S format) |
+| 17 | XSMT | R3 = 10 kΩ to +3V3 (un-muted) |
+| 18 | LDOO | C9 = 1 µF + C10 = 0.1 µF to GND |
+| 19 | DGND | GND |
+| 20 | DVDD | +3V3, with C11 = 10 µF + C12 = 0.1 µF to GND |
+
+**Clean analog supply:** +3V3 → FB1 (ferrite bead, 600 Ω @ 100 MHz, 0805) → **+3V3_A**.
+- Put a 0 Ω **DNP** footprint in parallel with FB1, in case the bead causes trouble.
+
+**Datasheet checks:**
+- In PLL mode, keep SCK grounded. 192 kHz with BCK = 64·fs (12.288 MHz) is a supported mode.
+- The 470 Ω / 2.2 nF output filter is TI's own layout example.
+- Full-scale output is 2.1 Vrms, ground-centred, minimum load 1 kΩ. Our load is ~100 kΩ.
+
+#### Speaker driver: U2 = OPA4350UA/2K5 (SOIC-14, LCSC C529551)
+
+Pinout (out/−/+): A = 1/2/3, B = 7/6/5, C = 8/9/10, D = 14/13/12. V+ = pin 4, V− = pin 11.
+
+**Supply and midpoint:**
+- U2 pin 4 → +5V, with C13 = 10 µF + C14 = 0.1 µF right at the pin. Pin 11 → GND.
+- **VMID:** R4 = 10 kΩ from +5V, R5 = 10 kΩ to GND, C15 = 10 µF from VMID to GND.
+
+**Channel L (amps A and B) → speaker 1:**
+
+| Ref | Value | From → To |
+|---|---|---|
+| C16 | 1 µF (C0G or film-like X7R) | DAC_L → A+ (pin 3) |
+| R6 | 100 kΩ | A+ → VMID |
+| — | wire | A− (pin 2) → A out (pin 1): **buffer** |
+| R7 | 10 kΩ | A out → B− (pin 6) |
+| R8 | 10 kΩ | B− (pin 6) → B out (pin 7): **inverter** |
+| — | wire | B+ (pin 5) → VMID |
+| **R9** | **47 Ω** | A out → R9B → **SPK1+** |
+| **R10** | **47 Ω** | B out → R10B → **SPK1−** |
+
+**Channel R (amps C and D) → speaker 2:** same circuit, with C17, R11–R15, using pins 10/9/8 for C (buffer), and 13/14/12 for D (inverter, + input pin 12 to VMID). Outputs: **SPK2+** via R14 = 47 Ω → R14B, **SPK2−** via R15 = 47 Ω → R15B.
+
+The two outputs of each bridge sit at the same DC level (VMID), so there is 0 V DC across each speaker. On a 5 V rail each bridge can reach at most about 10 Vp, below the speaker's 13.5 Vp maximum, so no firmware setting can overdrive the speakers.
+
+**Spare footprints (for tuning):**
+
+| Ref | Spot | Default | Use if… |
+|---|---|---|---|
+| R9B, R10B, R14B, R15B | in series with each 47 Ω, 0805 | **0 Ω fitted** | You need more isolation (fit 47–56 Ω), or you add the bias (fit 470 nF, see below) |
+| C18, C19 | 10–22 pF across R8 / R13 | DNP | Inverter shows ringing |
+| R16+C20, R17+C21 | across each speaker output pair (10 Ω + 10 nF, "Zobel") | DNP | Oscillation at the connector |
+| R18, R19 | in series with DAC_L / DAC_R into C16/C17 | 0 Ω fitted | You want to attenuate the DAC (add a 2-resistor divider) |
+
+#### Speaker bias (not fitted; footprints for later)
+
+**What it is.** The speaker is a piezo MEMS part. Every number in its datasheet is measured with **+10 V DC** across it as well as the audio signal: the (+) pad sits 10 V above the (−) pad and the chirp swings around that. The datasheet says the speaker "can be driven without DC bias with minor impacts on the acoustic and electrical performance", but gives no figure for how much is lost. Our design drives it with no bias.
+
+**What adding it would take.** Three things, all on the main board:
+1. **A ~12 V supply.** Nothing on the board is above 5 V, so this needs a small boost converter from +5V (for example TI TPS61040 / TLV61046A, SOT-23, with its inductor, diode and divider), followed by an RC filter (10 kΩ + 1 µF) so its switching noise doesn't reach the mics. The speaker draws almost no DC current, so the boost can be tiny.
+2. **DC-blocking capacitors** between the op-amps and the speaker, so the op-amps (centred at 2.5 V) don't fight the 10 V bias. These go in the R9B/R10B/R14B/R15B spots: **470 nF, ≥ 25 V, X7R 0805**. Two in series per speaker give about 235 nF against the speaker's 9 nF, so the speaker still gets ~96% of the signal.
+3. **Bias resistors:** **SPK+ → VBIAS** through 1 MΩ, and **SPK− → GND** through 1 MΩ, for each speaker (RB1–RB4, DNP).
+
+With the bias fitted, speaker polarity matters ((+) must be the higher voltage), so the orientation mark on the speaker board must be right.
+
+**Decision for v2:** no bias. Lay out the boost converter, RB1–RB4 and a VBIAS test pad as **DNP footprints**. If the output is too low at bring-up, fit them; no new board needed. Without the boost fitted the board is identical to the no-bias design.
+
+#### Mic clock and data
+- R20 = **33 Ω** from PDM_CLK_RAW → **PDM_CLK**, placed right at Teensy pin 21.
+- R21, R22 = 0 Ω, in series with PDM_DATA1 / PDM_DATA2. Swap to 22–47 Ω if the data edges ring.
+
+#### Connectors (JST-SH 1.0 mm)
+
+| Connector | Part | Pin 1 | Pin 2 | Pin 3 | Pin 4 | Pin 5 | Pin 6 |
+|---|---|---|---|---|---|---|---|
+| J1 Mic | SM06B-SRSS-TB | +3V3 | GND | PDM_CLK | GND | PDM_DATA1 | PDM_DATA2 |
+| J2 Speaker | SM04B-SRSS-TB | SPK1+ | SPK1− | SPK2+ | SPK2− | — | — |
+
+The ground between the clock and the data lines keeps the 3.2 MHz clock edges off the data wires.
+
+#### Test pads (1 mm round pads)
++5V, +3V3, +3V3_A, GND (×2), VMID, VBIAS, DAC_L, DAC_R, A out, B out, C out, D out, I2S_BCK, PDM_CLK, PDM_DATA1, PDM_DATA2.
+
+**Layout rules:**
+- 2 layers with a solid GND pour on the bottom.
+- DAC decoupling caps within 2 mm of their pins.
+- U2 next to J2, with R9/R10/R14/R15 right at the op-amp outputs.
+- Keep PDM_CLK away from DAC_L/DAC_R, and the (DNP) boost converter away from both.
+- Board about the Teensy's footprint (~36 × 18 mm). Parts can go on both sides if needed.
+
+---
+
+### Board 2: Mic board (2 mics, left rim)
+- **Size:** about 22 × 7 mm, 0.8 mm thick, 2 layers.
+- **Mic spacing:** 15 mm, centre to centre.
+
+| Ref | Part | Notes |
+|---|---|---|
+| M1, M2 | SPH0641LU4H-1 | Knowles land pattern. Sound hole through the board under each port (~0.5 mm) |
+| C1, C2 | 0.1 µF **C0G/NP0**, 0603 | VDD–GND within 1 mm of each mic. No X7R near the mic (datasheet) |
+| — | SELECT | **M1 and M2 SELECT → GND** (each mic has its own data line, as in v1) |
+| R1 | 0 Ω, 0402 (fitted) | In series with CLK. Swap for a resistor if needed |
+| J1 | JST-SH 6-pin (SM06B-SRSS-TB) | 1 = VDD, 2 = GND, 3 = CLK, 4 = GND, 5 = DATA M1, 6 = DATA M2. Same order as the main board's J1 |
+
+Test pads: CLK, DATA M1, DATA M2.
+
+**JLC remark:** "MEMS microphones: no washing, no ultrasonic cleaning, keep acoustic holes free of paste and flux."
+
+The mic is out of stock at LCSC, so have JLC buy it through Global Sourcing (DigiKey), or send your own.
+
+---
+
+### Board 3: Speaker board (2 speakers, right rim). Separate order with low-temp paste.
+- **Size:** about 22 × 7 mm, 0.8 mm thick, 2 layers, **ENIG** finish.
+- **Speaker spacing:** 15 mm, centre to centre.
+
+| Ref | Part | Notes |
+|---|---|---|
+| SP1, SP2 | USound UA-C0503-3T | Pads per datasheet Figure 10: two arc pads between R1.50 and R2.22 mm. The smaller arc (1.5 mm wide) is (+), the bigger one (2.0 mm wide) is (−) |
+| — | Back-vent hole | One through-hole **> 1.2 mm** fully inside the 2.4 mm back opening. Use 1.5 mm |
+| J1 | JST-SH 4-pin | 1 = SPK1+, 2 = SPK1−, 3 = SPK2+, 4 = SPK2−. Same order as the main board's J2 |
+
+Silkscreen an orientation mark for each speaker over its (−) pad. The datasheet's marking page puts the mark on the speaker's lid over the (−) pad.
+
+**JLC order:**
+- Standard PCBA, Advanced Options → Solder Paste (Medium Temp.).
+- PCBA remark: "**Use LOW temperature paste, ≤ 200 °C peak. Parts are MEMS speakers rated 200 °C max. No washing, no ultrasonic cleaning, keep speaker openings clean.**"
+- **Confirm with JLC support before laying out this board.**
+
+**After it arrives:** run a thin bead of glue around each speaker's outer edge. The datasheet requires an airtight seal between speaker and board, so the back vents only through the hole.
+
+---
+
+## 5. Cables and connector pinouts
+
+| Connector | Pin 1 | Pin 2 | Pin 3 | Pin 4 | Pin 5 | Pin 6 |
+|---|---|---|---|---|---|---|
+| Main J1 ↔ Mic board J1 (6-pin) | +3V3 | GND | PDM_CLK | GND | PDM_DATA1 | PDM_DATA2 |
+| Main J2 ↔ Speaker board J1 (4-pin) | SPK1+ | SPK1− | SPK2+ | SPK2− | | |
+
+- Cables must be straight-through (pin 1 to pin 1). Check with a meter before plugging in.
+- Route both cables in the frame's back-face grooves:
+  - mic cable along the left rim (about 12 cm);
+  - speaker cable from the right rim, across the top rim, down to the left temple (about 25–30 cm).
+- Leave a slack loop where a cable passes a joint.
+
+---
+
+## 6. Teensy 4.0 pin map
+
+| Teensy pin | Use |
+|---|---|
+| VIN | +5 V from USB to the main board. **Don't cut the VUSB–VIN pad** |
+| GND | GND |
+| 3.3V | Mic power, DAC digital and analog (via ferrite) |
+| 2 / 3 / 4 | I2S2 DIN / LRCK / BCK → DAC |
+| 21 | PDM clock (via 33 Ω on the main board) |
+| 8 | PDM data, mic 1 (SAI1 RX_DATA0) |
+| 6 | PDM data, mic 2 (SAI1 RX_DATA1) |
+
+All are edge pins on the Teensy 4.0 headers. Pins 21, 8 and 6 are the same as v1 (`experiments/split_bands/split_bands.ino`).
+
+---
+
+## 7. Firmware changes
+
+1. **Clocks from one audio PLL at 921.6 MHz:** ÷75 = 12.288 MHz for the DAC (192 kHz × 64) and ÷288 = 3.2 MHz for the mics. Both come from the same PLL, so playback and recording stay phase-locked.
+2. **DAC on I2S2 at 192 kHz** (PCM5102A PLL mode, SCK grounded). The mics stay on SAI1, both data pins sampled on the same edge, as in v1.
+3. **Mic clock 3.2 MHz**, not 3.072 MHz. 3.072 MHz is the bottom edge of the mic's ultrasonic range; 3.2 MHz is what v1 runs on these mics.
+4. **Mic start-up:** run the clock at 2.4 MHz or below for at least 50 ms, then switch to 3.2 MHz. The datasheet says not to power up straight into ultrasonic mode (v1 uses 1.6 MHz).
+5. **Chirp:** 22–55 kHz (20 kHz is audible to many people), amplitude at or below **0.7 of full scale**.
+6. **Timing reference:** use the direct speaker-to-mic path in each frame as the reference.
+7. **Data:** keep v1's raw-PDM USB streaming (2 × 3.2 Mbit/s = 800 kB/s) and decimate offline. v1 decimates to 100 kHz, which is too low for a 55 kHz band: decimate by 16 to **200 kHz** instead. Frame lengths and band filters in the analysis code change accordingly.
+
+---
+
+## 8. Mounting rules from the datasheets
+
+**Speakers (UA-C0503-3T)**
+- Reflow max 200 °C peak, which is why JLC uses low-temp paste.
+- Back-vent hole > 1.2 mm fully inside the 2.4 mm back opening. The seal around it must be airtight: add a glue bead around each speaker's edge after delivery. The frame pocket must leave air behind the vent hole.
+- The smaller pad is (+). The lid's orientation mark sits over the (−) pad.
+- Handle with blunt curved tweezers from the sides only.
+
+**Mics (SPH0641LU4H-1)**
+- Bottom port: sound hole through the PCB under the port, with a clear path to the face.
+- No Class-2 dielectrics (X7R) near the mic, so use **C0G** decoupling.
+- No board wash.
+- Clock: 48–52% duty cycle and edges under 3 ns in ultrasonic mode. The Teensy's I2S clock is a 50% divider.
+
+**DAC (PCM5102A):** SCK tied to GND (internal PLL). FMT, FLT and DEMP low. XSMT high.
+
+---
+
+## 9. Design checks and simulation
+
+| Check | Result |
+|---|---|
+| Drive per speaker | ≈ 4.0–4.2 Vp differential (datasheet max 13.5 Vp) |
+| Op-amp current at 55 kHz | ≈ 12–14 mA peak (rated ±40 mA) |
+| Slew needed | ≈ 0.8 V/µs (OPA4350: 22 V/µs) |
+| Op-amp output swing | 0.46–4.54 V on a 5 V rail, so no clipping at 0.7 FS |
+| Loss in the 47 Ω resistors | speaker gets 96–99% of the drive across 20–55 kHz |
+| USB power | ≈ 150 mA (Teensy ~100, DAC ~20, driver ~25, mics ~2). A port gives 500 mA |
+| Data rate | 2 mics × 3.2 Mbit/s = 800 kB/s over USB, as in v1 |
+| Acoustic level | ≈ 10 dB below the datasheet's 13.5 Vp curve (plus an unknown loss from running without bias), recovered by working at 2–3 cm instead of 10 cm |
+
+### Simulation results (speaker driver, ngspice)
+
+Model: OPA4350-like behaviour (38 MHz GBW, 22 V/µs slew, rail-to-rail output, open-loop output resistance 20–80 Ω), driving a 9 nF speaker in the bridge circuit above.
+
+| Isolation resistor | Step overshoot | Peaking in frequency response | Verdict |
+|---|---|---|---|
+| 0 Ω | 42–56 %, rings for many cycles | +19 to +25 dB at 1.5–3 MHz | **Unstable, will likely oscillate** |
+| 10 Ω | 3–8 % | none | marginal |
+| 22 Ω | 1–3 % | none | OK |
+| **47 Ω (chosen)** | **0.2–0.7 %** | **none** | **Stable, clean** |
+| 100 Ω | ~0 % | none | stable, ~1 dB less at 55 kHz |
+
+- **Chirp test (20→55 kHz, 0.7 FS):** about **4.0 Vp across each speaker**. Op-amp outputs stay inside 0.46–4.54 V, so no clipping. Peak output current is **11.6 mA** per amp (rated 40 mA).
+- **Band flatness:** with 47 Ω, the speaker voltage drops only 0.24 dB from 30 kHz to 55 kHz.
+
+This model approximates TI's chip, so it's strong evidence but not proof. The open-loop output resistance (not in the datasheet) is what decides stability into a capacitive load; the spare footprints cover the case where the real chip differs. You can also run TI's own OPA4350 model in **TINA-TI** (free) using the same circuit.
+
+![Driver simulation: step, frequency and chirp response](simulation/driver_sim.png)
+
+### How the simulation was done
+- **Tool:** ngspice (free SPICE; the engine behind KiCad's simulator). Python scripts build each test circuit, run ngspice in batch mode and plot the results.
+- **Circuit:** exactly the Board 1 driver: 5 V USB supply with decoupling; 10k/10k midpoint with 10 µF; DAC output filter (470 Ω / 2.2 nF); 1 µF input capacitor with 100 kΩ bias; buffer + inverter op-amps; two 47 Ω isolation resistors; the speaker as a **9 nF capacitor**, which is how a piezo MEMS speaker behaves electrically.
+- **Op-amp model (behavioural, from datasheet numbers):** 38 MHz gain-bandwidth, 22 V/µs slew limit, 120 dB open-loop gain, outputs within 50 mV of the rails, and an open-loop output resistance swept over 20 / 40 / 80 Ω.
+- **Tests:**
+  1. **Chirp** (`sim1.py`): 20→55 kHz at 0.7 FS. Speaker voltage, op-amp current and output swing.
+  2. **Step response** (`sim2.py`): 20 mV, 1 ns step into the buffer. A stable circuit settles; an unstable one rings.
+  3. **Frequency response** (`sim2.py`): 1 kHz–100 MHz from input to speaker. A peak means low stability margin.
+  - Tests 2 and 3 were repeated for isolation resistors of 0 / 10 / 22 / 47 / 100 Ω at each output resistance.
+- **Not covered:** the real silicon, PCB parasitics, the DAC and Teensy (digital), and the acoustics. These are covered by the bring-up tests (section 11).
+- **Re-running** (needs ngspice, numpy, matplotlib):
+  ```sh
+  brew install ngspice
+  python3 v2/simulation/sim1.py     # chirp numbers
+  python3 v2/simulation/sim2.py     # stability sweep table
+  python3 v2/simulation/plots.py    # driver_sim.png (run sim1.py first)
+  ```
+
+---
+
+## 10. Frame (3D print)
+
+- **Source:** [cad/sonar_rig_v2.scad](cad/sonar_rig_v2.scad) (OpenSCAD). Current STLs in [cad/stl/](cad/stl/).
+- **Fit parameters:** `lens_w`, `lens_h`, `bridge`, `temple_len`. Copy them from glasses that fit you.
+- **Fixed geometry:** the temples screw onto the end blocks and don't fold.
+- **Sensors in the lower rims:** the rim grows only 3 mm downward and is 9 mm deep. Pockets are tilted 15° toward the mouth.
+- **Wires:** run in grooves on the back face of the frame.
+- **Left temple housing:** holds the main board with the Teensy. USB exits at the back. The right temple is plain.
+- **⚠️ The CAD is from an earlier plan and must be updated before printing.** It still models a Teensy 4.1, a separate DAC module, a PowerBoost and a battery. To change:
+  - rim pockets for the **22 × 7 mm** mic and speaker boards;
+  - an air gap behind each speaker's vent hole, and a clear path from each mic's sound hole to the face;
+  - groove widths for the JST-SH cables (6-pin and 4-pin);
+  - the temple housing sized for the main board + Teensy 4.0 once the board is laid out.
+- **Print:** PETG. Front frame face down. Print the front first and test-fit before printing the temples.
+
+| | |
+|---|---|
+| ![Rig, isometric](cad/rig_v2_iso.png) | ![Rig, side](cad/rig_v2_side.png) |
+
+---
+
+## 11. Bring-up tests (in order)
+
+| # | Test | Pass if |
+|---|---|---|
+| 1 | Main board + Teensy on USB, no cables | 4.75–5.25 V at +5V, 3.3 V at +3V3, Teensy boots, USB current < 120 mA, nothing warm |
+| 2 | Play a chirp. Probe DAC_L/R and A/B/C/D out with a scope (or at least measure current) | Clean signals, A and B opposite in phase, no ringing with no signal |
+| 3 | Plug in the speaker board | Same waveforms, current rises only a few mA, op-amp at most warm |
+| 4 | Plug in the mic board. Record with the speaker 3 cm from the mics | Chirp visible 22–55 kHz on both mics, each mic on its own pin, ones density ≈ 0.50 |
+| 5 | Assemble in the frame and wear it | Lip and jaw motion visible in the echo profile; compare SNR with v1 |
+| 6 | 30-minute streaming run | No dropped samples, nothing hot |
+
+**If something's wrong:**
+- Ringing or oscillation: fit 47–56 Ω in the R9B/R10B/R14B/R15B spots, or fit the Zobel network.
+- Inverter ringing: fit 10–22 pF across R8/R13.
+- Bad mic clock or data edges: change R20, R21 or R22.
+- Output too low: fit the bias network (section 4).
+
+---
+
+## 12. Plan
+
+| Step | Work |
+|---|---|
+| 1 | Ask JLC support about low-temp paste for the speaker board |
+| 2 | Lay out the 3 boards in EasyEDA and get them reviewed |
+| 3 | Firmware changes (section 7); the mic half can be tested on the v1 rig |
+| 4 | Update the SCAD for the final board sizes; print and test-fit the front frame |
+| 5 | Place JLC orders A and B; order cables |
+| 6 | Bring-up tests 1–4, then assemble into the frame, tests 5–6, then data collection |
+
+---
+
+## 13. Fallbacks and v3
+
+| Risk | Fallback |
+|---|---|
+| JLC can't do low-temp paste | Speaker board with spring (pogo) pins, which USound's own test setup uses: speakers drop in with no solder. Or a local shop reflows with SnBi paste at ≤ 200 °C |
+| Driver unstable on real speakers | Use the spare footprints: 47–56 Ω extra isolation, Zobel, inverter caps |
+| Output too low at 2–3 cm | Fit the DC bias network; raise to 1.0 FS (check for clipping); or move to Tarvos (13.5 Vp) in v3 |
+| Mic edges or noise | Tune R20/R21/R22, shorten the cable |
+| Later: battery or wireless | Add LiPo + PowerBoost and cut VUSB–VIN, or a BLE bridge (sends echo profiles, not raw PDM) |
+
+---
+
+## 14. Files and datasheets
+
+| Path | What |
+|---|---|
+| `README.md` | This document |
+| `simulation/gen.py` | Builds the driver circuit and the op-amp model |
+| `simulation/sim1.py` | Chirp test |
+| `simulation/sim2.py` | Stability sweep (isolation resistor × output resistance) |
+| `simulation/plots.py` | Makes `driver_sim.png` |
+| `simulation/driver_sim.png` | Step, frequency and chirp plots |
+| `cad/sonar_rig_v2.scad` | Parametric frame (OpenSCAD), earlier plan, to be updated |
+| `cad/stl/*.stl` | Front frame, temples, lid (earlier plan) |
+| `cad/*.png` | Renders of the rig |
+| `local/` | Git-ignored: vendor datasheet PDFs and private notes |
+
+**Datasheets** (not stored in the repo):
+- Speaker, USound UA-C0503-3T: [DigiKey listing](https://www.digikey.com/en/products/detail/usound-gmbh/UA-C0503-3T/24400155), [USound product page](https://usound.com/product/conamara-series-mems-speakers)
+- Mic, Knowles SPH0641LU4H-1: [DigiKey listing](https://www.digikey.com/en/products/detail/knowles/SPH0641LU4H-1/5332438), [JLC/LCSC part C2879853](https://jlcpcb.com/partdetail/Knowles-SPH0641LU4H1/C2879853)
+- DAC, TI PCM5102A: [ti.com/product/PCM5102A](https://www.ti.com/product/PCM5102A)
+- Op-amp, TI OPA4350: [ti.com/product/OPA4350](https://www.ti.com/product/OPA4350)
+- Speaker amp (not used in v2), USound Tarvos 1.0 UC-P3010: from USound sales
+
+---
+
+## 15. Review changes (2026-12-08)
+
+Changes from the first draft, after checking it against the datasheets and the v1 firmware:
+
+| Change | Why |
+|---|---|
+| **Mics: one data line each (pins 8 and 6), both SELECT → GND; mic cable 4-pin → 6-pin** | The draft shared one data line (SELECT GND/VDD). The Teensy's SAI receiver samples all its data pins on the same clock edge, so it can't separate two mics on one wire without new capture code. v1 reads two pins on one edge (`split_bands.ino`), which is proven |
+| **Mic clock 3.072 → 3.2 MHz**, from a 921.6 MHz audio PLL | 3.072 MHz is the minimum of ultrasonic mode; 3.2 MHz is verified on v1. 921.6 MHz divides to both 3.2 MHz and 12.288 MHz |
+| **Chirp 20–55 → 22–55 kHz** | 20 kHz is audible to many people |
+| **Speaker DC bias explained; footprints added (boost, 470 nF blocking caps, 1 MΩ bias resistors)** | Output without bias is unknown; this lets it be added without a new board |
+| **Ask JLC about low-temp paste before laying out the speaker board** | The pogo-pin fallback is a different board; the speaker's pads are underneath it, so hand-soldering it to a board isn't possible |
+| **CAD flagged as out of date** | Still models a Teensy 4.1, DAC module and battery |
+| **Decimation to 200 kHz** | v1's 100 kHz can't carry a 55 kHz band |
