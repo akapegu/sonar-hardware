@@ -1,6 +1,10 @@
 # Sonar glasses rig: parts, docs, wiring, safety
 
-This is a bench prototype on a breadboard. Nothing is mounted on the glasses yet.
+**Current state (2026-12-08):** the rig was moved from the breadboard to a hand-soldered board
+(same nets as [Wiring](#wiring-breadboard)), and is down to **one working speaker**. See
+[Soldered board bring-up](#soldered-board-bring-up-2026-12-03-to-12-04). Its successor is
+designed in [v2/](../v2/). The sections below describe the breadboard rig the results were
+recorded on.
 
 The software that decodes the echoes (a SoniSpeech reproduction) lives in
 [akapegu/sonar-glasses](https://github.com/akapegu/sonar-glasses). It is trained on SoniSpeech
@@ -306,3 +310,29 @@ stay at 10%. Still to check: whether small movements show up in the differential
   OWR-05049T-38D. Next: run the trained model on these recordings; fallback demo = live echo
   picture + mouth activity detection.
 
+
+## Soldered board bring-up (2026-12-03 to 12-04)
+
+The breadboard rig was moved onto a hand-soldered board: Teensy 4.0 on a protoboard, both
+MAX98357A amps soldered next to it (partly overlapping), speakers and mics wired with split flat
+ribbon cable. Same nets and resistor values as the breadboard.
+
+Measured with the glasses on the table, compared with s27 (breadboard, worn):
+
+| Step | Finding |
+|---|---|
+| First power-up | Mics fine (ones density 0.500, noise floor as s27, both hear speaker 0 in sync). Playback corrupted (broadband noise, sync 0.13); fixed by rework |
+| Speaker 1 silent | Amp B's speaker pads read **0 V** with power, SD (0.92 V), clocks (~1.66 V) and DIN all correct at its own pins: amp B dead (its speaker joints showed heat damage). Replaced |
+| New amp B | Speaker 1 played (sync 0.70 / 0.60, 25–31 kHz at −12 dB vs +3 dB on the breadboard), then degraded within minutes to noise and then silence. Amp B's pads read 1.71 V (amp running) while the mics heard nothing from speaker 1 |
+| Speaker 1 replaced | Still silent; speaker 0 also dropped to sync 0.2. The replacement speaker was torn during rework, and no spare speakers were left |
+
+State at the end: **speaker 0 + both mics work** (speaker 0 alone: sync 0.92, 20–32 dB);
+speaker 1 is gone. The trained models use all four paths, so they need two speakers again.
+
+Lessons for any hand-built rig:
+- Fit amps in **sockets**, not soldered, and don't let boards overlap (exposed pins underneath).
+- Use flexible silicone or enamelled wire for speaker leads, with strain relief: the thin flat
+  ribbon conductors broke at the joints, and pulling on them tore a speaker.
+- Keep iron time short on the amp's speaker pads; the dead amp's pads were scorched.
+- "Amp on but silent" (pads at ~1.7 V, no sound) points at the speaker, its joints, or missing DIN;
+  0 V on both pads with good inputs points at the amp.

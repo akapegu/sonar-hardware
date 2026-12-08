@@ -21,6 +21,10 @@ wearer's own short sessions. A second wearer's sessions did not yet give a valid
 mouth movement in the echo). Results, demo and how to run it: [experiments/echospeech](experiments/echospeech).
 Every hardware measurement is in [docs/rig-handoff.md](docs/rig-handoff.md).
 
+**Rig status (2026-12-08):** the rig was moved from the breadboard to a hand-soldered board; during
+bring-up one amp and one speaker were lost, so it currently runs with one speaker (speaker 0) and
+both mics. Details: [docs/rig-handoff.md](docs/rig-handoff.md#soldered-board-bring-up-2026-12-03-to-12-04).
+
 **Next: v2 (in design).** Custom boards built into a 3D-printed frame: USound MEMS speakers driven
 by a PCM5102A DAC at 192 kHz for a 22–55 kHz chirp band, the same two PDM mics, and a Teensy 4.0 carrier
 in the temple. Build document, schematics, driver simulation and CAD: [v2/](v2/).
@@ -101,7 +105,7 @@ arduino-cli upload --fqbn teensy:avr:teensy40 -p usb:<id> firmware/mic_capture
 ```
 
 Needs numpy, scipy and matplotlib. Each mic should show a ones density of about 0.50, and
-200,000 words/s. If one mic shows flat noise at every frequency, reseat its breadboard wires:
+200,000 words/s. If one mic shows flat noise at every frequency, reseat or resolder its wires:
 that was a loose contact here.
 
 ### Troubleshooting
