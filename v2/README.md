@@ -65,7 +65,7 @@ A wearable test rig for ultrasonic silent-speech sensing: 3D-printed glasses wit
 | Order | Contents | Options |
 |---|---|---|
 | A | Main board + mic board panel | Standard PCBA, normal paste. Mic via **Global Sourcing** (out of stock at LCSC). Through-hole assembly for the Teensy headers |
-| B | Speaker board | Standard PCBA, **ENIG**, Advanced Options → Solder Paste (Medium Temp.), plus remark "**LOW temp paste, ≤ 200 °C peak**". Speakers via Global Sourcing or consigned. **Confirm low-temp with JLC support before laying out this board** (the fallback changes the board, section 13). Low-temp option ≈ $80 extra |
+| B | Speaker board | Standard PCBA, **ENIG**. Leave Advanced Options → Solder Paste on the default and request **low** temp paste in the **PCBA Remark** (that is how JLC orders it). Do **not** pick "Medium Temp.": its oven runs at 210 ± 5 °C, above the speaker's 200 °C limit. Low temp runs at 180 ± 5 °C, ≈ USD 80 extra. Speakers via Global Sourcing (DigiKey) or consigned. Source: [JLC help, Medium & Low Temperature Solder Paste Service](https://jlcpcb.com/help/article/medium-low-temperature-solder-paste-service), updated 2026-09-09, checked 2026-12-08 |
 
 For US delivery, JLC pre-collects the tariff (DDP); on small boards it's a few dollars.
 
@@ -252,8 +252,8 @@ The mic is out of stock at LCSC, so have JLC buy it through Global Sourcing (Dig
 Silkscreen an orientation mark for each speaker over its (−) pad. The datasheet's marking page puts the mark on the speaker's lid over the (−) pad.
 
 **JLC order:**
-- Standard PCBA, Advanced Options → Solder Paste (Medium Temp.).
-- PCBA remark: "**Use LOW temperature paste, ≤ 200 °C peak. Parts are MEMS speakers rated 200 °C max. No washing, no ultrasonic cleaning, keep speaker openings clean.**"
+- Standard PCBA, ENIG, solder paste left on default (not "Medium Temp.", which runs at 210 ± 5 °C).
+- PCBA remark: "**Please use LOW temperature solder paste (180 °C reflow). Do not use medium or high temperature paste. Parts are MEMS speakers rated 200 °C max. No washing, no ultrasonic cleaning, keep speaker openings clean.**"
 - **Confirm with JLC support before laying out this board.**
 
 **After it arrives:** run a thin bead of glue around each speaker's outer edge. The datasheet requires an airtight seal between speaker and board, so the back vents only through the hole.
@@ -417,7 +417,7 @@ This model approximates TI's chip, so it's strong evidence but not proof. The op
 
 | Step | Work |
 |---|---|
-| 1 | Ask JLC support about low-temp paste for the speaker board |
+| 1 | ~~Ask JLC support about low-temp paste~~ Done 2026-12-08: JLC offers it (180 ± 5 °C, Standard PCBA, ENIG OK, ≈ USD 80, via PCBA Remark). Optional: confirm in chat that the oven peak stays ≤ 200 °C |
 | 2 | Lay out the 3 boards in EasyEDA and get them reviewed |
 | 3 | Firmware changes (section 7); the mic half can be tested on the v1 rig |
 | 4 | Update the SCAD for the final board sizes; print and test-fit the front frame |
@@ -472,6 +472,6 @@ Changes from the first draft, after checking it against the datasheets and the v
 | **Mic clock 3.072 → 3.2 MHz**, from a 921.6 MHz audio PLL | 3.072 MHz is the minimum of ultrasonic mode; 3.2 MHz is verified on v1. 921.6 MHz divides to both 3.2 MHz and 12.288 MHz |
 | **Chirp 20–55 → 22–55 kHz** | 20 kHz is audible to many people |
 | **Speaker DC bias explained; footprints added (boost, 470 nF blocking caps, 1 MΩ bias resistors)** | Output without bias is unknown; this lets it be added without a new board |
-| **Ask JLC about low-temp paste before laying out the speaker board** | The pogo-pin fallback is a different board; the speaker's pads are underneath it, so hand-soldering it to a board isn't possible |
+| **Ask JLC about low-temp paste before laying out the speaker board** (answered 2026-12-08: yes, 180 ± 5 °C via PCBA Remark; medium temp is 210 °C, too hot) | The pogo-pin fallback is a different board; the speaker's pads are underneath it, so hand-soldering it to a board isn't possible |
 | **CAD flagged as out of date** | Still models a Teensy 4.1, DAC module and battery |
 | **Decimation to 200 kHz** | v1's 100 kHz can't carry a 55 kHz band |
