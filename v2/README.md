@@ -455,7 +455,7 @@ This model approximates TI's chip, so it's strong evidence but not proof. The op
 
 **Datasheets** (not stored in the repo):
 - Speaker, USound UA-C0503-3T: [DigiKey listing](https://www.digikey.com/en/products/detail/usound-gmbh/UA-C0503-3T/24400155), [USound product page](https://usound.com/product/conamara-series-mems-speakers)
-- Mic, Knowles SPH0641LU4H-1: [DigiKey listing](https://www.digikey.com/en/products/detail/knowles/SPH0641LU4H-1/5332438), [JLC/LCSC part C2879853](https://jlcpcb.com/partdetail/Knowles-SPH0641LU4H1/C2879853)
+- Mic, Knowles SPH0641LU4H-1: [DigiKey listing](https://www.digikey.com/en/products/detail/knowles/SPH0641LU4H-1/5332438) (not in the LCSC library: LCSC C2879853 returns "Part not found", checked 2026-12-08; order through JLC Global Sourcing)
 - DAC, TI PCM5102A: [ti.com/product/PCM5102A](https://www.ti.com/product/PCM5102A)
 - Op-amp, TI OPA4350: [ti.com/product/OPA4350](https://www.ti.com/product/OPA4350)
 - Speaker amp (not used in v2), USound Tarvos 1.0 UC-P3010: from USound sales
