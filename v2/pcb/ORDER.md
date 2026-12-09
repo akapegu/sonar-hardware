@@ -42,7 +42,7 @@ If the rows are swapped, stop: the board would be wired to the wrong Teensy pins
 - **JT1, JT2**: each header covers its row of 14 holes
 - If a part sits rotated, rotate it in JLC's tool until its pads land on the board's pads and the pin-1 marks agree
 
-## A2: Mic panel (2 mic boards in a frame)
+## A2: Mic panel (2 mic boards in a frame, only the first one assembled)
 
 **PCB settings**
 - 2 layers, size from the file (32 × 30 mm panel), PCB qty **5**
@@ -51,19 +51,19 @@ If the rows are swapped, stop: the board would be wired to the wrong Teensy pins
 - Order number: Specify a location (`JLCJLCJLCJLC` on the top rail)
 
 **PCB Assembly**
-- Economic, top side, PCBA qty **2** panels (= 4 mic boards, 8 mics)
+- Economic, top side, PCBA qty **2** panels (JLC's minimum). The BOM/CPL place parts on the **first board of each panel only** (M1, M2, C1, C2, J1); the second board (`_2` parts) is left bare. Result: **2 assembled mic boards (1 to use, 1 spare), 4 mics**, plus 2 bare boards
 - BOM lines: C1/C2 100 nF C0G 1206 (**C97946**, Extended part), J1 (**C160405**), mics M1/M2 (**not in LCSC**, see Global Sourcing below)
 - Preview check: each mic's sound-port hole (a 0.5 mm hole) sits **under the mic's port**; the pin-1 dot is on the **lower-right** of each mic with the connector at the top
 - PCBA Remark: `MEMS microphones: no washing, no ultrasonic cleaning, keep the acoustic holes free of paste and flux.`
 
-## B: Speaker panel (2 speaker boards in a frame), separate item because of the paste
+## B: Speaker panel (2 speaker boards in a frame, only the first one assembled), separate item because of the paste
 
 **PCB settings**: as A2 (Panel by Customer, rails in the file, 0.8 mm, **ENIG**, qty 5).
 
 **PCB Assembly**
 - PCBA type **Standard**. JLC offers low-temperature paste on Standard PCBA only ([JLC help page](https://jlcpcb.com/help/article/medium-low-temperature-solder-paste-service), checked 2026-12-09). Standard lists 70 × 70 mm as its single-board minimum; smaller boards get edge rails. Our panel already has 5 mm rails. If the form still refuses the 32 × 30 mm panel, accept JLC adding rails, or ask their chat before paying
 - Advanced options → Solder paste: **leave on the default**. Do **not** pick "Medium Temp." (its oven runs at 210 ± 5 °C, over the speaker's 200 °C)
-- PCBA qty **2** panels (= 4 speaker boards, 8 speakers)
+- PCBA qty **2** panels (JLC's minimum). Only the first board of each panel gets parts (SP1, SP2, J1). Result: **2 assembled speaker boards (1 to use, 1 spare), 4 speakers**, plus 2 bare boards
 - BOM: J1 (**C160404**), speakers SP1/SP2 (**not in LCSC**, Global Sourcing)
 - Preview check: each speaker's outline circle is centred on the 1.5 mm vent hole. The **narrow** pad (+) is on the **left** of each speaker and the wide rounded pad (−) on the right (connector at the top). The silkscreen dot marks (−)
 - PCBA Remark (copy exactly):
@@ -73,11 +73,11 @@ If the rows are swapped, stop: the board would be wired to the wrong Teensy pins
 
 Neither is in the LCSC library, so JLC buys them from DigiKey / Mouser for you:
 1. In the BOM step, the unmatched lines show as "not found". Choose **Global Sourcing** and search the manufacturer part number:
-   - **SPH0641LU4H-1** (Knowles), qty 8 for the mic panel
-   - **UA-C0503-3T** (USound), qty 8 for the speaker panel
+   - **SPH0641LU4H-1** (Knowles), qty **4** for the mic panel (2 per assembled board × 2 panels)
+   - **UA-C0503-3T** (USound), qty **4** for the speaker panel
    JLC may add a few for attrition.
 2. The parts take **9–15 days** to reach JLC. The PCBA order waits for them, and the purchase is non-refundable.
-3. **Cheaper option:** if 8 speakers cost too much, untick the second copy's parts (`SP1_2`, `SP2_2`, and likewise `M1_2`, `M2_2`) in JLC's BOM step. Only one board per panel is then assembled (2 boards in total), and the other stays bare.
+3. Only one board per panel is assembled (decided 2026-12-09). The `_2` parts are already left out of the BOM and CPL files, so there is nothing to untick: the BOM step should list only M1, M2, C1, C2, J1 (mic) and SP1, SP2, J1 (speaker). If JLC asks why the second board has pads but no parts, answer that it is intentionally left bare.
 
 ## Shipping and timing
 
@@ -97,6 +97,6 @@ Neither is in the LCSC library, so JLC buys them from DigiKey / Mouser for you:
 
 - [ ] Paper check of the Teensy rows done
 - [ ] A1: 17 BOM lines matched; U1 / U2 / J1 / J2 orientation OK in the preview
-- [ ] A2: Panel by Customer, 0.8 mm, ENIG; mics via Global Sourcing; remark added
-- [ ] B: **Standard** PCBA, ENIG, paste left on default, **low-temp remark** added; speakers via Global Sourcing
+- [ ] A2: Panel by Customer, 0.8 mm, ENIG; mics via Global Sourcing (qty 4); remark added; BOM shows 3 lines, 5 parts (no `_2`)
+- [ ] B: **Standard** PCBA, ENIG, paste left on default, **low-temp remark** added; speakers via Global Sourcing (qty 4); BOM shows 2 lines, 3 parts (no `_2`)
 - [ ] Delivery address is correct

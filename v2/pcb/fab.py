@@ -4,6 +4,7 @@
                                        <board>_assembly.pdf, <board>_top.png, <board>_bottom.png
 
 BOM: JLC format (Comment, Designator, Footprint, LCSC Part #), fitted parts only (no DNP, no test pads).
+     Panels: only the first board of each panel is assembled (ASSEMBLE_COPIES); the second stays a bare PCB.
 CPL: JLC format (Designator, Mid X, Mid Y, Layer, Rotation), same parts, KiCad rotations unchanged:
      check every IC / connector orientation in JLC's placement preview (see v2/pcb/ORDER.md).
 """
@@ -22,6 +23,8 @@ KC = os.path.expanduser("~/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli
 LAYERS = "F.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts"
 # parts that JLC buys through Global Sourcing (not in the LCSC library): manufacturer part numbers
 MPN = {"SPH0641LU4H-1": "SPH0641LU4H-1 (Knowles)", "UA-C0503-3T": "UA-C0503-3T (USound)"}
+# how many boards per panel get parts (decided 2026-12-09: one mic board and one speaker board are enough)
+ASSEMBLE_COPIES = 1
 
 
 def run(*args):
@@ -55,7 +58,7 @@ def fab(name):
             pos[row["Ref"]] = row
     os.remove(pos_csv)
 
-    parts = [(p, p.ref + suf) for _, _, suf in D.copies(name) for p in D.BOARDS[name]["parts"] if not p.dnp and p.fp != D.TP]
+    parts = [(p, p.ref + suf) for _, _, suf in D.copies(name)[:ASSEMBLE_COPIES] for p in D.BOARDS[name]["parts"] if not p.dnp and p.fp != D.TP]
     groups = {}
     for p, ref in parts:
         comment = MPN.get(p.value, p.value)

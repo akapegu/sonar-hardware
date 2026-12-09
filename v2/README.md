@@ -67,8 +67,8 @@ A wearable test rig for ultrasonic silent-speech sensing: 3D-printed glasses wit
 | Order | Contents | Options |
 |---|---|---|
 | A1 | Main board, 66 × 20 mm, 1.6 mm | **Economic** PCBA, normal paste. All parts from the LCSC library; Teensy headers are through-hole (JLC solders them) |
-| A2 | Mic panel: 2 mic boards (22 × 7 mm) in a 32 × 30 mm frame, 0.8 mm | Economic PCBA, normal paste (the mic is rated for a normal 260 °C reflow). Mic via **Global Sourcing**: it is not in the LCSC library |
-| B | Speaker panel: 2 speaker boards in a 32 × 30 mm frame, 0.8 mm | **Standard** PCBA (JLC offers low-temp paste on Standard only), **ENIG**. Leave Advanced Options → Solder Paste on the default and request **low** temp paste in the **PCBA Remark** (that is how JLC orders it). Do **not** pick "Medium Temp.": its oven runs at 210 ± 5 °C, above the speaker's 200 °C limit. Low temp runs at 180 ± 5 °C, ≈ USD 80 extra. Speakers via Global Sourcing (DigiKey) or consigned. Source: [JLC help, Medium & Low Temperature Solder Paste Service](https://jlcpcb.com/help/article/medium-low-temperature-solder-paste-service), updated 2026-09-09, checked 2026-12-08 |
+| A2 | Mic panel: 2 mic boards (22 × 7 mm) in a 32 × 30 mm frame, 0.8 mm; only the first board is assembled, the second stays bare | Economic PCBA, normal paste (the mic is rated for a normal 260 °C reflow). Mic via **Global Sourcing**: it is not in the LCSC library |
+| B | Speaker panel: 2 speaker boards in a 32 × 30 mm frame, 0.8 mm; only the first board is assembled | **Standard** PCBA (JLC offers low-temp paste on Standard only), **ENIG**. Leave Advanced Options → Solder Paste on the default and request **low** temp paste in the **PCBA Remark** (that is how JLC orders it). Do **not** pick "Medium Temp.": its oven runs at 210 ± 5 °C, above the speaker's 200 °C limit. Low temp runs at 180 ± 5 °C, ≈ USD 80 extra. Speakers via Global Sourcing (DigiKey) or consigned. Source: [JLC help, Medium & Low Temperature Solder Paste Service](https://jlcpcb.com/help/article/medium-low-temperature-solder-paste-service), updated 2026-09-09, checked 2026-12-08 |
 
 For US delivery to an individual, JLC ships DDP: it pre-collects the import duty with the order. The rate changes often and is a sizeable share of the order value, not a few dollars; see JLC's [US tariff FAQ](https://jlcpcb.com/help/article/us-tariff-policy-faq) when ordering.
 
@@ -523,6 +523,7 @@ Changes from the first draft, after checking it against the datasheets and the v
 - R21/R22 (data-line resistors) and the mic board's R1 (clock resistor) dropped: series resistors only help at the driving end.
 - Mic decoupling is 1206 C0G (LCSC C97946): 100 nF C0G is not in the JLC library in 0603.
 - Mic and speaker boards ship as panels of 2 with rails, because 7 mm is below JLC's assembly minimum.
+- Only the first board of each panel is assembled (BOM/CPL leave out the `_2` parts): 2 assembled mic boards and 2 speaker boards (one each to use, one spare), 4 mics and 4 speakers via Global Sourcing.
 - Speaker order must be **Standard** PCBA: JLC offers low-temp paste on Standard only.
 - New simulations (section 9): speaker 7–11 nF, power-up, bias option, mic clock line. R20 stays 33 Ω.
 
