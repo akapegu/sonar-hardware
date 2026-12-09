@@ -23,9 +23,10 @@ If the rows are swapped, stop: the board would be wired to the wrong Teensy pins
 **PCB settings**
 - Base material FR-4, **2 layers**, size is read from the file (66 × 20 mm), PCB qty **5**
 - Delivery format: Single PCB
-- PCB thickness **1.6 mm**, colour green (any), surface finish **HASL lead-free** (ENIG also fine)
+- PCB thickness **1.6 mm**, colour green (any), surface finish **LeadFree HASL** (ENIG also fine). The form now defaults to **OSP**: change it
 - Outer copper 1 oz. Leave via covering on the default (tented)
-- Mark on PCB / order number: **Specify a location**. There is a `JLCJLCJLCJLC` marker on the bottom silkscreen
+- Mark on PCB: leave on **Remove Mark** (the form's default since late 2026; it has no "Specify a location" option any more). The `JLCJLCJLCJLC` text on the bottom silkscreen is only cosmetic
+- Dimensions: wait until the form reads **66 × 20 mm** after the upload finishes processing (it shows 100 × 100 until then); type it in if it doesn't update
 - Leave everything else on the default
 
 **PCB Assembly** (switch on)
@@ -48,7 +49,7 @@ If the rows are swapped, stop: the board would be wired to the wrong Teensy pins
 - 2 layers, size from the file (32 × 30 mm panel), PCB qty **5**
 - Delivery format: **Panel by Customer**. Panel format 1 × 2 (it is one design repeated, not different designs). **Edge rails: none, already in the file** (5 mm rails with 3 fiducials and 4 tooling holes are drawn)
 - Thickness **0.8 mm**, surface finish **ENIG** (flat pads for the mic's LGA pads)
-- Order number: Specify a location (`JLCJLCJLCJLC` on the top rail)
+- Mark on PCB: leave on **Remove Mark** (the `JLCJLCJLCJLC` text on the rail is cosmetic and is snapped off with it)
 
 **PCB Assembly**
 - Economic, top side, PCBA qty **2** panels (JLC's minimum). The BOM/CPL place parts on the **first board of each panel only** (M1, M2, C1, C2, J1); the second board (`_2` parts) is left bare. Result: **2 assembled mic boards (1 to use, 1 spare), 4 mics**, plus 2 bare boards
