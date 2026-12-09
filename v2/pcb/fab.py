@@ -5,7 +5,7 @@
 
 BOM: JLC format (Comment, Designator, Footprint, LCSC Part #), fitted parts only (no DNP, no test pads).
      Panels: only the first board of each panel is assembled (ASSEMBLE_COPIES); the second stays a bare PCB.
-CPL: JLC format (Designator, Mid X, Mid Y, Layer, Rotation), same parts, KiCad rotations unchanged:
+CPL: JLC format (Designator, Mid X, Mid Y, Layer, Rotation), same parts, KiCad rotations plus JLC_ROT_FIX:
      check every IC / connector orientation in JLC's placement preview (see v2/pcb/ORDER.md).
 """
 import csv
@@ -25,6 +25,10 @@ LAYERS = "F.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge
 MPN = {"SPH0641LU4H-1": "SPH0641LU4H-1 (Knowles)", "UA-C0503-3T": "UA-C0503-3T (USound)"}
 # how many boards per panel get parts (decided 2026-12-09: one mic board and one speaker board are enough)
 ASSEMBLE_COPIES = 1
+# JLC's 3D models use a different zero rotation for these footprints than KiCad does (seen in JLC's
+# placement preview on 2026-12-09: the headers stood across the board and U1's pins ran top/bottom).
+# Degrees added to KiCad's rotation (counter-clockwise, as in the CPL).
+JLC_ROT_FIX = {D.HDR: -90, D.TSSOP20: -90}
 
 
 def run(*args):
@@ -82,7 +86,8 @@ def fab(name):
             if p.fp == D.HDR:      # KiCad origin is pin 1; JLC wants the body centre (pins run along +x at rot 90)
                 assert p.rot == 90
                 x += 6.5 * 2.54
-            w.writerow([ref, f"{x:.4f}mm", f"{y:.4f}mm", "Top", f"{float(r['Rot']) % 360:.0f}"])
+            rot = (float(r["Rot"]) + JLC_ROT_FIX.get(p.fp, 0)) % 360
+            w.writerow([ref, f"{x:.4f}mm", f"{y:.4f}mm", "Top", f"{rot:.0f}"])
 
     # assembly drawing (fab layers with references) and renders for the review
     run("pcb", "export", "pdf", "--layers", "F.Fab,F.Silkscreen,Edge.Cuts", "--mode-single", "--include-border-title",
