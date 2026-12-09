@@ -48,11 +48,11 @@ If the rows are swapped, stop: the board would be wired to the wrong Teensy pins
 **PCB settings**
 - 2 layers, size from the file (32 × 30 mm panel), PCB qty **5**
 - Delivery format: **Panel by Customer**. Panel format 1 × 2 (it is one design repeated, not different designs). **Edge rails: none, already in the file** (5 mm rails with 3 fiducials and 4 tooling holes are drawn)
-- Thickness **0.8 mm**, surface finish **ENIG** (flat pads for the mic's LGA pads)
+- Thickness **0.8 mm** (keep it: the sound hole is a tube as long as the board is thick), surface finish **LeadFree HASL** (chosen 2026-12-09 to save the $17 ENIG charge; the mic pads are 0.73 × 0.52 mm at 0.82 mm pitch, fine on HASL). Economic is not possible: JLC lists the mic C2879853 as Standard-only
 - Mark on PCB: leave on **Remove Mark** (the `JLCJLCJLCJLC` text on the rail is cosmetic and is snapped off with it)
 
 **PCB Assembly**
-- **Standard** PCBA (decided 2026-12-09: JLC's form greys out Economic for this 0.8 mm ENIG panel), top side, edge rails **Added by JLCPCB** (Standard enlarges small boards to 70 × 70 mm), PCBA qty **2** panels (JLC's minimum). Solder paste stays on the default (high temp; the mic takes 260 °C). Board Cleaning **No**. The BOM/CPL place parts on the **first board of each panel only** (M1, M2, C1, C2, J1); the second board (`_2` parts) is left bare. Result: **2 assembled mic boards (1 to use, 1 spare), 4 mics**, plus 2 bare boards
+- **Standard** PCBA (decided 2026-12-09: the mic C2879853 is Standard-only at JLC), top side, edge rails **Added by JLCPCB** (Standard enlarges small boards to 70 × 70 mm), PCBA qty **2** panels (JLC's minimum). Solder paste stays on the default (high temp; the mic takes 260 °C). Board Cleaning **No**. The BOM/CPL place parts on the **first board of each panel only** (M1, M2, C1, C2, J1); the second board (`_2` parts) is left bare. Result: **2 assembled mic boards (1 to use, 1 spare), 4 mics**, plus 2 bare boards
 - BOM lines: C1/C2 100 nF C0G 1206 (**C97946**, Extended part), J1 (**C160405**), mics M1/M2 (**C2879853**, in JLC stock since 2026-12-09)
 - Preview check: each mic's sound-port hole (a 0.5 mm hole) sits **under the mic's port**; the pin-1 dot is on the **lower-right** of each mic with the connector at the top
 - PCBA Remark: `MEMS microphones: no washing, no ultrasonic cleaning, keep the acoustic holes free of paste and flux.`
@@ -98,6 +98,6 @@ Neither is in the LCSC library, so JLC buys them from DigiKey / Mouser for you:
 
 - [x] Teensy row check done (2026-12-09: USB end and pin labels match the PJRC card; row spacing 15.24 mm by design)
 - [ ] A1: 17 BOM lines matched; U1 / U2 / J1 / J2 orientation OK in the preview
-- [ ] A2: **Standard** PCBA, Panel by Customer, 0.8 mm, ENIG; BOM/CPL set to **Complete File**; mics C2879853 (qty 4); remark added; BOM shows 3 lines, 5 parts (no `_2`)
+- [ ] A2: **Standard** PCBA, Panel by Customer, 0.8 mm, LeadFree HASL; BOM/CPL set to **Complete File**; mics C2879853 (qty 4); remark added; BOM shows 3 lines, 5 parts (no `_2`)
 - [ ] B: **Standard** PCBA, ENIG, paste left on default, **low-temp remark** added; speakers via Global Sourcing (qty 4); BOM shows 2 lines, 3 parts (no `_2`)
 - [ ] Delivery address is correct
