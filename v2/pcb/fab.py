@@ -26,6 +26,9 @@ LAYERS = "F.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge
 MPN = {"SPH0641LU4H-1": "SPH0641LU4H-1 (Knowles)", "UA-C0503-3T": "UA-C0503-3T (USound)"}
 # how many boards per panel get parts (decided 2026-12-09: one mic board and one speaker board are enough)
 ASSEMBLE_COPIES = 1
+# parts left out of JLC assembly and soldered by hand (decided 2026-12-09 to avoid Standard PCBA +
+# low-temp paste for the speakers; see ORDER.md "Speakers: hand reflow")
+HAND_SOLDER = {"speaker": {"SP1", "SP2"}}
 # JLC's 3D models use a different zero rotation for these footprints than KiCad does (seen in JLC's
 # placement preview on 2026-12-09: the headers stood across the board and U1's pins ran top/bottom).
 # Degrees added to KiCad's rotation (counter-clockwise, as in the CPL).
@@ -68,7 +71,8 @@ def fab(name):
             pos[row["Ref"]] = row
     os.remove(pos_csv)
 
-    parts = [(p, p.ref + suf) for _, _, suf in D.copies(name)[:ASSEMBLE_COPIES] for p in D.BOARDS[name]["parts"] if not p.dnp and p.fp != D.TP]
+    parts = [(p, p.ref + suf) for _, _, suf in D.copies(name)[:ASSEMBLE_COPIES] for p in D.BOARDS[name]["parts"] if not p.dnp and p.fp != D.TP
+             and p.ref not in HAND_SOLDER.get(name, ())]
     groups = {}
     for p, ref in parts:
         comment = MPN.get(p.value, p.value)
