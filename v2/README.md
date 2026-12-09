@@ -89,6 +89,8 @@ For US delivery to an individual, JLC ships DDP: it pre-collects the import duty
 
 **Tool:** EasyEDA (JLC parts library built in, one-click order) or KiCad.
 
+**Drawings:** [schematics/index.html](schematics/index.html) (figures [1](schematics/fig1.svg)–[7](schematics/fig7.svg), regenerate with `python3 v2/schematics/draw.py`). They follow the tables below; if the two ever disagree, the tables win.
+
 **Rework-friendly rules (all boards):**
 - Use 0805 passives on the main board.
 - **DNP** parts get a footprint on the board but JLC leaves them empty, so you can add them later.
