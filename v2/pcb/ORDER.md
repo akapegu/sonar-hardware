@@ -10,7 +10,7 @@ Three boards, three items in one JLC cart. All files are in `v2/pcb/fab/<board>/
 
 Each folder also has `*_top.png` / `*_bottom.png` renders and an assembly drawing PDF (part references), to compare with JLC's previews.
 
-## Before you start: one paper check (5 minutes)
+## Before you start: one paper check (5 minutes). Done 2026-12-09 (orientation and pin labels checked against the PJRC card, on screen)
 
 Print `fab/main/main_assembly_top.pdf` at **100 %** (no "fit to page"). Lay your Teensy 4.0 on it, USB end at the "USB" mark and components facing up:
 - the Teensy's 14 + 14 pins should sit on the two header rows;
@@ -95,7 +95,7 @@ Neither is in the LCSC library, so JLC buys them from DigiKey / Mouser for you:
 
 ## Final checklist before paying
 
-- [ ] Paper check of the Teensy rows done
+- [x] Teensy row check done (2026-12-09: USB end and pin labels match the PJRC card; row spacing 15.24 mm by design)
 - [ ] A1: 17 BOM lines matched; U1 / U2 / J1 / J2 orientation OK in the preview
 - [ ] A2: Panel by Customer, 0.8 mm, ENIG; mics via Global Sourcing (qty 4); remark added; BOM shows 3 lines, 5 parts (no `_2`)
 - [ ] B: **Standard** PCBA, ENIG, paste left on default, **low-temp remark** added; speakers via Global Sourcing (qty 4); BOM shows 2 lines, 3 parts (no `_2`)

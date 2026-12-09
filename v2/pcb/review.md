@@ -37,7 +37,7 @@ The remaining DRC **warnings** are cosmetic: silkscreen clipped by pads or the b
 | top row 1 / 2 / 3 | VIN / GND / 3.3V | +5V / GND / +3V3 |
 | top row 6 | 21 | PDM_CLK_RAW (→ R20 33 Ω → PDM_CLK) |
 
-This matches README section 4 / 6. The row assignment itself (which physical row is GND, 0, 1 …) comes from the PJRC pinout card. The paper check in [ORDER.md](ORDER.md) confirms it against a real Teensy.
+This matches README section 4 / 6. The row assignment itself (which physical row is GND, 0, 1 …) comes from the PJRC pinout card. The paper check in [ORDER.md](ORDER.md) confirms it against a real Teensy (done 2026-12-09: USB end and pin labels match).
 
 ## Board 1 (main) against the README
 
@@ -89,7 +89,7 @@ See README section 9 ("Extra checks"):
 1. **Autorouted layout.** It is complete and DRC-clean, but not what a careful hand layout would look like. Long signal runs on the bottom layer cut the bottom GND plane into pieces, and the return paths under the DAC are not ideal. For a prototype at these frequencies (≤ 12 MHz digital, ≤ 100 kHz analog) this is very likely fine. If you have time, open `main/main.kicad_pcb` in KiCad and tidy the DAC area (U1 to U2) by hand, then rerun DRC and `fab.py`.
 2. **Rotations in JLC's placement preview.** The CPL file carries KiCad rotations. JLC's own footprints sometimes use a different zero (SOIC/TSSOP and connectors most often). [ORDER.md](ORDER.md) lists what each part must look like in the preview.
 3. **Hand-made footprints** (mic, speaker). They are the parts most likely to be wrong, and they can't be reworked once reflowed. They follow the datasheet land patterns; compare `fab/mic/mic_top.png` and `fab/speaker/speaker_top.png` with the datasheet figures once more before paying.
-4. **Teensy row orientation.** Do the paper check (ORDER.md). Software can't verify the real part.
+4. **Teensy row orientation.** Resolved 2026-12-09: the user checked the USB end and pin labels against the PJRC card. Row spacing (15.24 mm, 2.54 mm pitch) is set by the design.
 5. **Standard PCBA size for the speaker panel.** JLC lists 70 × 70 mm as the Standard minimum but says it adds rails to smaller boards. Our panel has rails; confirm in the order form or their chat.
 6. **No KiCad schematic.** The netlist source is `design.py`. The human-readable schematic is the SVG set in `v2/schematics/`, and `check.py` replaces ERC for net integrity. If you want a real `.kicad_sch` (for editing in KiCad's schematic editor), it can be generated from `design.py` later; the PCB doesn't depend on it.
 7. **Frame CAD not updated.** The temple housing must fit 66 × 20 mm plus the Teensy on 8.5 mm sockets (≈ 15 mm total height). The rim pockets must fit 22 × 7 mm boards, and the frame must leave air behind the speaker vents and the mic holes.
