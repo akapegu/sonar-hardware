@@ -205,8 +205,8 @@ p = s.ic(420, 50, 150, [("G", "GND"), (2, "2"), (3, "3"), (4, "4"), (6, "6"), (8
 x, y = p["GND"]; s.wire((x, y), (x - 25, y)); s.gnd(x - 25, y)
 for nm, lab in (("2", "I2S_DIN"), ("3", "I2S_LRCK"), ("4", "I2S_BCK")):
     x, y = p[nm]; s.wire((x, y), (x - 60, y)); s.net(x - 60, y, lab + "  → U1", "l")
-for nm, r, lab in (("8", "R21", "PDM_DATA1  (mic 1)"), ("6", "R22", "PDM_DATA2  (mic 2)")):
-    x, y = p[nm]; s.wire((x, y), (x - 10, y)); s.res(x - 70, y, "h", r, "0 Ω", L=60); s.net(x - 70, y, lab, "l")
+for nm, lab in (("8", "PDM_DATA1  (mic 1)"), ("6", "PDM_DATA2  (mic 2)")):
+    x, y = p[nm]; s.wire((x, y), (x - 60, y)); s.net(x - 60, y, lab, "l")
 x, y = p["VIN"]; s.wire((x, y), (x + 40, y)); s.net(x + 40, y, "+5V  (USB; keep VUSB–VIN pad joined)", "r")
 x, y = p["GND "]; s.wire((x, y), (x + 25, y)); s.gnd(x + 25, y)
 x, y = p["3.3V"]; s.wire((x, y), (x + 40, y)); s.net(x + 40, y, "+3V3", "r")
@@ -220,7 +220,7 @@ for jx, name, part, pins in ((120, "J1 (mics)", "SM06B-SRSS-TB", ["+3V3", "GND",
         px = jx + 27 + 34 * i; s.text(px, 410, str(i + 1), size=10, cls="sub"); s.wire((px, 420), (px, 435))
         if n == "GND": s.gnd(px, 435)
         else: s.e.append(f'<text x="{px}" y="442" font-size="10" class="net" transform="rotate(60 {px} 442)">{html.escape(n)}</text>')
-figs.append(("4. Main board: Teensy socket and connectors", "The Teensy plugs into two 14-pin female headers. Mic data has a 0 Ω (swap to 22–47 Ω if edges ring); the mic clock has 33 Ω at the pin.", s.svg("Teensy and connectors")))
+figs.append(("4. Main board: Teensy socket and connectors", "The Teensy plugs into two 14-pin female headers. The mic clock has 33 Ω at the pin (series termination, checked by simulation); the mic data lines go straight to the pins (the mic is the driver, so a resistor here would do nothing).", s.svg("Teensy and connectors")))
 
 # ---------------------------------------------------------------- 5. bias (DNP)
 s = S(1080, 420)
@@ -251,18 +251,18 @@ s.rect(40, 60, 70, 34 * 6 + 10); s.text(75, 50, "J1  SM06B-SRSS-TB", size=11, cl
 for i, n in enumerate(pins):
     y = 82 + 34 * i; s.text(52, y + 4, str(i + 1), a="start", size=10, cls="sub"); s.text(100, y + 4, n, a="end", size=10); s.wire((110, y), (140, y))
     if n == "GND": s.gnd(140, y)
-    elif n == "CLK": e = s.res(140, y, "h", "R1", "0 Ω (fit)", L=60); s.net(e[0], e[1], "CLK", "r")
+    elif n == "CLK": s.net(140, y, "CLK", "r")
     else: s.net(140, y, {"+3V3": "VDD", "DATA1": "DATA M1", "DATA2": "DATA M2"}[n], "r")
 for k, (mx, m, c, d) in enumerate(((420, "M1", "C1", "DATA M1"), (870, "M2", "C2", "DATA M2"))):
     p = s.ic(mx, 70, 110, [(4, "CLOCK"), (5, "VDD")], [(1, "DATA"), (3, "GND"), (2, "SELECT")], m, "SPH0641LU4H-1", pitch=34)
     x, y = p["VDD"]; s.wire((x, y), (x - 110, y)); s.dot(x - 100, y); s.net(x - 110, y, "VDD", "l")
-    s.cap(x - 100, y, "v", c, "0.1 µF C0G", L=40); s.gnd(x - 100, y + 40)
+    s.cap(x - 100, y, "v", c, "0.1 µF C0G 1206", L=40); s.gnd(x - 100, y + 40)
     x, y = p["CLOCK"]; s.wire((x, y), (x - 110, y)); s.net(x - 110, y, "CLK", "l")
     x, y = p["SELECT"]; s.wire((x, y), (x + 15, y)); s.gnd(x + 15, y)
     x, y = p["DATA"]; s.wire((x, y), (x + 20, y)); s.net(x + 20, y, d, "r")
     x, y = p["GND"]; s.wire((x, y), (x + 15, y)); s.gnd(x + 15, y)
 s.text(40, 320, "Both SELECT pins to GND: each mic drives its own data wire (as v1). C1/C2 within 1 mm of each mic, C0G only (no X7R near the mic).", a="start", size=11)
-s.text(40, 338, "Sound hole through the board under each mic port. Mics 15 mm apart. Board ~22 × 7 mm, 0.8 mm.", a="start", size=11)
+s.text(40, 338, "Sound hole (0.5 mm) through the board under each mic port. Mics 15 mm apart. Board 22 × 7 mm, 0.8 mm, made 2 to a panel.", a="start", size=11)
 figs.append(("6. Mic board", "Two bottom-port PDM mics sharing clock and power, each with its own data line back to the Teensy.", s.svg("Mic board")))
 
 # ---------------------------------------------------------------- 7. speaker board
@@ -275,7 +275,7 @@ for k, (sx, nm, ya, yb) in enumerate(((330, "SP1", 82, 116), (600, "SP2", 150, 1
     s.text(sx - 8, ya + 13, "(+)", a="end", size=10); s.text(sx - 8, yb - 4, "(−)", a="end", size=10)
 s.text(40, 240, "(+) = smaller arc pad (1.5 mm), (−) = bigger arc pad (2.0 mm); the lid's orientation mark sits over (−). Silkscreen the mark.", a="start", size=11)
 s.text(40, 258, "Vent hole > 1.2 mm (use 1.5 mm) inside each speaker's 2.4 mm back opening; glue bead seal after delivery. Outline Ø4.85 mm.", a="start", size=11)
-s.text(40, 276, "ENIG, low-temp paste (≤ 200 °C). Speakers 15 mm apart. Board ~22 × 7 mm, 0.8 mm.", a="start", size=11)
+s.text(40, 276, "ENIG, low-temp paste (≤ 200 °C). Speakers 15 mm apart, SP1 on the right (connector at top). Board 22 × 7 mm, 0.8 mm, made 2 to a panel.", a="start", size=11)
 figs.append(("7. Speaker board", "Two piezo MEMS speakers, each wired straight to two pins of J1. No other parts.", s.svg("Speaker board")))
 
 # ---------------------------------------------------------------- page
