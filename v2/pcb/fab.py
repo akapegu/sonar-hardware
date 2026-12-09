@@ -9,6 +9,7 @@ CPL: JLC format (Designator, Mid X, Mid Y, Layer, Rotation), same parts, KiCad r
      check every IC / connector orientation in JLC's placement preview (see v2/pcb/ORDER.md).
 """
 import csv
+import math
 import glob
 import os
 import subprocess
@@ -29,6 +30,11 @@ ASSEMBLE_COPIES = 1
 # placement preview on 2026-12-09: the headers stood across the board and U1's pins ran top/bottom).
 # Degrees added to KiCad's rotation (counter-clockwise, as in the CPL).
 JLC_ROT_FIX = {D.HDR: -90, D.TSSOP20: -90}
+# JLC centres its model on the CPL point, so the CPL must give the package centre. The mic footprint's
+# origin is the acoustic port; the Knowles drawing (sec. 8) puts the port 1.040 mm from one end of the
+# 3.50 mm body, i.e. the body centre is 0.71 mm from the port towards the pads. Footprint coordinates
+# (x right, y down, before rotation). Seen in JLC's preview on 2026-12-09 (body shifted onto the port).
+JLC_CENTRE = {D.MIC: (0.0, -(3.50 / 2 - 1.040))}
 
 
 def run(*args):
@@ -86,6 +92,11 @@ def fab(name):
             if p.fp == D.HDR:      # KiCad origin is pin 1; JLC wants the body centre (pins run along +x at rot 90)
                 assert p.rot == 90
                 x += 6.5 * 2.54
+            if p.fp in JLC_CENTRE:     # footprint y-down offset -> CPL (y up), rotated CCW by the footprint angle
+                ox, oy = JLC_CENTRE[p.fp][0], -JLC_CENTRE[p.fp][1]
+                t = math.radians(float(r["Rot"]))
+                x += ox * math.cos(t) - oy * math.sin(t)
+                y += ox * math.sin(t) + oy * math.cos(t)
             rot = (float(r["Rot"]) + JLC_ROT_FIX.get(p.fp, 0)) % 360
             w.writerow([ref, f"{x:.4f}mm", f"{y:.4f}mm", "Top", f"{rot:.0f}"])
 
