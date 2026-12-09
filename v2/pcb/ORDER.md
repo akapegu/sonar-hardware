@@ -53,7 +53,7 @@ If the rows are swapped, stop: the board would be wired to the wrong Teensy pins
 
 **PCB Assembly**
 - **Standard** PCBA (decided 2026-12-09: JLC's form greys out Economic for this 0.8 mm ENIG panel), top side, edge rails **Added by JLCPCB** (Standard enlarges small boards to 70 × 70 mm), PCBA qty **2** panels (JLC's minimum). Solder paste stays on the default (high temp; the mic takes 260 °C). Board Cleaning **No**. The BOM/CPL place parts on the **first board of each panel only** (M1, M2, C1, C2, J1); the second board (`_2` parts) is left bare. Result: **2 assembled mic boards (1 to use, 1 spare), 4 mics**, plus 2 bare boards
-- BOM lines: C1/C2 100 nF C0G 1206 (**C97946**, Extended part), J1 (**C160405**), mics M1/M2 (**not in LCSC**, see Global Sourcing below)
+- BOM lines: C1/C2 100 nF C0G 1206 (**C97946**, Extended part), J1 (**C160405**), mics M1/M2 (**C2879853**, in JLC stock since 2026-12-09)
 - Preview check: each mic's sound-port hole (a 0.5 mm hole) sits **under the mic's port**; the pin-1 dot is on the **lower-right** of each mic with the connector at the top
 - PCBA Remark: `MEMS microphones: no washing, no ultrasonic cleaning, keep the acoustic holes free of paste and flux.`
 
@@ -74,7 +74,7 @@ If the rows are swapped, stop: the board would be wired to the wrong Teensy pins
 
 Neither is in the LCSC library, so JLC buys them from DigiKey / Mouser for you:
 1. In the BOM step, the unmatched lines show as "not found". Choose **Global Sourcing** and search the manufacturer part number:
-   - **SPH0641LU4H-1** (Knowles), qty **4** for the mic panel (2 per assembled board × 2 panels)
+   - Mic: **no Global Sourcing needed any more**. On 2026-12-09 the mic was in JLC stock as **C2879853** (5248 pcs, Extended), now in the BOM. If it shows unmatched, search `SPH0641LU4H-1` and pick C2879853 (not C9900008308). Qty **4** (2 per assembled board × 2 panels)
    - **UA-C0503-3T** (USound), qty **4** for the speaker panel
    JLC may add a few for attrition.
 2. The parts take **9–15 days** to reach JLC. The PCBA order waits for them, and the purchase is non-refundable.
@@ -83,7 +83,7 @@ Neither is in the LCSC library, so JLC buys them from DigiKey / Mouser for you:
 ## Shipping and timing
 
 - Enter your US delivery address. JLC charges US import duty up front (DDP); the rate changes often, see their [US tariff FAQ](https://jlcpcb.com/help/article/us-tariff-policy-faq).
-- Rough timeline: Global Sourcing 9–15 days, then PCB + assembly ≈ 1 week, then shipping ≈ 1 week. **Expect about 3–4 weeks.**
+- Rough timeline: Global Sourcing 9–15 days (speakers only now), then PCB + assembly ≈ 1 week, then shipping ≈ 1 week. **Expect about 3–4 weeks.**
 
 ## Buy separately (not from JLC)
 
@@ -98,6 +98,6 @@ Neither is in the LCSC library, so JLC buys them from DigiKey / Mouser for you:
 
 - [x] Teensy row check done (2026-12-09: USB end and pin labels match the PJRC card; row spacing 15.24 mm by design)
 - [ ] A1: 17 BOM lines matched; U1 / U2 / J1 / J2 orientation OK in the preview
-- [ ] A2: Panel by Customer, 0.8 mm, ENIG; mics via Global Sourcing (qty 4); remark added; BOM shows 3 lines, 5 parts (no `_2`)
+- [ ] A2: **Standard** PCBA, Panel by Customer, 0.8 mm, ENIG; BOM/CPL set to **Complete File**; mics C2879853 (qty 4); remark added; BOM shows 3 lines, 5 parts (no `_2`)
 - [ ] B: **Standard** PCBA, ENIG, paste left on default, **low-temp remark** added; speakers via Global Sourcing (qty 4); BOM shows 2 lines, 3 parts (no `_2`)
 - [ ] Delivery address is correct
