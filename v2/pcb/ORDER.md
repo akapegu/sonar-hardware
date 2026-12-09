@@ -25,7 +25,7 @@ If the rows are swapped, stop: the board would be wired to the wrong Teensy pins
 - Delivery format: Single PCB
 - PCB thickness **1.6 mm**, colour green (any), surface finish **LeadFree HASL** (ENIG also fine). The form now defaults to **OSP**: change it
 - Outer copper 1 oz. Leave via covering on the default (tented)
-- Mark on PCB: leave on **Remove Mark** (the form's default since late 2026; it has no "Specify a location" option any more). The `JLCJLCJLCJLC` text on the bottom silkscreen is only cosmetic
+- Mark on PCB: leave on **Remove Mark** (on 2026-12-09 the form offered only Remove Mark or 2D barcode). The `JLCJLCJLCJLC` text on the bottom silkscreen is only cosmetic
 - Dimensions: wait until the form reads **66 × 20 mm** after the upload finishes processing (it shows 100 × 100 until then); type it in if it doesn't update
 - Leave everything else on the default
 
