@@ -38,6 +38,11 @@ Riso1 aout spkp {riso if riso>0 else 0.001}
 Riso2 bout spkn {riso if riso>0 else 0.001}
 Cspk spkp spkn {cspk}
 Respk spkp spkn 1G
+* starting guess for the DC solve: everything sits at mid-rail. Without it ngspice 47
+* fails gmin/source stepping and the transient starts from a wrong state (VMID 1.78 V).
+* rshunt: 1 TOhm from every node to ground (negligible); needed for the AC runs' DC solve.
+.option rshunt=1e12
+.nodeset v(vmid)=2.5 v(ap)=2.5 v(aout)=2.5 v(bout)=2.5 v(bn)=2.5 v(an1)=2.5 v(bn1)=2.5 v(an3)=2.5 v(bn3)=2.5
 """
     return n
 def run(net, ctl):

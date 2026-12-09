@@ -348,7 +348,7 @@ Model: OPA4350-like behaviour (38 MHz GBW, 22 V/µs slew, rail-to-rail output, o
 | 100 Ω | ~0 % | none | stable, ~1 dB less at 55 kHz |
 
 - **Chirp test (20→55 kHz, 0.7 FS):** about **4.0 Vp across each speaker**. Op-amp outputs stay inside 0.46–4.54 V, so no clipping. Peak output current is **11.6 mA** per amp (rated 40 mA).
-- **Band flatness:** with 47 Ω, the speaker voltage drops only 0.24 dB from 30 kHz to 55 kHz.
+- **Band flatness:** with 47 Ω, the driver loses only 0.24 dB from 30 kHz to 55 kHz. Adding the DAC's 470 Ω / 2.2 nF filter, the speaker voltage falls from 4.05 Vp at 20 kHz to about 3.75 Vp at 55 kHz (≈ 0.7 dB), visible in the chirp plot.
 
 This model approximates TI's chip, so it's strong evidence but not proof. TI gives the open-loop output impedance only qualitatively (≈ 1 kΩ at low frequency, falling and turning capacitive at high frequency, datasheet section 7.3.6), so the model sweeps 20–80 Ω. Cross-check: with no isolation resistor the model gives 42–56 % overshoot into 9 nF, close to TI's Figure 21 (≈ 55–65 % at 5–10 nF), so it behaves like the real part where it matters; the spare footprints cover the case where the real chip differs. You can also run TI's own OPA4350 model in **TINA-TI** (free) using the same circuit.
 
@@ -364,7 +364,7 @@ This model approximates TI's chip, so it's strong evidence but not proof. TI giv
   3. **Frequency response** (`sim2.py`): 1 kHz–100 MHz from input to speaker. A peak means low stability margin.
   - Tests 2 and 3 were repeated for isolation resistors of 0 / 10 / 22 / 47 / 100 Ω at each output resistance.
 - **Not covered:** the real silicon, PCB parasitics, the DAC and Teensy (digital), and the acoustics. These are covered by the bring-up tests (section 11).
-- **Re-running** (needs ngspice, numpy, matplotlib):
+- **Re-running** (needs ngspice, numpy, matplotlib; last re-run 2026-12-09 on ngspice 47, all numbers above reproduced). `gen.py` sets `.option rshunt=1e12` and a `.nodeset`: without them ngspice 47 fails the DC solve and gives wrong results (e.g. 3.7 Vp and 44 mA in the chirp test).
   ```sh
   brew install ngspice
   python3 v2/simulation/sim1.py     # chirp numbers
