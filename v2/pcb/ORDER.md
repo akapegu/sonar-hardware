@@ -59,7 +59,7 @@ If the rows are swapped, stop: the board would be wired to the wrong Teensy pins
 
 ## B: Speaker panel (2 speaker boards in a frame, only the first one assembled), separate item because of the paste
 
-**PCB settings**: as A2 (Panel by Customer, rails in the file, 0.8 mm, **ENIG**, qty 5).
+**PCB settings**: as A2 (Panel by Customer, rails in the file, 0.8 mm, qty 5). Surface finish **LeadFree HASL** (chosen 2026-12-09; the speaker's two pads are large) or ENIG.
 
 **PCB Assembly**
 - PCBA type **Standard**. JLC offers low-temperature paste on Standard PCBA only ([JLC help page](https://jlcpcb.com/help/article/medium-low-temperature-solder-paste-service), checked 2026-12-09). Standard lists 70 × 70 mm as its single-board minimum; smaller boards get edge rails. Our panel already has 5 mm rails. If the form still refuses the 32 × 30 mm panel, accept JLC adding rails, or ask their chat before paying
@@ -68,7 +68,8 @@ If the rows are swapped, stop: the board would be wired to the wrong Teensy pins
 - BOM: J1 (**C160404**), speakers SP1/SP2 (**not in LCSC**, Global Sourcing)
 - Preview check: each speaker's outline circle is centred on the 1.5 mm vent hole. The **narrow** pad (+) is on the **left** of each speaker and the wide rounded pad (−) on the right (connector at the top). The silkscreen dot marks (−)
 - PCBA Remark (copy exactly):
-  `Please use LOW temperature solder paste (180 °C reflow). Do not use medium or high temperature paste. Parts are MEMS speakers: max 200 °C peak for <= 20 s, <= 120 s above 157 °C, <= 240 s from 25 °C to peak (USound datasheet). No washing, no ultrasonic cleaning, keep speaker openings clean.`
+  `LOW temperature solder paste only (180 C reflow). Do not use medium or high temp paste. MEMS speakers: max 200 C peak for <=20 s, <=120 s above 157 C. No washing, no ultrasonic cleaning.`
+  (JLC's remark boxes take 200 characters; this is 186. Put it in the **Assembly** remark, not the PCB remark.)
 
 ## Global Sourcing (mic and speaker)
 
@@ -99,5 +100,5 @@ Neither is in the LCSC library, so JLC buys them from DigiKey / Mouser for you:
 - [x] Teensy row check done (2026-12-09: USB end and pin labels match the PJRC card; row spacing 15.24 mm by design)
 - [ ] A1: 17 BOM lines matched; U1 / U2 / J1 / J2 orientation OK in the preview
 - [ ] A2: **Standard** PCBA, Panel by Customer, 0.8 mm, LeadFree HASL; BOM/CPL set to **Complete File**; mics C2879853 (qty 4); remark added; BOM shows 3 lines, 5 parts (no `_2`)
-- [ ] B: **Standard** PCBA, ENIG, paste left on default, **low-temp remark** added; speakers via Global Sourcing (qty 4); BOM shows 2 lines, 3 parts (no `_2`)
+- [ ] B: **Standard** PCBA, LeadFree HASL (or ENIG), Complete File, paste left on default, **low-temp remark** added; speakers via Global Sourcing (qty 4); BOM shows 2 lines, 3 parts (no `_2`)
 - [ ] Delivery address is correct
