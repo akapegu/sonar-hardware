@@ -1,0 +1,10 @@
+# generated intermediates (route.sh regenerates them)
+*_placed.*
+*.dsn
+*.ses
+*.kicad_prl
+freerouting.log
+drcw.txt
+fab/*/gerbers/
+__pycache__/
+*-backups/
