@@ -399,7 +399,7 @@ This model approximates TI's chip, so it's strong evidence but not proof. TI giv
 
 - **Source:** [cad/glasses_v2.py](cad/glasses_v2.py) (Python + manifold3d). Run `python glasses_v2.py`. It writes the STLs to [cad/stl/](cad/stl/) (GitHub previews them in 3D) and a coloured assembly to `cad/glasses_v2.glb`.
 - **Board models come from `pcb/design.py`,** so the boards in the CAD match the ordered PCBs. The script checks that no board touches a printed part and that the sound holes and speaker windows are clear.
-- **Frame size:** Wayfarer-style **50-22-149**, 129 mm total, 41 mm lens height. Change `LENS_W`, `LENS_H`, `DBL` and `TEMPLE_LEN` to fit other glasses.
+- **Frame size:** Wayfarer-style **50-22-149**, 129 mm total, 41 mm opening height. **Open frame, no lenses.** Front 5 mm thick, brow 5 mm above the openings, slim bridge. Change `LENS_W`, `LENS_H`, `DBL` and `TEMPLE_LEN` to fit other glasses.
 - **Mic pod (left lower rim):**
   - The board lies bare side down on a 1 mm floor.
   - Two 1.0 mm sound holes sit under the PCB port holes.
@@ -415,16 +415,26 @@ This model approximates TI's chip, so it's strong evidence but not proof. TI giv
   - The 6-pin mic cable goes up a rib behind the left corner.
   - The 4-pin speaker cable goes up the right corner and across a groove in the brow.
   - Both pass through an 8 × 4.6 mm hole in the left end block into the temple housing. The spare speaker cable (about 75 mm) coils in the housing's front bay.
-- **Left temple housing:**
-  - Holds the main board on edge on two rails (foam tape), with the Teensy facing out and USB at the back wall.
-  - Closed by a lid with 4 × M2 screws and vents over the processor.
-  - It is **22.7 mm thick** because of the 8.5 mm Teensy sockets. Soldering the Teensy on short headers would save about 8 mm.
+- **Left temple housing:** two printed parts split at the main board's top face.
+  - **Tray** (printed with the arm): a flat inner wall against the head, with rails under the board edges. It screws to the end block.
+  - **Cover:** curved, **10 mm thick over the front half**, where the board carries only low parts. It swells to **20.7 mm only over the Teensy**, which sits on 8.5 mm sockets. Vents sit over the processor.
+  - Held by 3 × M2: one from the outside at the front, two from the head side behind the board.
+  - Trim the socket pins under the main board to 1 mm before fitting.
 - **Temples** screw onto 4 mm end blocks (2 × M2 each) and don't fold, so no cable crosses a hinge.
-- **Hardware:** 8 × M2×6 self-tapping screws, 2 mm clear lens sheet (glued into a back rabbet), foam tape, glue.
+- **Hardware:** 7 × M2×6 self-tapping screws (4 temples, 3 housing cover), foam tape, glue.
 - **Print:** PETG, 0.2 mm layers. Print the front first (face down) and check on your face that the pods, which reach 10.5 mm behind the frame, clear your cheeks. Not test-printed yet.
 
 | Part | File | Volume |
 |---|---|---|
+| Front frame with pods, ribs, end blocks | `stl/front.stl` | 11.6 cm³ |
+| Left temple + housing tray | `stl/temple_left.stl` | 4.8 cm³ |
+| Housing cover | `stl/cover_left.stl` | 7.9 cm³ |
+| Right temple | `stl/temple_right.stl` | 5.9 cm³ |
+| Pod back caps | `stl/cap_mic.stl`, `stl/cap_speaker.stl` | 0.1 cm³ each |
+
+About 39 g of PETG if printed solid.
+
+---|---|
 | Front frame with pods, ribs, end blocks | `stl/front.stl` | 16.2 cm³ |
 | Left temple + housing | `stl/temple_left.stl` | 14.2 cm³ |
 | Housing lid | `stl/lid_left.stl` | 2.6 cm³ |
@@ -498,8 +508,8 @@ This model approximates TI's chip, so it's strong evidence but not proof. TI giv
 | `pcb/ORDER.md` | How to place the JLC order |
 | `pcb/review.md` | Board review against this document |
 | `cad/glasses_v2.py` | Frame generator (frame, pods, housing, cable grooves) with the boards placed from `pcb/design.py` |
-| `cad/stl/*.stl` | Printable parts: front, left temple + housing, lid, right temple, 2 pod caps |
-| `cad/glasses_v2.glb` | Coloured assembly (frame, lenses, boards, cables) for any glTF viewer |
+| `cad/stl/*.stl` | Printable parts: front, left temple + housing tray, housing cover, right temple, 2 pod caps |
+| `cad/glasses_v2.glb` | Coloured assembly (frame, boards, cables) for any glTF viewer |
 | `local/` | Git-ignored: vendor datasheet PDFs and private notes |
 
 **Datasheets** (not stored in the repo):
