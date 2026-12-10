@@ -422,12 +422,12 @@ This model approximates TI's chip, so it's strong evidence but not proof. TI giv
   - Trim the socket pins under the main board to 1 mm before fitting.
 - **Temples** screw onto 4 mm end blocks (2 × M2 each) and don't fold, so no cable crosses a hinge.
 - **Hardware:** 7 × M2×6 self-tapping screws (4 temples, 3 housing cover), foam tape, glue.
-- **Print:** PETG, 0.2 mm layers. Print the front first (face down) and check on your face that the pods, which reach 10.5 mm behind the frame, clear your cheeks. Not test-printed yet.
+- **Print:** PETG, 0.2 mm layers. Print the front first (face down) and check on your face that the pods clear your cheeks. They stick out 4.5 mm in front of the frame and reach 7 mm behind it (moved forward for cheek clearance, `POD_FWD`). Not test-printed yet.
 
 | Part | File | Volume |
 |---|---|---|
-| Front frame with pods, ribs, end blocks | `stl/front.stl` | 11.6 cm³ |
-| Left temple + housing tray | `stl/temple_left.stl` | 4.8 cm³ |
+| Front frame with pods, ribs, end blocks | `stl/front.stl` | 11.5 cm³ |
+| Left temple + housing tray | `stl/temple_left.stl` | 4.9 cm³ |
 | Housing cover | `stl/cover_left.stl` | 7.9 cm³ |
 | Right temple | `stl/temple_right.stl` | 5.9 cm³ |
 | Pod back caps | `stl/cap_mic.stl`, `stl/cap_speaker.stl` | 0.1 cm³ each |

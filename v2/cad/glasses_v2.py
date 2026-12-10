@@ -148,7 +148,8 @@ def lens_bottom(x):
 SW, SH, ST = D.SMALL_W, D.SMALL_H, 0.8          # 22 x 7 x 0.8
 POD_X0, POD_X1 = -12.6, 12.6                    # pod outer, board-local x
 POD_Y0, POD_Y1 = -5.0, 11.5                     # front wall at -5 (flush with the frame front), back cap at 11.5
-POD_SHIFT_Y = -POD_Y0                           # board-local y -> global y
+POD_FWD = 4.5                                   # pods stick out 4.5 mm in front of the frame so they reach only
+POD_SHIFT_Y = -POD_Y0 - POD_FWD                 # 7 mm behind its back face (cheek clearance); board-local y -> global y
 POD_TOP = -21.0                                 # pod top (global Z), 0.5 mm below the lens edge
 POD_BOT = -27.6                                 # pod bottom (global Z)
 CAP_T = 1.2
@@ -214,7 +215,7 @@ def spk_cap_local():
 # Cable exit: the wires turn outward behind the plug (pod-local y 7.6-10.3) and leave through a slot in the
 # pod's outer end wall straight into the corner groove, so no cable is exposed. Pre-mirror: mic pod at -X.
 EXIT_Y = 9.0
-EXIT_Z = {-1: 2.6, 1: -0.6}            # pod-local z of the exit (mic: above the board, speaker: under it)
+EXIT_Z = {-1: 2.6, 1: 1.2}             # speaker wires pass behind the board's back edge, above it            # pod-local z of the exit (mic: above the board, speaker: under it)
 
 
 def exit_point(side):
@@ -224,7 +225,7 @@ def exit_point(side):
 
 def exit_slot(side):
     z = EXIT_Z[side]
-    x0, x1 = (-14.0, -10.9) if side < 0 else (10.9, 14.0)
+    x0, x1 = (-14.0, -10.9) if side < 0 else (9.5, 14.0)
     return place_pod(box(x0, x1, EXIT_Y - 1.2, EXIT_Y + 1.2, z - 1.15, z + 1.15), side)
 
 
@@ -238,7 +239,7 @@ EB_X = 4.0                                     # end block width (inward from th
 EB_Y1 = FT + 7.0                               # end block back face
 SCREW_Z = {-1: (2.5, 6.5), 1: (5.0, 19.0)}     # M2 screws through the temple into the end block
 SCREW_Y = (FT + EB_Y1) / 2
-CABLE_HOLE = dict(y0=FT + 1.0, y1=FT + 5.6, z0=15.0, z1=23.2)   # 8.2 x 4.6 mm, passes a 6-pin JST plug
+CABLE_HOLE = dict(y0=FT + 1.6, y1=FT + 6.2, z0=15.0, z1=23.2)   # 8.2 x 4.6 mm, passes a 6-pin JST plug
 
 
 def end_block(side):
@@ -317,7 +318,9 @@ def housing_shell():
     thin = rbox(H_OUT_THIN, H_IN, H_Y0, THIN_Y1, H_Z0, H_Z1, R_OUT)
     thick = rbox(H_OUT, H_IN, THICK_Y0 - 0.5, H_Y1, H_Z0, H_Z1, R_OUT)
     tail = rbox(H_IN - ARM_T, H_IN, H_Y1 + 12, H_Y1 + 13, HINGE_Z - 5, HINGE_Z + 5, 1.4)
-    return Manifold.batch_hull([thin, thick]) + Manifold.batch_hull([thick ^ box(-200, 0, H_Y1 - 8, H_Y1, -50, 50), tail])
+    # square inner-front edge where the housing meets the end block: no gap at the hinge to see the cables through
+    joint = rbox(H_IN - 6, H_IN + 3, H_Y0, H_Y0 + 9, H_Z0, H_Z1, 1.0) ^ box(-200, H_IN, -50, 300, -50, 50)
+    return Manifold.batch_hull([thin, thick]) + joint + Manifold.batch_hull([thick ^ box(-200, 0, H_Y1 - 8, H_Y1, -50, 50), tail])
 
 
 def housing_cavity():
