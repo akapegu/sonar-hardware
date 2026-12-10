@@ -68,7 +68,7 @@ A wearable test rig for ultrasonic silent-speech sensing: 3D-printed glasses wit
 |---|---|---|
 | A1 | Main board, 66 × 20 mm, 1.6 mm | **Economic** PCBA, normal paste. All parts from the LCSC library; Teensy headers are through-hole (JLC solders them) |
 | A2 | Mic panel: 2 mic boards (22 × 7 mm) in a 32 × 30 mm frame, 0.8 mm; only the first board is assembled, the second stays bare | **Standard** PCBA (JLC lists the mic as Standard-only), LeadFree HASL, normal paste (the mic is rated for a normal 260 °C reflow). Mic from JLC stock, **C2879853** (in stock 2026-12-09) |
-| B | Speaker panel: 2 speaker boards in a 32 × 30 mm frame, 0.8 mm, LeadFree HASL | **Economic** PCBA, **J1 only** (decided 2026-12-09: JLC soldering the speakers needs Standard PCBA + low-temp paste, ≈ USD 200 for this panel). Speakers (UA-C0503-3T, DigiKey) are reflowed by hand with Sn42Bi58 paste on a hot plate, board kept under the speaker's 200 °C limit; steps in [pcb/ORDER.md](pcb/ORDER.md) |
+| B | Speaker panel: 2 speaker boards in a 32 × 30 mm frame, 0.8 mm, LeadFree HASL; only the first board is assembled | **Standard** PCBA with **low-temp paste** (asked for in the Assembly remark; the speaker's limit is 200 °C peak). Speakers (UA-C0503-3T) through JLC Global Sourcing (DigiKey). Decided 2026-12-10, reversing the 2026-12-09 J1-only + hand-reflow plan; steps in [pcb/ORDER.md](pcb/ORDER.md) |
 
 For US delivery to an individual, JLC ships DDP: it pre-collects the import duty with the order. The rate changes often and is a sizeable share of the order value, not a few dollars; see JLC's [US tariff FAQ](https://jlcpcb.com/help/article/us-tariff-policy-faq) when ordering.
 
@@ -523,8 +523,8 @@ Changes from the first draft, after checking it against the datasheets and the v
 - R21/R22 (data-line resistors) and the mic board's R1 (clock resistor) dropped: series resistors only help at the driving end.
 - Mic decoupling is 1206 C0G (LCSC C97946): 100 nF C0G is not in the JLC library in 0603.
 - Mic and speaker boards ship as panels of 2 with rails, because 7 mm is below JLC's assembly minimum.
-- Only the first board of each panel is assembled (BOM/CPL leave out the `_2` parts): 2 assembled mic boards and 2 speaker boards (one each to use, one spare), 4 mics and 4 speakers via Global Sourcing.
-- Speaker panel: JLC fits J1 only; the speakers are hand-reflowed (cost). Mic panel stays Standard because JLC lists the mic as Standard-only.
+- Only the first board of each panel is assembled (BOM/CPL leave out the `_2` parts): 2 assembled mic boards and 2 speaker boards (one each to use, one spare), 4 mics (JLC stock) and 4 speakers (Global Sourcing).
+- Speaker panel: on 2026-12-09 cut to J1-only with hand reflow (cost); on 2026-12-10 back to full JLC assembly (Standard, low-temp paste, speakers via Global Sourcing). Mic panel is Standard because JLC lists the mic as Standard-only.
 - Speaker order must be **Standard** PCBA: JLC offers low-temp paste on Standard only.
 - New simulations (section 9): speaker 7–11 nF, power-up, bias option, mic clock line. R20 stays 33 Ω.
 
