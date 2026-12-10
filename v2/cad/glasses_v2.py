@@ -173,9 +173,7 @@ def mic_pod_local():
 
 
 def mic_cap_local():
-    cap = box(-11.1, 11.1, POD_Y1 - CAP_T, POD_Y1, 0.15, 4.05)
-    notch = box(-10.4, -6.4, POD_Y1 - CAP_T - 1, POD_Y1 + 1, 1.2, 5)         # cable leaves at the outer end
-    return cap - notch
+    return box(-11.1, 11.1, POD_Y1 - CAP_T, POD_Y1, 0.15, 4.05)              # solid: the cable leaves sideways
 
 
 def spk_pod_local():
@@ -196,8 +194,24 @@ def spk_pod_local():
 def spk_cap_local():
     cap = box(-11.1, 11.1, POD_Y1 - CAP_T, POD_Y1, -1.35, ST + 1.45)
     cap += box(-4.25, 4.25, POD_Y1 - CAP_T, POD_Y1, -2.85, ST)
-    notch = box(6.4, 10.4, POD_Y1 - CAP_T - 1, POD_Y1 + 1, ST, 5)
-    return cap - notch
+    return cap
+
+
+# Cable exit: the wires turn outward behind the plug (pod-local y 7.6-10.3) and leave through a slot in the
+# pod's outer end wall straight into the corner groove, so no cable is exposed. Pre-mirror: mic pod at -X.
+EXIT_Y = 9.0
+EXIT_Z = {-1: 2.6, 1: -0.6}            # pod-local z of the exit (mic: above the board, speaker: under it)
+
+
+def exit_point(side):
+    zc = MIC_ZC if side < 0 else SPK_ZC
+    return (side * (XC + 13.4), POD_SHIFT_Y + EXIT_Y, zc + EXIT_Z[side])
+
+
+def exit_slot(side):
+    z = EXIT_Z[side]
+    x0, x1 = (-14.0, -10.9) if side < 0 else (10.9, 14.0)
+    return place_pod(box(x0, x1, EXIT_Y - 1.2, EXIT_Y + 1.2, z - 1.15, z + 1.15), side)
 
 
 def place_pod(m, side):
@@ -355,8 +369,16 @@ def frame_channels():
             cuts.append(Manifold.batch_hull([s.translate((x0, GROOVE_Y + r, z0)), s.translate((x1, GROOVE_Y + r, z1)),
                                              s.translate((x0, GROOVE_Y + 20, z0)), s.translate((x1, GROOVE_Y + 20, z1))]))
 
-    run(corner_path(-1, 17.0), 4.4, True)                     # left corner: mic + speaker cables
-    run(corner_path(1, BROW_Z), 3.4, True)                    # right corner: speaker cable
+    for side, w, top in ((-1, 4.4, 17.0), (1, 3.4, BROW_Z)):  # left corner: mic + speaker, right: speaker
+        run(corner_path(side, top), w, True)
+        # first leg: from the pod's side exit forward into the groove (cut + rib)
+        r = w / 2 if side > 0 else 1.7
+        (xa, za), e = corner_path(side, top)[0], exit_point(side)
+        a = (xa, GROOVE_Y + w / 2, za)
+        ribs.append(capsule(e, a, r + 1.2))
+        sp = Manifold.sphere(r, 16)
+        cuts.append(Manifold.batch_hull([sp.translate(e), sp.translate(a), sp.translate((e[0], e[1] + 20, e[2])),
+                                         sp.translate((a[0], a[1] + 20, a[2]))]))
     brow = [(XC + 25.5, BROW_Z), (-(XC + 25.5), BROW_Z), (-(XC + 25.5), 17.0)]
     for (x0, z0), (x1, z1) in zip(brow, brow[1:]):            # brow groove, cut into the 6 mm brow (no rib)
         s = Manifold.sphere(1.7, 16)
@@ -382,6 +404,7 @@ def front_frame():
     # recut the pod insides (the rib and blocks must not fill them) and the cable channels
     frame -= place_pod(box(-11.25, 11.25, -3.75, POD_Y1 + 1, 0.0, 4.2), -1)
     frame -= cuts
+    frame -= exit_slot(-1) + exit_slot(1)
     hole = box(-X_EDGE - 1, -X_EDGE + EB_X + 1.5, CABLE_HOLE["y0"], CABLE_HOLE["y1"], CABLE_HOLE["z0"], CABLE_HOLE["z1"])
     frame -= hole
     for s in (-1, 1):                                           # M2 pilot holes in the end blocks
@@ -487,8 +510,9 @@ def pod_board_transform(side):
 
 def cables():
     """Cable centre lines (global, temple unrotated)."""
-    mic_exit = (-XC - 8.4, POD_SHIFT_Y + POD_Y1 + 1.5, MIC_ZC + 3.0)
-    spk_exit = (XC + 8.4, POD_SHIFT_Y + POD_Y1 + 1.5, SPK_ZC + 1.6)
+    em, es = exit_point(-1), exit_point(1)
+    mic_in = [(-XC, POD_SHIFT_Y + 7.6, MIC_ZC + 2.25), (-XC - 3, POD_SHIFT_Y + EXIT_Y, em[2]), em]
+    spk_in = [(XC, POD_SHIFT_Y + 7.6, SPK_ZC - 1.45), (XC + 3, POD_SHIFT_Y + EXIT_Y, es[2]), es]
     ym = GROOVE_Y + 1.9
     left = [(x, ym, z) for x, z in corner_path(-1, 17.0)]
     right = [(x, ym - 0.4, z) for x, z in corner_path(1, BROW_Z)]
@@ -497,11 +521,11 @@ def cables():
     # the main board stands with its by = 0 edge at the bottom (see mb_to_global), so J1 is the upper connector
     j1 = (MB_BOT - MB_T - 1.45, MB_Y_USB - D.MAIN_W - 4.6, MB_Z_BOT + 14.7)
     j2 = (MB_BOT - MB_T - 1.45, MB_Y_USB - D.MAIN_W - 4.6, MB_Z_BOT + 5.0)
-    mic = [mic_exit, (mic_exit[0] - 4, mic_exit[1] - 3, mic_exit[2] + 1.0)] + left[:-1] + \
+    mic = mic_in + left[:-1] + \
           [(-(XC + 25.5), ym, 15.5), (-X_EDGE - 2, yh, 15.5), (H_IN - 5, yh + 1, 12), (j1[0], j1[1] - 3, j1[2]), j1]
-    spk = [spk_exit, (spk_exit[0] + 4, spk_exit[1] - 3, spk_exit[2] + 1.0)] + right[:-1] + \
+    spk = spk_in + right + \
           [((XC + 25.5), FT - 0.2, BROW_Z)] + brow + \
-          [(-X_EDGE - 2, yh, 18.0), (H_IN - 5, yh + 1, 12.0), (j2[0], j2[1] - 3, j2[2]), j2]
+          [(-(XC + 25.5), yh, 18.0), (-X_EDGE - 2, yh, 18.0), (H_IN - 5, yh + 1, 12.0), (j2[0], j2[1] - 3, j2[2]), j2]
     mirror = lambda pts: [(-x, y, z) for x, y, z in pts]   # modelled at -X, final mic side is +X
     return mirror(mic), mirror(spk)
 

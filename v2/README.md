@@ -403,7 +403,7 @@ This model approximates TI's chip, so it's strong evidence but not proof. TI giv
 - **Mic pod (left lower rim):**
   - The board lies bare side down on a 1 mm floor.
   - Two 1.0 mm sound holes sit under the PCB port holes.
-  - J1 points back, and a glued back cap with a cable notch closes the pod.
+  - J1 points back and a solid glued cap closes the pod. Behind the plug the wires turn sideways and leave through a slot in the pod's outer end, straight into the corner groove (same in the speaker pod), so no cable is exposed.
 - **Speaker pod (right lower rim):**
   - The board is flipped so the speakers face down through 3.8 mm windows in a 0.6 mm floor.
   - A sealed 1.6 mm air space behind the board covers the vent holes.
