@@ -1,5 +1,7 @@
 # Ordering the v2 boards from JLCPCB
 
+> 2026-12-10: the preferred route is now India (boards assembled locally without mics/speakers): see [ORDER_INDIA.md](ORDER_INDIA.md). This file is the JLC alternative.
+
 Three boards, three items in one JLC cart. All files are in `v2/pcb/fab/<board>/`.
 
 | Cart item | Upload (Gerber) | BOM | CPL (placement) | PCBA type |

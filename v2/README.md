@@ -70,6 +70,8 @@ A wearable test rig for ultrasonic silent-speech sensing: 3D-printed glasses wit
 | A2 | Mic panel: 2 mic boards (22 × 7 mm) in a 32 × 30 mm frame, 0.8 mm; only the first board is assembled, the second stays bare | **Standard** PCBA (JLC lists the mic as Standard-only), LeadFree HASL, normal paste (the mic is rated for a normal 260 °C reflow). Mic from JLC stock, **C2879853** (in stock 2026-12-09) |
 | B | Speaker panel: 2 speaker boards in a 32 × 30 mm frame, 0.8 mm, LeadFree HASL; only the first board is assembled | **Standard** PCBA with **low-temp paste** (asked for in the Assembly remark; the speaker's limit is 200 °C peak). Speakers (UA-C0503-3T) through JLC Global Sourcing (DigiKey). Decided 2026-12-10, reversing the 2026-12-09 J1-only + hand-reflow plan; steps in [pcb/ORDER.md](pcb/ORDER.md) |
 
+**India route (decided 2026-12-10, preferred):** an Indian PCB house makes and assembles all three boards without the mics and speakers; those come from DigiKey and are hand-soldered by a rework shop. Files in `pcb/fab_india/`, steps in [pcb/ORDER_INDIA.md](pcb/ORDER_INDIA.md). The JLC table above is the alternative.
+
 For US delivery to an individual, JLC ships DDP: it pre-collects the import duty with the order. The rate changes often and is a sizeable share of the order value, not a few dollars; see JLC's [US tariff FAQ](https://jlcpcb.com/help/article/us-tariff-policy-faq) when ordering.
 
 **Remark on the mic and speaker orders:** "MEMS parts: no washing, no ultrasonic cleaning, keep acoustic holes clean."

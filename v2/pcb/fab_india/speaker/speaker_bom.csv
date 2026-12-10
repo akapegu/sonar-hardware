@@ -1,0 +1,3 @@
+Item,Designator,Qty,Value,Description,Footprint,Manufacturer,MPN,Fit
+1,J1,1,SM04B-SRSS-TB,JST-SH 4-pin 1.0 mm right-angle SMD header (exact part),JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal,JST,SM04B-SRSS-TB(LF)(SN),Fit
+2,"SP1,SP2",2,UA-C0503-3T,MEMS speaker. DO NOT FIT: fitted later by hand (low-temp paste),USound_UA-C0503-3T,USound,UA-C0503-3T,DO NOT FIT

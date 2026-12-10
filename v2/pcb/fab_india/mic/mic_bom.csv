@@ -1,0 +1,4 @@
+Item,Designator,Qty,Value,Description,Footprint,Manufacturer,MPN,Fit
+1,"C1,C2",2,100nF C0G,"Capacitor 100 nF 50 V C0G 5% 1206 (must be C0G/NP0, not X7R)",C_1206_3216Metric,Murata,GRM31C5C1H104JA01L,Fit
+2,J1,1,SM06B-SRSS-TB,JST-SH 6-pin 1.0 mm right-angle SMD header (exact part),JST_SH_SM06B-SRSS-TB_1x06-1MP_P1.00mm_Horizontal,JST,SM06B-SRSS-TB(LF)(SN),Fit
+3,"M1,M2",2,SPH0641LU4H-1,MEMS microphone (bottom port). DO NOT FIT: fitted later by hand,Knowles_SPH0641LU4H-1,Knowles,SPH0641LU4H-1,DO NOT FIT
