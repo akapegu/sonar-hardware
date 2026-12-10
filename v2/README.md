@@ -199,6 +199,8 @@ The two outputs of each bridge sit at the same DC level (VMID), so there is 0 V 
 
 With the bias fitted, speaker polarity matters ((+) must be the higher voltage), so the orientation mark on the speaker board must be right.
 
+**Parts on hand (bought 2026-12-10):** a DigiKey upload file for the whole kit, with spares, is in [pcb/bias_kit_digikey.csv](pcb/bias_kit_digikey.csv) (Customer Reference column = board position). To fit it (all on the main board's bottom side except the 470 nF): U3, L1, D1, RF1 (1 M), RF2 (140 k: 1.233 V × (1 + 1 M/140 k) = 10.0 V), C22, C23, RF, CF, RB1–RB4; then replace the 0 Ω R9B, R10B, R14B, R15B on the top side with 470 nF 50 V X7R. Check TP6 (VBIAS) reads 9.5–10.5 V before connecting the speakers, and fit the speakers with (+) on the narrow pad.
+
 **Decision for v2:** no bias. Lay out the boost converter, RB1–RB4 and a VBIAS test pad as **DNP footprints**. If the output is too low at bring-up, fit them; no new board needed. Without the boost fitted the board is identical to the no-bias design.
 
 #### Mic clock and data
