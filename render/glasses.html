@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sonar glasses render</title>
+<!-- Studio renders of v2/cad/glasses_v2.glb for the README. Driven by render/render.sh (headless Chrome).
+     Query: ?view=hero|xray|exploded|front|side|under  &w=1600&h=900 -->
+<style>
+html,body{margin:0;background:#fff;overflow:hidden}
+#labels{position:absolute;inset:0;pointer-events:none}
+.lab{font:600 15px/1.2 -apple-system,Helvetica,Arial,sans-serif;color:#14161a;background:#fff;border:1px solid #c9ced2;padding:5px 9px;border-radius:5px;white-space:nowrap;transform:translateY(-22px);box-shadow:0 1px 4px #0002}
+.lab::after{content:"";position:absolute;left:50%;bottom:-8px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:#0b5d63}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="labels"></div>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {CSS2DRenderer,CSS2DObject} from 'three/addons/renderers/CSS2DRenderer.js';
+import {toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
+
+const q=new URLSearchParams(location.search);
+const view=q.get('view')||'hero', W=+(q.get('w')||1600), H=+(q.get('h')||900);
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(window.devicePixelRatio);renderer.setSize(W,H);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.setClearColor(0xffffff,1);
+document.body.prepend(renderer.domElement);
+const css=new CSS2DRenderer({element:document.getElementById('labels')});css.setSize(W,H);
+
+const scene=new THREE.Scene();
+scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),0.04).texture;
+const key=new THREE.DirectionalLight(0xffffff,1.7);key.position.set(140,260,180);key.castShadow=true;
+key.shadow.mapSize.set(4096,4096);Object.assign(key.shadow.camera,{left:-170,right:170,top:170,bottom:-170,near:10,far:900});
+key.shadow.radius=8;key.shadow.bias=-0.0004;scene.add(key);
+const rim=new THREE.DirectionalLight(0xffffff,0.6);rim.position.set(-200,80,-160);scene.add(rim);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(2000,2000),new THREE.ShadowMaterial({opacity:0.13}));
+ground.rotation.x=-Math.PI/2;ground.position.y=-36;ground.receiveShadow=true;scene.add(ground);
+
+const frameMat=new THREE.MeshPhysicalMaterial({color:0x3a3e44,roughness:0.55,clearcoat:0.25,clearcoatRoughness:0.5});
+const ghostMat=new THREE.MeshPhysicalMaterial({color:0x9fb4bb,roughness:0.25,transparent:true,opacity:0.14,depthWrite:false,side:THREE.DoubleSide});
+const EXP={frame__cover_left:[30,0,0],frame__temple_right:[-18,0,0],frame__cap_mic:[0,0,-18],frame__cap_speaker:[0,0,-18],
+           board_main:[15,0,0],board_mic:[0,-20,0],board_speaker:[0,-20,0]};
+
+const CAMS={hero:[1.05,0.5,1.0,330],xray:[1.0,0.45,0.95,320],exploded:[1.15,0.6,0.9,380],front:[0,0.05,1,300],side:[1,0.1,0.02,290],under:[0.3,-0.9,0.6,300]};
+const target=new THREE.Vector3(8,-4,-64);
+const camera=new THREE.PerspectiveCamera(28,W/H,1,4000);
+const c=CAMS[view]||CAMS.hero;camera.position.copy(target).add(new THREE.Vector3(c[0],c[1],c[2]).normalize().multiplyScalar(c[3]));camera.lookAt(target);
+
+const LABELS={xray:[["Mic board · 2 PDM mics",[36,-33,-4]],["Speaker board · 2 MEMS speakers",[-36,-34,-4]],
+  ["Main board: DAC + bridge driver",[78,24,-32]],["Teensy 4.0",[86,22,-70]],["Mic cable",[63,-10,-8]],["Speaker cable",[-20,26,-5]],["USB",[83,12,-94]]]};
+
+new GLTFLoader().load('../v2/cad/glasses_v2.glb',g=>{
+  g.scene.traverse(o=>{if(!o.isMesh)return;const n=o.name;o.castShadow=true;
+    if(!o.geometry.attributes.normal)o.geometry=toCreasedNormals(o.geometry,Math.PI/6); // GLB from trimesh has no normals
+    if(n.startsWith('frame'))o.material=view==='xray'?ghostMat:frameMat;
+    if(view==='xray'&&n.startsWith('frame'))o.castShadow=false;
+    if(view==='exploded'){const k=Object.keys(EXP).find(k=>n.startsWith(k));if(k)o.position.add(new THREE.Vector3(...EXP[k]));if(n.startsWith('cable'))o.visible=false;}
+  });
+  scene.add(g.scene);
+  for(const[t,p]of LABELS[view]||[]){const d=document.createElement('div');d.className='lab';d.textContent=t;const o=new CSS2DObject(d);o.position.set(...p);scene.add(o);}
+  renderer.render(scene,camera);css.render(scene,camera);document.title='done';
+},undefined,e=>{document.title='error '+e});
+</script>
+</body>
+</html>

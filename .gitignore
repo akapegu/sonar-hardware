@@ -20,8 +20,8 @@ __pycache__/
 captures/
 
 # Generated from the SoniSpeech dataset (not redistributed)
-firmware/sonispeech_mode/tx_chirps.h
-experiments/take_turns/tx_chirps.h
+v1/firmware/sonispeech_mode/tx_chirps.h
+v1/experiments/take_turns/tx_chirps.h
 models/
 
 # v2: vendor datasheets and private notes stay local

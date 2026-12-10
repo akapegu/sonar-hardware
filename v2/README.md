@@ -2,7 +2,9 @@
 
 A wearable test rig for ultrasonic silent-speech sensing: 3D-printed glasses with 2 MEMS speakers and 2 MEMS mics built into the lower rims. A Teensy 4.0 sits in the temple housing and streams over USB. Every circuit comes assembled from JLCPCB; you plug in the Teensy and two cables.
 
-**Status (2026-12-08):** design reviewed, boards not yet laid out or ordered. Changes from the first draft are listed in [section 15](#15-review-changes-2026-12-08).
+**Status (2026-12-11):** boards laid out (2026-12-09) and ordered (2026-12-10); mics and speakers bought separately and fitted by hand. Frame CAD done, not test-printed. Changes from the first draft are listed in [section 15](#15-review-changes-2026-12-08).
+
+![v2 glasses, see-through: boards and cables inside the printed frame](../docs/media/glasses_xray.png)
 
 | Section | |
 |---|---|
@@ -297,7 +299,7 @@ Silkscreen an orientation mark for each speaker over its (−) pad. The datashee
 | 8 | PDM data, mic 1 (SAI1 RX_DATA0) |
 | 6 | PDM data, mic 2 (SAI1 RX_DATA1) |
 
-All are edge pins on the Teensy 4.0 headers. Pins 21, 8 and 6 are the same as v1 (`experiments/split_bands/split_bands.ino`).
+All are edge pins on the Teensy 4.0 headers. Pins 21, 8 and 6 are the same as v1 (`v1/experiments/split_bands/split_bands.ino`).
 
 ---
 
@@ -397,6 +399,12 @@ This model approximates TI's chip, so it's strong evidence but not proof. TI giv
 
 ## 10. Frame (3D print)
 
+| Assembled | Exploded |
+|:---:|:---:|
+| ![v2 glasses, assembled](../docs/media/glasses_hero.png) | ![v2 glasses, exploded](../docs/media/glasses_exploded.png) |
+
+Images are made by [render/render.sh](../render/render.sh) from `cad/glasses_v2.glb`.
+
 - **Source:** [cad/glasses_v2.py](cad/glasses_v2.py) (Python + manifold3d). Run `python glasses_v2.py`. It writes the STLs to [cad/stl/](cad/stl/) (GitHub previews them in 3D) and a coloured assembly to `cad/glasses_v2.glb`.
 - **Board models come from `pcb/design.py`,** so the boards in the CAD match the ordered PCBs. The script checks that no board touches a printed part and that the sound holes and speaker windows are clear.
 - **Frame size:** Wayfarer-style **50-22-149**, 129 mm total, 41 mm opening height. **Open frame, no lenses.** Front 5 mm thick, brow 5 mm above the openings, slim bridge. Change `LENS_W`, `LENS_H`, `DBL` and `TEMPLE_LEN` to fit other glasses.
@@ -460,10 +468,10 @@ About 39 g of PETG if printed solid.
 | Step | Work |
 |---|---|
 | 1 | ~~Ask JLC support about low-temp paste~~ Done 2026-12-08: JLC offers it (180 ± 5 °C, Standard PCBA, ENIG OK, ≈ USD 80, via PCBA Remark). Optional: confirm in chat that the oven peak stays ≤ 200 °C |
-| 2 | Lay out the 3 boards (done 2026-12-09 in KiCad, see `pcb/review.md`) and get them reviewed |
+| 2 | ~~Lay out the 3 boards~~ Done 2026-12-09 in KiCad, see `pcb/review.md` |
 | 3 | Firmware changes (section 7); the mic half can be tested on the v1 rig |
-| 4 | Update the SCAD for the final board sizes; print and test-fit the front frame |
-| 5 | Place JLC orders A and B; order cables |
+| 4 | ~~Update the frame for the final board sizes~~ Done 2026-12-10 (`cad/glasses_v2.py`). Next: print and test-fit the front frame |
+| 5 | ~~Place JLC orders A and B; order cables~~ Done 2026-12-10 |
 | 6 | Bring-up tests 1–4, then assemble into the frame, tests 5–6, then data collection |
 
 ---
