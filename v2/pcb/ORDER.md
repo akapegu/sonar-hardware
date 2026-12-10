@@ -1,14 +1,14 @@
 # Ordering the v2 boards from JLCPCB
 
-> 2026-12-10: the preferred route is now India (boards assembled locally without mics/speakers): see [ORDER_INDIA.md](ORDER_INDIA.md). This file is the JLC alternative.
+> **Plan (decided 2026-12-10):** JLC makes and assembles all three boards **except the 4 mics and 4 speakers**, and ships to India. The mics and speakers are bought from DigiKey and soldered by a local SMD rework shop (section "Hand-fitted parts" below). An all-India alternative (LionCircuits etc.) is in [ORDER_INDIA.md](ORDER_INDIA.md); it was quoted higher (about ₹15,000 for the main board alone) and not chosen.
 
 Three boards, three items in one JLC cart. All files are in `v2/pcb/fab/<board>/`.
 
 | Cart item | Upload (Gerber) | BOM | CPL (placement) | PCBA type |
 |---|---|---|---|---|
 | A1 Main board | `fab/main/main_gerbers.zip` | `main_bom.csv` | `main_cpl.csv` | Economic |
-| A2 Mic panel | `fab/mic/mic_gerbers.zip` | `mic_bom.csv` | `mic_cpl.csv` | Standard |
-| B Speaker panel | `fab/speaker/speaker_gerbers.zip` | `speaker_bom.csv` | `speaker_cpl.csv` | Standard (low-temp paste, speakers via Global Sourcing) |
+| A2 Mic panel | `fab/mic/mic_gerbers.zip` | `mic_bom.csv` | `mic_cpl.csv` | Economic, **C1, C2, J1 only** (mics by hand) |
+| B Speaker panel | `fab/speaker/speaker_gerbers.zip` | `speaker_bom.csv` | `speaker_cpl.csv` | Economic, **J1 only** (speakers by hand) |
 
 Each folder also has `*_top.png` / `*_bottom.png` renders and an assembly drawing PDF (part references), to compare with JLC's previews.
 
@@ -45,62 +45,70 @@ If the rows are swapped, stop: the board would be wired to the wrong Teensy pins
 - **JT1, JT2**: each header covers its row of 14 holes
 - If a part sits rotated, rotate it in JLC's tool until its pads land on the board's pads and the pin-1 marks agree
 
-## A2: Mic panel (2 mic boards in a frame, only the first one assembled)
+## A2: Mic panel (2 mic boards in a frame, only the first one assembled; mics fitted by hand)
 
 **PCB settings**
 - 2 layers, size from the file (32 × 30 mm panel), PCB qty **5**
 - Delivery format: **Panel by Customer**. Panel format 1 × 2 (it is one design repeated, not different designs). **Edge rails: none, already in the file** (5 mm rails with 3 fiducials and 4 tooling holes are drawn)
-- Thickness **0.8 mm** (keep it: the sound hole is a tube as long as the board is thick), surface finish **LeadFree HASL** (chosen 2026-12-09 to save the $17 ENIG charge; the mic pads are 0.73 × 0.52 mm at 0.82 mm pitch, fine on HASL). Economic is not possible: JLC lists the mic C2879853 as Standard-only
+- Thickness **0.8 mm** (keep it: the sound hole is a tube as long as the board is thick), surface finish **LeadFree HASL**
 - Mark on PCB: leave on **Remove Mark** (the `JLCJLCJLCJLC` text on the rail is cosmetic and is snapped off with it)
 
 **PCB Assembly**
-- **Standard** PCBA (decided 2026-12-09: the mic C2879853 is Standard-only at JLC), top side, edge rails **Added by JLCPCB** (Standard enlarges small boards to 70 × 70 mm), PCBA qty **2** panels (JLC's minimum). Solder paste stays on the default (high temp; the mic takes 260 °C). Board Cleaning **No**. The BOM/CPL place parts on the **first board of each panel only** (M1, M2, C1, C2, J1); the second board (`_2` parts) is left bare. Result: **2 assembled mic boards (1 to use, 1 spare), 4 mics**, plus 2 bare boards
-- BOM lines: C1/C2 100 nF C0G 1206 (**C97946**, Extended part), J1 (**C160405**), mics M1/M2 (**C2879853**, in JLC stock since 2026-12-09)
-- Preview check: each mic's sound-port hole (a 0.5 mm hole) sits **under the mic's port**; the pin-1 dot is on the **lower-right** of each mic with the connector at the top
-- PCBA Remark: `MEMS microphones: no washing, no ultrasonic cleaning, keep the acoustic holes free of paste and flux.`
+- PCBA type **Economic** (possible now that the mics are left out; on 2026-12-09 the mic C2879853 forced Standard), top side, PCBA qty **2** panels, Confirm Parts Placement **Yes**
+- BOM/CPL: `mic_bom.csv` / `mic_cpl.csv` list **C1, C2** (100 nF C0G 1206, **C97946**) and **J1** (**C160405**), first board of the panel only. Set the BOM page to **Complete File**: C1/C2 qty 4, J1 qty 2. No mics in the BOM or the Parts Cart
+- Preview check: J1's pins on its 6 pads, opening towards the board's top edge; C1, C2 next to the two empty mic footprints
+- PCBA Remark: `M1, M2 are left empty on purpose (fitted later by hand). Keep the 0.5 mm holes under M1, M2 free of solder and flux.`
 
-## B: Speaker panel (2 speaker boards in a frame, only the first one assembled): JLC fits everything
+## B: Speaker panel (2 speaker boards in a frame, only the first one assembled; speakers fitted by hand)
 
-Decided 2026-12-10: JLC solders the speakers too (Standard PCBA + low-temp paste). On 2026-12-09 the panel was cut to J1-only with hand reflow to save cost; reversed on 2026-12-10 because no local reflow option was available.
-
-**PCB settings**: as A2 (Panel by Customer 1 × 2, rails in the file, 0.8 mm, qty 5), surface finish **LeadFree HASL** (the speaker's two pads are large), Remove Mark.
+**PCB settings**: as A2 (Panel by Customer 1 × 2, rails in the file, 0.8 mm, qty 5), surface finish **LeadFree HASL** (needed: the speakers go on with bismuth paste, which must not mix with lead), Remove Mark.
 
 **PCB Assembly**
-- PCBA type **Standard**. JLC offers low-temperature paste on Standard only ([JLC help page](https://jlcpcb.com/help/article/medium-low-temperature-solder-paste-service), checked 2026-12-09). Edge rails **Added by JLCPCB** (Standard enlarges small boards to 70 × 70 mm), PCBA qty **2** panels, Confirm Parts Placement **Yes**, Nitrogen reflow **No** (the "Yes (for Economic)" option errors on Standard), Board Cleaning **No**
-- Solder paste dropdown: **High** (the default). Never pick **Medium** (its oven runs at 210 ± 5 °C, over the speaker's 200 °C). The low-temp paste is asked for in the remark below; JLC's chat confirmed on 2026-12-09 that this is how to request it
-- **Assembly remark** (not the PCB Remark; the box takes 200 characters, this is 186):
-  `LOW temperature solder paste only (180 C reflow). Do not use medium or high temp paste. MEMS speakers: max 200 C peak for <=20 s, <=120 s above 157 C. No washing, no ultrasonic cleaning.`
-- BOM/CPL: `speaker_bom.csv` / `speaker_cpl.csv` list J1 (**C160404**) and SP1, SP2 (USound **UA-C0503-3T**, not in LCSC). Set the BOM page to **Complete File**: J1 qty 2, speakers qty 4
-- Speakers: choose **Global Sourcing** for the SP1/SP2 line (DigiKey 2000-UA-C0503-3T-ND, $54.89 for 4 on 2026-12-09). The purchase is non-refundable and the PCBA waits until the parts reach JLC
-- Preview check: each speaker's outline circle is centred on the 1.5 mm vent hole. The **narrow** pad (+) is on the **left** of each speaker and the wide rounded pad (−) on the right (connector at the top); the silkscreen dot marks (−). J1's pins sit on its 4 pads, opening towards the board's top edge
-- Result: **2 assembled speaker boards (1 to use, 1 spare), 4 speakers**, plus 2 bare boards
+- PCBA type **Economic**, top side, PCBA qty **2** panels, Confirm Parts Placement **Yes**. No low-temp paste needed (J1 takes normal reflow)
+- BOM/CPL: `speaker_bom.csv` / `speaker_cpl.csv` list **J1 only** (C160404, 4-pin JST). Set the BOM page to **Complete File**: J1 qty 2. No speakers in the BOM or the Parts Cart
+- Preview check: J1's pins on its 4 pads, opening towards the board's top edge
+- PCBA Remark: `SP1, SP2 are left empty on purpose (fitted later by hand). Keep the 1.5 mm holes under SP1, SP2 free of solder and flux.`
 
-**After the boards arrive:** run a thin bead of glue around each speaker's outer edge (the datasheet needs an airtight seal so the back vents only through the hole). Check with a meter: each speaker ≈ 7–11 nF, no short between its pins.
+## Hand-fitted parts (rework shop, after the boards arrive)
 
-## Parts JLC does not stock
+Take the assembled mic and speaker boards, the parts and the paste to the shop with these rules:
 
-- Mic: in JLC stock as **C2879853** (5248 pcs, Extended, 2026-12-09), already in the BOM. If it shows unmatched, search `SPH0641LU4H-1` and pick C2879853 (not C9900008308). Qty **4** (2 per assembled board × 2 panels). JLC lists it as Standard-only, which is why the mic panel is Standard.
-- Speaker UA-C0503-3T: not in LCSC. Bought through JLC's **Global Sourcing** (see B): DigiKey 2000-UA-C0503-3T-ND, $54.89 for 4 on 2026-12-09. Qty **4** (2 per assembled board × 2 panels). The parts take **9–15 days** to reach JLC and the purchase is non-refundable.
-- Only one board per panel is assembled. The `_2` parts are left out of the BOM and CPL files, so there is nothing to untick. If JLC asks why the second board has pads but no parts, answer that it is intentionally left bare.
+**Mics (M1, M2 on the first mic board; SPH0641LU4H-1):**
+- LGA part, pads underneath, sound hole in the middle of its bottom. Hot air (or preheater + hot air), normal solder (rated for a 260 °C reflow).
+- Pin-1 dot at the **lower-right** of each mic, with the board's connector at the top. The mic's sound hole sits over the 0.5 mm hole in the board.
+- Keep solder and flux out of the sound hole. **No washing, no ultrasonic cleaning.**
+
+**Speakers (SP1, SP2 on the first speaker board; UA-C0503-3T):**
+- **Low-temp paste only** (Chip Quik SMDLTLFP, Bi-Sn-Ag, melts at 138 °C). Board **below 200 °C**; datasheet limits: peak ≤ 200 °C for ≤ 20 s, ≤ 120 s above 157 °C.
+- **Narrow pad (+) on the left, wide rounded pad (−) on the right**, connector at the top. The silkscreen dot and the mark on the speaker's lid are the (−) side.
+- Keep paste and flux off the 1.5 mm vent hole. No washing. No leaded solder on these joints (lead + bismuth melts near 96 °C).
+- Afterwards, a thin bead of glue around each speaker's edge (airtight seal; the back vents only through the hole).
+
+**Checks (multimeter):** mic board J1: no short from pin 1 (VDD), 3 (CLK), 5, 6 (DATA) to GND (pins 2, 4) or to each other. Speaker board J1: each speaker ≈ 7–11 nF across its pins (1–2, 3–4), no short.
+
+The second (bare) board of each panel is a spare for practice or a second build.
 
 ## Shipping and timing
 
-- Enter your US delivery address. JLC charges US import duty up front (DDP); the rate changes often, see their [US tariff FAQ](https://jlcpcb.com/help/article/us-tariff-policy-faq).
-- Rough timeline: main board and mic panel ≈ 2 weeks (PCB + assembly ≈ 1 week, shipping ≈ 1 week). The speaker panel waits 9–15 days for the Global Sourcing speakers first, so **expect it about 3–4 weeks** out (it may ship separately or hold the whole order, depending on how JLC combines the shipment).
+- Enter the **India** delivery address. Indian customs charges duty on arrival (third-party sources put it around 10 % basic duty + 18 % IGST on PCBs; the courier collects it).
+- Rough timeline: no Global Sourcing wait. PCB + assembly ≈ 1 week, courier + customs ≈ 1 week. **Expect about 2 weeks.**
 
-## Buy separately (not from JLC)
+## Buy separately (DigiKey India; prices seen 2026-12-10)
 
-| Item | Qty | Notes |
-|---|---|---|
-| JST **A06SR06SR30K152B** (6-pin, 152 mm, pin 1 to pin 1) | 2 | Mic cable. Not the …152**A** ("Reversed") |
-| JST **A04SR04SR30K305B** (4-pin, 305 mm) | 2 | Speaker cable. Not …305**A** |
-| Teensy 4.0 **with male pins soldered** | 1 | It plugs into the board's sockets |
-| Long micro-USB cable | 1 | |
+| Item | Qty | DigiKey | Notes |
+|---|---|---|---|
+| Knowles **SPH0641LU4H-1** mic | 6 (4 + 2 spare) | [423-1402-1-ND](https://www.digikey.in/en/products/detail/knowles/SPH0641LU4H-1/423-1402-1-ND/5332430) | ₹344.30 each |
+| USound **UA-C0503-3T** speaker | 5 (4 + 1 spare) | [2000-UA-C0503-3T-ND](https://www.digikey.in/en/products/detail/usound-gmbh/UA-C0503-3T/24400155) | ₹996.41 each |
+| Chip Quik **SMDLTLFP** low-temp paste (15 g syringe) | 1 | [SMDLTLFP-ND](https://www.digikey.in/en/products/detail/chip-quik-inc/SMDLTLFP/2682721) | ₹1,492.28; keep it in a fridge |
+| JST **A06SR06SR30K152B** mic cable (6-pin, 152 mm, socket to socket) | 2 | 455-3015-ND | ₹195.54. **Not** …152**A** (that one is "Reversed") |
+| JST **A04SR04SR30K305B** speaker cable (4-pin, 305 mm, socket to socket) | 2 | 455-3018-ND | ₹163.73. **Not** …305**A** ("Reversed") |
+| Teensy 4.0 **with male pins soldered** | 1 | — | plugs into the main board's sockets |
+| Long micro-USB cable | 1 | — | |
 
 ## Final checklist before paying
 
 - [x] Teensy row check done (2026-12-09: USB end and pin labels match the PJRC card; row spacing 15.24 mm by design)
 - [ ] A1: 17 BOM lines matched; U1 / U2 / J1 / J2 orientation OK in the preview
-- [ ] A2: **Standard** PCBA, Panel by Customer, 0.8 mm, LeadFree HASL; BOM/CPL set to **Complete File**; mics C2879853 (qty 4); remark added; BOM shows 3 lines, 5 parts (no `_2`)
-- [ ] B: **Standard** PCBA, LeadFree HASL, Complete File, solder paste **High** (not Medium), Nitrogen **No**, **low-temp remark** in the Assembly remark; speakers via Global Sourcing (qty 4); BOM shows 2 lines (J1 qty 2, SP1/SP2 qty 4)
-- [ ] Delivery address is correct
+- [ ] A2: **Economic** PCBA, Panel by Customer, 0.8 mm, LeadFree HASL; Complete File; BOM shows 2 lines (C1/C2 qty 4, J1 qty 2), **no mics**; remark added. The old Standard mic item is deleted from the cart
+- [ ] B: **Economic** PCBA, Panel by Customer, 0.8 mm, **LeadFree HASL**; Complete File; BOM shows J1 only (qty 2), **no speakers**; remark added
+- [ ] Delivery address is the **India** address

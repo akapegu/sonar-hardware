@@ -1,6 +1,8 @@
 # Ordering the v2 boards in India (boards made and assembled locally, mics and speakers fitted by hand)
 
-Decided 2026-12-10. An Indian PCB house makes and assembles the three boards **without** the 4 mics and 4 speakers. The mics and speakers are bought from DigiKey and soldered afterwards by a local SMD rework shop. The JLC route ([ORDER.md](ORDER.md)) remains the alternative.
+> **Not chosen (2026-12-10):** LionCircuits quoted ₹12,831.84 + GST + shipping for the main board alone (₹3,500 engineering, ₹1,840 assembly, ₹6,691.84 parts, ₹800 PCBs), more than JLC shipped to India. The plan is [ORDER.md](ORDER.md). Kept as a fallback.
+
+In this route, an Indian PCB house makes and assembles the three boards **without** the 4 mics and 4 speakers. The mics and speakers are bought from DigiKey and soldered afterwards by a local SMD rework shop. The JLC route ([ORDER.md](ORDER.md)) remains the alternative.
 
 All files are in `v2/pcb/fab_india/<board>/` (regenerate with `python3 v2/pcb/fab_india.py`):
 
