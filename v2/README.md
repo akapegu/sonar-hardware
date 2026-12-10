@@ -397,22 +397,38 @@ This model approximates TI's chip, so it's strong evidence but not proof. TI giv
 
 ## 10. Frame (3D print)
 
-- **Source:** [cad/sonar_rig_v2.scad](cad/sonar_rig_v2.scad) (OpenSCAD). Current STLs in [cad/stl/](cad/stl/).
-- **Fit parameters:** `lens_w`, `lens_h`, `bridge`, `temple_len`. Copy them from glasses that fit you.
-- **Fixed geometry:** the temples screw onto the end blocks and don't fold.
-- **Sensors in the lower rims:** the rim grows only 3 mm downward and is 9 mm deep. Pockets are tilted 15° toward the mouth.
-- **Wires:** run in grooves on the back face of the frame.
-- **Left temple housing:** holds the main board with the Teensy. USB exits at the back. The right temple is plain.
-- **⚠️ The CAD is from an earlier plan and must be updated before printing.** It still models a Teensy 4.1, a separate DAC module, a PowerBoost and a battery. To change:
-  - rim pockets for the **22 × 7 mm** mic and speaker boards;
-  - an air gap behind each speaker's vent hole, and a clear path from each mic's sound hole to the face;
-  - groove widths for the JST-SH cables (6-pin and 4-pin);
-  - the temple housing sized for the main board + Teensy 4.0 once the board is laid out.
-- **Print:** PETG. Front frame face down. Print the front first and test-fit before printing the temples.
+- **Source:** [cad/glasses_v2.py](cad/glasses_v2.py) (Python + manifold3d). Run `python glasses_v2.py`. It writes the STLs to [cad/stl/](cad/stl/) (GitHub previews them in 3D) and a coloured assembly to `cad/glasses_v2.glb`.
+- **Board models come from `pcb/design.py`,** so the boards in the CAD match the ordered PCBs. The script checks that no board touches a printed part and that the sound holes and speaker windows are clear.
+- **Frame size:** Wayfarer-style **50-22-149**, 129 mm total, 41 mm lens height. Change `LENS_W`, `LENS_H`, `DBL` and `TEMPLE_LEN` to fit other glasses.
+- **Mic pod (left lower rim):**
+  - The board lies bare side down on a 1 mm floor.
+  - Two 1.0 mm sound holes sit under the PCB port holes.
+  - J1 points back, and a glued back cap with a cable notch closes the pod.
+- **Speaker pod (right lower rim):**
+  - The board is flipped so the speakers face down through 3.8 mm windows in a 0.6 mm floor.
+  - A sealed 1.6 mm air space behind the board covers the vent holes.
+  - A small chin between the windows makes room for J1, which stands 2.9 mm tall.
+- **No tilt.** The pods are flat under the lenses. A 5 mm source at 30–40 kHz loses only 0.4–0.8 dB at the ~27° angle to the mouth, and a 15° tilt would make the pods hang 9 mm below the rim instead of 3.6 mm.
+- **Spacing:** mic pod to speaker pod centres 72 mm. Nearest mic–speaker 57 mm, farthest 87 mm.
+- **Cables:** run in open grooves on the back face.
+  - The 6-pin mic cable goes up a rib behind the left corner.
+  - The 4-pin speaker cable goes up the right corner and across a groove in the brow.
+  - Both pass through an 8 × 4.6 mm hole in the left end block into the temple housing. The spare speaker cable (about 75 mm) coils in the housing's front bay.
+- **Left temple housing:**
+  - Holds the main board on edge on two rails (foam tape), with the Teensy facing out and USB at the back wall.
+  - Closed by a lid with 4 × M2 screws and vents over the processor.
+  - It is **22.7 mm thick** because of the 8.5 mm Teensy sockets. Soldering the Teensy on short headers would save about 8 mm.
+- **Temples** screw onto 4 mm end blocks (2 × M2 each) and don't fold, so no cable crosses a hinge.
+- **Hardware:** 8 × M2×6 self-tapping screws, 2 mm clear lens sheet (glued into a back rabbet), foam tape, glue.
+- **Print:** PETG, 0.2 mm layers. Print the front first (face down) and check on your face that the pods, which reach 10.5 mm behind the frame, clear your cheeks. Not test-printed yet.
 
-| | |
-|---|---|
-| ![Rig, isometric](cad/rig_v2_iso.png) | ![Rig, side](cad/rig_v2_side.png) |
+| Part | File | Volume |
+|---|---|---|
+| Front frame with pods, ribs, end blocks | `stl/front.stl` | 16.2 cm³ |
+| Left temple + housing | `stl/temple_left.stl` | 14.2 cm³ |
+| Housing lid | `stl/lid_left.stl` | 2.6 cm³ |
+| Right temple | `stl/temple_right.stl` | 5.9 cm³ |
+| Pod back caps | `stl/cap_mic.stl`, `stl/cap_speaker.stl` | 0.1 cm³ each |
 
 ---
 
@@ -480,9 +496,9 @@ This model approximates TI's chip, so it's strong evidence but not proof. TI giv
 | `pcb/fab.py`, `pcb/fab/` | JLC files: Gerber zip, BOM, CPL, assembly PDF, renders |
 | `pcb/ORDER.md` | How to place the JLC order |
 | `pcb/review.md` | Board review against this document |
-| `cad/sonar_rig_v2.scad` | Parametric frame (OpenSCAD), earlier plan, to be updated |
-| `cad/stl/*.stl` | Front frame, temples, lid (earlier plan) |
-| `cad/*.png` | Renders of the rig |
+| `cad/glasses_v2.py` | Frame generator (frame, pods, housing, cable grooves) with the boards placed from `pcb/design.py` |
+| `cad/stl/*.stl` | Printable parts: front, left temple + housing, lid, right temple, 2 pod caps |
+| `cad/glasses_v2.glb` | Coloured assembly (frame, lenses, boards, cables) for any glTF viewer |
 | `local/` | Git-ignored: vendor datasheet PDFs and private notes |
 
 **Datasheets** (not stored in the repo):
