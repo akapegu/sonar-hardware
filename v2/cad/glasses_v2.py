@@ -122,7 +122,12 @@ def outline_cs():
     rim = LENSES.offset(END, JoinType.Round, 2, SEG)
     brow = CrossSection.square((2 * X_EDGE, BROW_TOP - 9)).translate((-X_EDGE, 9))
     bridge = CrossSection.square((26, 20)).translate((-13, 2))
-    u = rim + brow + bridge
+    # cheek pieces: fill the frame between each pod's outer end and the lower-outer rim, so the pods look part
+    # of the frame and the cable leaving the pod side stays hidden behind the front from the pod to the corner
+    cheeks = [CrossSection.batch_hull([
+        CrossSection.square((6.6, POD_TOP - POD_BOT)).translate((s * (XC + 9.6) - 3.3, POD_BOT)),
+        CrossSection.circle(2.5, SEG).translate((s * (XC + 22.5), -13.5))]) for s in (-1, 1)]
+    u = rim + brow + bridge + cheeks[0] + cheeks[1]
     u = u.offset(-2.5, JoinType.Round, 2, SEG).offset(2.5, JoinType.Round, 2, SEG)   # round outer corners
     u = u.offset(4, JoinType.Round, 2, SEG).offset(-4, JoinType.Round, 2, SEG)       # fill inner corners
     return u
@@ -162,14 +167,18 @@ def board_xy(bx, by, flip):
 
 
 def mic_pod_local():
-    body = rbox(POD_X0, POD_X1, POD_Y0, POD_Y1, POD_BOT - MIC_ZC, POD_TOP - MIC_ZC, 2.0)
+    return rbox(POD_X0, POD_X1, POD_Y0, POD_Y1, POD_BOT - MIC_ZC, POD_TOP - MIC_ZC, 2.0) - mic_pod_neg()
+
+
+def mic_pod_neg():
+    """Everything cut out of the mic pod (also re-cut after the frame is united)."""
     cav = box(-11.25, 11.25, -3.75, POD_Y1 + 1, 0.0, 4.2)                     # board + parts, open at the back
     holes = []
     for p in D.MIC_BOARD:
         if p.ref in ("M1", "M2"):
             x, y = board_xy(p.x, p.y, False)
             holes.append(cyl_z(POD_BOT - MIC_ZC - 1, 0.1, x, y, 0.5))             # 1.0 mm sound hole
-    return body - cav - Manifold.batch_boolean(holes, mf.OpType.Add)
+    return cav + Manifold.batch_boolean(holes, mf.OpType.Add)
 
 
 def mic_cap_local():
@@ -180,6 +189,12 @@ def spk_pod_local():
     zb = POD_BOT - SPK_ZC                      # outer bottom, board-local
     body = rbox(POD_X0, POD_X1, POD_Y0, POD_Y1, zb, POD_TOP - SPK_ZC, 2.0)
     chin = rbox(-5.6, 5.6, -2.8, POD_Y1, -3.6, 0, 1.2)                         # room for J1 (2.9 mm) under the board
+    return body + chin - spk_pod_neg()
+
+
+def spk_pod_neg():
+    """Everything cut out of the speaker pod (also re-cut after the frame is united)."""
+    zb = POD_BOT - SPK_ZC
     cav = box(-11.25, 11.25, -3.75, POD_Y1 + 1, -1.5, ST)                      # board + speakers
     cav += box(-4.4, 4.4, -1.8, POD_Y1 + 1, -3.0, ST)                          # J1 and its plug
     cav += box(-10.0, 10.0, -3.0, POD_Y1 + 1, ST, ST + 1.6)                    # air behind the vent holes
@@ -188,7 +203,7 @@ def spk_pod_local():
         if p.ref in ("SP1", "SP2"):
             x, y = board_xy(p.x, p.y, True)
             win.append(cyl_z(zb - 3, 0.0, x, y, 1.9))                          # 3.8 mm window
-    return body + chin - cav - Manifold.batch_boolean(win, mf.OpType.Add)
+    return cav + Manifold.batch_boolean(win, mf.OpType.Add)
 
 
 def spk_cap_local():
@@ -205,7 +220,7 @@ EXIT_Z = {-1: 2.6, 1: -0.6}            # pod-local z of the exit (mic: above the
 
 def exit_point(side):
     zc = MIC_ZC if side < 0 else SPK_ZC
-    return (side * (XC + 13.4), POD_SHIFT_Y + EXIT_Y, zc + EXIT_Z[side])
+    return (side * (XC + 13.0), POD_SHIFT_Y + EXIT_Y, zc + EXIT_Z[side])
 
 
 def exit_slot(side):
@@ -348,7 +363,10 @@ def right_temple():
 def corner_path(side, top_z):
     """Rib/groove centre line on the back face from the pod's outer end up the outer corner."""
     s = side
-    u_pts = [(15.0, -23.0), (20.0, -18.5), (24.0, -8.0), (25.5, 4.0), (25.5, top_z)]
+    # 1.9 mm outside the lens edge, i.e. inside the 3.5 mm rim band, so the cable is hidden from the front
+    u_pts = [(16.5, -20.2), (22.1, -13.0), (26.1, 3.7), (26.9, min(top_z, 17.4))]
+    if top_z > 17.4:
+        u_pts.append((26.3, top_z))
     return [(s * (XC + u), z) for u, z in u_pts]
 
 
@@ -369,10 +387,10 @@ def frame_channels():
             cuts.append(Manifold.batch_hull([s.translate((x0, GROOVE_Y + r, z0)), s.translate((x1, GROOVE_Y + r, z1)),
                                              s.translate((x0, GROOVE_Y + 20, z0)), s.translate((x1, GROOVE_Y + 20, z1))]))
 
-    for side, w, top in ((-1, 4.4, 17.0), (1, 3.4, BROW_Z)):  # left corner: mic + speaker, right: speaker
+    for side, w, top in ((-1, 3.0, 17.0), (1, 3.0, BROW_Z)):  # left corner: mic cable, right: speaker cable
         run(corner_path(side, top), w, True)
         # first leg: from the pod's side exit forward into the groove (cut + rib)
-        r = w / 2 if side > 0 else 1.7
+        r = w / 2
         (xa, za), e = corner_path(side, top)[0], exit_point(side)
         a = (xa, GROOVE_Y + w / 2, za)
         ribs.append(capsule(e, a, r + 1.2))
@@ -385,7 +403,8 @@ def frame_channels():
         cuts.append(Manifold.batch_hull([s.translate((x0, FT - 1.6, z0)), s.translate((x1, FT - 1.6, z1)),
                                          s.translate((x0, FT + 20, z0)), s.translate((x1, FT + 20, z1))]))
     back_only = box(-200, 200, FT - 0.01, 60, -60, 60)
-    rib = Manifold.batch_boolean(ribs, mf.OpType.Add) ^ back_only
+    inside = xz_prism(outline_cs(), FT - 0.01, 60)             # ribs never stick out past the frame outline
+    rib = Manifold.batch_boolean(ribs, mf.OpType.Add) ^ back_only ^ inside
     return rib, Manifold.batch_boolean(cuts, mf.OpType.Add)
 
 
@@ -402,7 +421,7 @@ def front_frame():
         for s in (-1, 1)], mf.OpType.Add)
     frame = base + rib + pods + blocks + nose
     # recut the pod insides (the rib and blocks must not fill them) and the cable channels
-    frame -= place_pod(box(-11.25, 11.25, -3.75, POD_Y1 + 1, 0.0, 4.2), -1)
+    frame -= place_pod(mic_pod_neg(), -1) + place_pod(spk_pod_neg(), 1)
     frame -= cuts
     frame -= exit_slot(-1) + exit_slot(1)
     hole = box(-X_EDGE - 1, -X_EDGE + EB_X + 1.5, CABLE_HOLE["y0"], CABLE_HOLE["y1"], CABLE_HOLE["z0"], CABLE_HOLE["z1"])

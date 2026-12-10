@@ -408,6 +408,7 @@ This model approximates TI's chip, so it's strong evidence but not proof. TI giv
   - The board is flipped so the speakers face down through 3.8 mm windows in a 0.6 mm floor.
   - A sealed 1.6 mm air space behind the board covers the vent holes.
   - A small chin between the windows makes room for J1, which stands 2.9 mm tall.
+- **Cheek pieces:** the frame is filled in between each pod and the lower-outer rim, so the pods read as part of the frame. The corner grooves run inside the 3.5 mm rim band (1.9 mm outside the lens edge), so from the front no cable shows past the frame.
 - **No tilt.** The pods are flat under the lenses. A 5 mm source at 30–40 kHz loses only 0.4–0.8 dB at the ~27° angle to the mouth, and a 15° tilt would make the pods hang 9 mm below the rim instead of 3.6 mm.
 - **Spacing:** mic pod to speaker pod centres 72 mm. Nearest mic–speaker 57 mm, farthest 87 mm.
 - **Cables:** run in open grooves on the back face.
