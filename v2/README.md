@@ -34,7 +34,7 @@ A wearable test rig for ultrasonic silent-speech sensing: 3D-printed glasses wit
 | Speaker board (2 × UA-C0503-3T) | right lower rim | JLC, **separate PCBA with low-temp paste** |
 | Teensy 4.0 | plugs into the main board | existing |
 | JST-SH cables: 6-pin (mics), 4-pin (speakers) | through the frame grooves | buy ready-made |
-| Frame (front, 2 temples, lid) | — | 3D-printed, PETG |
+| Frame (front, 2 temples, housing cover, 2 pod caps) | — | 3D-printed, PETG |
 
 **Signal settings**
 - Chirps **22–55 kHz** from the DAC at 192 kHz.
@@ -83,7 +83,7 @@ For US delivery to an individual, JLC ships DDP: it pre-collects the import duty
 | JST-SH **6-pin** cable, 1.0 mm, 152 mm, **pin 1 to pin 1**: JST **A06SR06SR30K152B** | 2 (1 spare) | Mic cable. DigiKey / Mouser. **Not the …152A version**: DigiKey lists the A versions as "Reversed" |
 | JST-SH **4-pin** cable, 1.0 mm, 305 mm, **pin 1 to pin 1**: JST **A04SR04SR30K305B** | 2 (1 spare) | Speaker cable. **Not …305A** ("Reversed"). Check every cable with a meter before first use (section 5) |
 | Long micro-USB cable | 1 | Teensy to laptop |
-| M2×6 self-tapping screws | 8 | Temple joints and lid |
+| M2×6 self-tapping screws | 7 | Temple joints (4) and housing cover (3) |
 | PETG filament | — | Frame |
 | Fine-tip soldering iron, solder, flux | 1 | Only for rework |
 | USB current meter | 1 | Bring-up checks |
@@ -433,13 +433,6 @@ This model approximates TI's chip, so it's strong evidence but not proof. TI giv
 | Pod back caps | `stl/cap_mic.stl`, `stl/cap_speaker.stl` | 0.1 cm³ each |
 
 About 39 g of PETG if printed solid.
-
----|---|
-| Front frame with pods, ribs, end blocks | `stl/front.stl` | 16.2 cm³ |
-| Left temple + housing | `stl/temple_left.stl` | 14.2 cm³ |
-| Housing lid | `stl/lid_left.stl` | 2.6 cm³ |
-| Right temple | `stl/temple_right.stl` | 5.9 cm³ |
-| Pod back caps | `stl/cap_mic.stl`, `stl/cap_speaker.stl` | 0.1 cm³ each |
 
 ---
 
