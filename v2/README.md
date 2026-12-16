@@ -312,6 +312,7 @@ All are edge pins on the Teensy 4.0 headers. Pins 21, 8 and 6 are the same as v1
 5. **Chirp:** 22–55 kHz (20 kHz is audible to many people), amplitude at or below **0.7 of full scale**.
 6. **Timing reference:** use the direct speaker-to-mic path in each frame as the reference.
 7. **Data:** keep v1's raw-PDM USB streaming (2 × 3.2 Mbit/s = 800 kB/s) and decimate offline. v1 decimates to 100 kHz, which is too low for a 55 kHz band: decimate by 16 to **200 kHz** instead. Frame lengths and band filters in the analysis code change accordingly.
+8. **Start-up beep** (decided 2026-12-16): after boot, play a short rising two-note chime at 4–8 kHz on both speakers before the chirps start, so the wearer knows it is ready (a falling chime can mark "stopped"). These tweeters are rated 2–80 kHz. From the datasheet baffle curve (Figure 6: about 78 dB at 10 cm for 5–10 kHz at 13.5 Vp + 10 V bias), our ~4 Vp unbiased drive should give roughly 65 dB near the ear, which is clearly audible. Spoken words are not used: below 3 kHz the output falls about 12 dB per octave (1 kHz ≈ 30 dB here), so a voice would sound thin and quiet. Check the level at bring-up by playing 1, 3 and 6 kHz tones while wearing the glasses.
 
 ---
 
