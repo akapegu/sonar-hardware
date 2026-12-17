@@ -58,14 +58,14 @@ def depth(ax):
     return Y1_NOSE + (P["y1"] - Y1_NOSE) * t
 
 
-def pod_section(x, k, zb):
+def pod_section(x, k, zb, top=None):
     """As shell_v21, but the back face follows the straight board, not the frame's curve (keeps the back wall),
     and the depth steps down on the nose side."""
     extra = max(0.0, chord(abs(x)) - float(wrap(abs(x))))
     y1 = P["y1"]
     P["y1"] = depth(abs(x)) + extra
     try:
-        return _old_section(x, k, zb)
+        return _old_section(x, k, zb, top)
     finally:
         P["y1"] = y1
 
@@ -387,7 +387,7 @@ def build(stl):
     y0 = float(wrap(edge)) + T - 0.5
 
     g_all, g_mic, g_spk = grooves(cs, lenses)
-    f = S.rounded_prism(cs, T, S.EDGE_R)
+    f = S.smooth_rounded_prism(cs, T, S.EDGE_R)
     hole = U(S.prism(l, -30, 40) for l in lenses)
     for side in (1, -1):
         f = f + (S.pod_loft(side, cs) - hole)

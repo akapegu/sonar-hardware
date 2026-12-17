@@ -14,7 +14,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.collections import PolyCollection
-from manifold3d import Manifold, CrossSection, JoinType
+from manifold3d import Manifold, CrossSection, JoinType, Mesh, triangulate
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -63,6 +63,70 @@ def rounded_prism(cs, thick, r, n=6):
     return Manifold.batch_boolean(parts, __import__("manifold3d").OpType.Add)
 
 
+def _resample(p, step=0.35):
+    q = np.vstack([p, p[:1]]); seg = np.linalg.norm(np.diff(q, axis=0), axis=1)
+    s = np.r_[0, np.cumsum(seg)]; n = max(12, int(s[-1] / step))
+    t = np.linspace(0, s[-1], n, endpoint=False)
+    return np.c_[np.interp(t, s, q[:, 0]), np.interp(t, s, q[:, 1])]
+
+
+def smooth_rounded_prism(cs, thick, r, n=10):
+    """Like rounded_prism, but the edge rounding is a true quarter-circle loft (no steps). The sharp convex corners
+    (hinge ends) are rounded first, only there, so the inset never folds over."""
+    def folds(c):                                                        # vertices where an r inset folds over
+        out = []
+        for p in c.to_polygons():
+            p = _resample(np.asarray(p, float))
+            t = np.roll(p, -1, 0) - np.roll(p, 1, 0); t /= np.linalg.norm(t, axis=1)[:, None]
+            q = p + np.c_[-t[:, 1], t[:, 0]] * r
+            out += list(p[np.sum((np.roll(p, -1, 0) - p) * (np.roll(q, -1, 0) - q), 1) <= 0])
+        return out
+    bad = folds(cs)
+    if bad:                                                              # round just those corners (r + 0.1)
+        zone = CrossSection.batch_boolean([CrossSection.circle(2.4, 32).translate(tuple(v)) for v in bad],
+                                          __import__("manifold3d").OpType.Add)
+        cs = (cs - zone) + (cs.offset(-r - 0.1, R, 2, 48).offset(r + 0.1, R, 2, 48) ^ zone)
+    loops = [_resample(np.asarray(p, float)) for p in cs.to_polygons()]
+    segs = np.vstack([np.c_[p, np.roll(p, -1, 0)] for p in loops])       # all boundary segments (ax, az, bx, bz)
+    th = np.linspace(0, np.pi / 2, n + 1)
+    prof = [(r - r * np.cos(a), 1 - np.sin(a)) for a in th]              # (y, inset fraction): face -> flank
+    prof += [(thick - y, i) for y, i in reversed(prof)]                  # flank -> back face
+    L = len(prof)
+    verts, tris, rings, base = [], [], [], 0
+    for p in loops:
+        t = np.roll(p, -1, 0) - np.roll(p, 1, 0)
+        t /= np.linalg.norm(t, axis=1)[:, None]
+        nrm = np.c_[-t[:, 1], t[:, 0]]                                   # toward the material
+        # wall thickness along the normal (2D ray cast); thin walls (the 2.8 mm top rim) get a smaller inset
+        d = segs[None, :, 2:] - segs[None, :, :2]
+        w = segs[None, :, :2] - p[:, None, :]
+        den = nrm[:, None, 0] * d[..., 1] - nrm[:, None, 1] * d[..., 0]
+        with np.errstate(divide="ignore", invalid="ignore"):
+            tt = (w[..., 0] * d[..., 1] - w[..., 1] * d[..., 0]) / den
+            ss = (w[..., 0] * nrm[:, None, 1] - w[..., 1] * nrm[:, None, 0]) / den
+        tt = np.where((np.abs(den) > 1e-12) & (tt > 1e-3) & (ss >= 0) & (ss <= 1), tt, np.inf)
+        rx = np.minimum(r, 0.45 * tt.min(1))
+        k = 7                                                            # smooth along the loop, never above the limit
+        rx = np.minimum(rx, np.convolve(np.r_[rx[-k:], rx, rx[:k]], np.ones(2 * k + 1) / (2 * k + 1), "valid"))
+        N = len(p)
+        for y, f in prof:
+            q = p + nrm * (rx * f)[:, None]
+            verts.append(np.c_[q[:, 0], np.full(N, y), q[:, 1]])
+        i = np.arange(N); i1 = (i + 1) % N
+        for j in range(L - 1):
+            a_, b_, c_, d_ = base + j * N + i, base + j * N + i1, base + (j + 1) * N + i1, base + (j + 1) * N + i
+            tris += [np.c_[a_, d_, b_], np.c_[b_, d_, c_]]
+        rings.append((base, N, p, nrm, rx))
+        base += N * L
+
+    def cap(j, flip):
+        polys = [p + nrm * (rx * prof[j][1])[:, None] for _, _, p, nrm, rx in rings]
+        idx = np.concatenate([b0 + j * N + np.arange(N) for b0, N, _, _, _ in rings])[triangulate(polys)]
+        return idx[:, ::-1] if flip else idx
+    tris = np.vstack(tris + [cap(0, False), cap(L - 1, True)])
+    return Manifold(Mesh(vert_properties=np.vstack(verts).astype(np.float32), tri_verts=tris.astype(np.uint32)))
+
+
 def rbox(x0, x1, y0, y1, z0, z1, r):
     r = min(r, (x1 - x0) / 2 - 1e-3, (y1 - y0) / 2 - 1e-3, (z1 - z0) / 2 - 1e-3)
     s = Manifold.sphere(r, 40)
@@ -82,15 +146,23 @@ def rim_bottom(cs, x):
     return (cs ^ CrossSection.square((0.4, 200)).translate((x - 0.2, -100))).bounds()[1]
 
 
-def pod_section(x, k, zb):
-    """Pod cross-section (Y-Z) at X = x: k = 0 sits inside the rim (bottom edge zb), k = 1 is the full pod."""
+def rim_top(cs, x):
+    """Top of the lower rim at X = x (the lens opening's bottom edge)."""
+    st = cs ^ CrossSection.square((0.4, 200)).translate((x - 0.2, -100))
+    lo = min((np.asarray(q) for q in st.to_polygons()), key=lambda q: q[:, 1].min())
+    return float(lo[:, 1].max())
+
+
+def pod_section(x, k, zb, top=None):
+    """Pod cross-section (Y-Z) at X = x: k = 0 sits inside the rim (bottom edge zb), k = 1 is the full pod.
+    top: the full pod's top (default POD z1); the pods pass the lens bottom so the top runs on from the rim."""
     p = POD
     y0, y1 = 0.8 + (p["y0"] - 0.8) * k, T - 0.8 + (p["y1"] - T + 0.8) * k
     xc = (p["x0"] + p["x1"]) / 2
     u = (abs(x) - xc) / ((p["x1"] - p["x0"]) / 2 + FADE)
     zfull = p["z0"] - p.get("curve", 0.5 if SLIM else 1.2) * max(0.0, 1 - u * u)   # gently curved bottom, deepest mid-pod
     z0 = zb + 0.6 + (zfull - zb - 0.6) * k
-    z1 = zb + 2.6 + (p["z1"] - zb - 2.6) * k
+    z1 = zb + 2.6 + ((p["z1"] if top is None else top) - zb - 2.6) * k
     r = min(p["r"] * (0.35 + 0.65 * k), (y1 - y0) / 2 - 0.05, (z1 - z0) / 2 - 0.05)
     c = CrossSection.square((y1 - y0 - 2 * r, z1 - z0 - 2 * r)).translate((y0 + r, z0 + r)).offset(r, R, 2, 32)
     return c.extrude(0.05).transform([[0, 0, 1, x], [1, 0, 0, 0], [0, 1, 0, 0]])
@@ -103,13 +175,14 @@ def pod_loft(side, cs):
     def k(x):
         d = max(p["x0"] - x, x - p["x1"], 0.0) / FADE
         return 0.5 * (1 + np.cos(np.pi * min(d, 1.0)))
-    plates = [pod_section(side * x, k(x), rim_bottom(cs, side * x)) for x in xs]
+    plates = [pod_section(side * x, k(x), rim_bottom(cs, side * x), float(np.clip(rim_top(cs, side * x) - 0.02, p["z1"], p["z1"] + 1.0)))
+              for x in xs]
     return Manifold.batch_boolean([Manifold.batch_hull([a, b]) for a, b in zip(plates, plates[1:])],
                                   __import__("manifold3d").OpType.Add)
 
 
 def front_part(cs, lenses):
-    f = rounded_prism(cs, T, EDGE_R)
+    f = smooth_rounded_prism(cs, T, EDGE_R)
     hole = None
     for l in lenses:
         h = prism(l, -30, 40)
