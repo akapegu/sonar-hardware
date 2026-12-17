@@ -22,7 +22,7 @@ NAME = dict(front="front.stl\nframe front", cap_mic="cap_mic.stl\nmic pod floor"
             temple_left="temple_left.stl\nleft arm + housing base", housing_lid="housing_lid.stl\nhousing lid",
             temple_right="temple_right.stl\nright arm")
 PRINT = dict(front="front face down", cap_mic="outside face down", cap_speaker="outside face down",
-             temple_left="head side down", housing_lid="open side up", temple_right="on its side")
+             temple_left="head side down", housing_lid="open side down", temple_right="head side down")
 
 
 def rot(az, el):

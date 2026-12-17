@@ -130,12 +130,13 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 </div></section>
 
 <section class="band alt2"><div class="wrap">
-  <h2>Print list (PETG, 0.2 mm layers)</h2>
+  <h2>Print list (PETG, 0.4 mm nozzle, 0.12–0.16 mm layers, 100% infill)</h2>
   <table class="grid stack">
     <thead><tr><th>Part</th><th>File</th><th>Size</th><th>Volume</th><th>Print</th></tr></thead>
     <tbody id="prints"></tbody>
   </table>
   <p class="note">Hardware: 2 × M2×5 (left arm), 2 × M2×6 (right arm) and 3 × M2×8 (lid), all countersunk self-tapping. Plus 4 × M1.4×4 pan-head self-tapping screws for the pod floors (eyeglass-hinge size), and thin black tape for the cables. Nothing is glued.</p>
+  <p class="note">Print every part solid (100% infill, 4 walls): the parts are small, and every screw then bites into solid plastic. Rules built into the files: no wall or ridge under 0.8 mm (the floor pieces are 0.4–0.6 mm floors, printed flat), front-face edges start with a 45° chamfer so the first layers don't droop, sideways screw holes have a pointed 45° roof (teardrop) so they need no support, holes are 0.1 mm oversize for FDM shrink, and the floor pieces have 0.2 mm play in their pockets.</p>
 </div></section>
 
 <section class="band alt"><div class="wrap cols">
@@ -155,10 +156,10 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <h2>Check before printing</h2>
     <div class="risk">
       <div><b>Pods are deeper than the slim version</b><span>Keeping J1 and the plugs makes each pod 1.0 cm deep on the nose side and 1.17 cm from the plug outward, against 0.9 cm for the slim pods. Check the cheek clearance with the first test print.</span></div>
-      <div><b>Tiny screws</b><span>M1.4 screws bite into 1.1 mm pilot holes. Drive them gently and stop when snug: PETG strips if over-tightened.</span></div>
+      <div><b>Tiny screws</b><span>M1.4 screws bite into 1.2 mm pilot holes (they print about 1.1 mm). Drive them gently and stop when snug: PETG strips if over-tightened.</span></div>
       <div><b>Teensy button pinhole</b><span>It's placed 3 mm from the Teensy's end opposite the USB. Check it against your Teensy before printing the lid.</span></div>
-      <div><b>Thin top rim</b><span>The top of the frame is only 2.8 mm tall, so its channel is 1.6 mm wide with 0.6 mm walls. Print it front face down with fine layers.</span></div>
-      <div><b>Wayfarer model source</b><span>The shape comes from the model you shared. Until its source and license are known, these files stay out of the public repo.</span></div>
+      <div><b>Narrow cable channels</b><span>To keep 0.8 mm ridges beside them, the channels are 1.2 mm wide on the top rim and 1.4 mm on the side rims, 2 mm deep. The wires lie two abreast. Check that your cables fit in the first test print.</span></div>
+      <div><b>Arm lugs</b><span>Printed face down, the lugs stand upright, so the layer lines run across them, their weakest direction. Their roots are wider now, but don't force the arms past open.</span></div>
       <div><b>Not test-printed yet</b><span>Print the front and the two floor pieces first and check that the boards, with plugs on, fit before printing the rest.</span></div>
     </div>
   </div>
@@ -168,12 +169,12 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <script type="module">
 {
 const prints=[
-  ["Frame front","front.stl","13.3 × 2.3 × 4.3 cm","9.5 cm³","Front face down (nose pads point up, no supports)"],
+  ["Frame front","front.stl","13.3 × 2.3 × 4.3 cm","9.5 cm³","Front face down. The frame curves back toward the hinges, so its ends lift up to 9 mm off the bed: tree supports there only (blocker elsewhere), then sand lightly"],
   ["Mic pod floor","cap_mic.stl","2.9 × 1.2 × 0.21 cm","0.2 cm³","Outside face down"],
   ["Speaker pod floor","cap_speaker.stl","2.9 × 1.2 × 0.37 cm","0.3 cm³","Outside face down"],
   ["Left arm + housing base","temple_left.stl","0.4 × 13.8 × 3.0 cm","4.6 cm³","Head side down"],
-  ["Housing lid","housing_lid.stl","1.9 × 8.2 × 2.6 cm","5.9 cm³","Open side up"],
-  ["Right arm","temple_right.stl","0.8 × 13.7 × 2.8 cm","3.6 cm³","On its side"],
+  ["Housing lid","housing_lid.stl","1.9 × 8.2 × 2.6 cm","5.9 cm³","Open side down: the inside roof bridges, the outside stays clean"],
+  ["Right arm","temple_right.stl","0.8 × 13.7 × 2.8 cm","3.6 cm³","Head side down, small support under the hinge knuckle"],
 ];
 document.getElementById('prints').innerHTML=prints.map(r=>`<tr><td>${r[0]}</td><td><code>${r[1]}</code></td><td class="n">${r[2]}</td><td class="n">${r[3]}</td><td>${r[4]}</td></tr>`).join('');
 }

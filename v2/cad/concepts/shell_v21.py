@@ -70,9 +70,11 @@ def _resample(p, step=0.35):
     return np.c_[np.interp(t, s, q[:, 0]), np.interp(t, s, q[:, 1])]
 
 
-def smooth_rounded_prism(cs, thick, r, n=10):
+def smooth_rounded_prism(cs, thick, r, n=10, back_zone=None, back_r=0.4):
     """Like rounded_prism, but the edge rounding is a true quarter-circle loft (no steps). The sharp convex corners
-    (hinge ends) are rounded first, only there, so the inset never folds over."""
+    (hinge ends) are rounded first, only there, so the inset never folds over.
+    back_zone: where cable channels are cut into the back face the back rounding shrinks to back_r, so the ridges
+    beside a channel keep their width instead of being rounded to a knife edge."""
     def folds(c):                                                        # vertices where an r inset folds over
         out = []
         for p in c.to_polygons():
@@ -88,10 +90,7 @@ def smooth_rounded_prism(cs, thick, r, n=10):
         cs = (cs - zone) + (cs.offset(-r - 0.1, R, 2, 48).offset(r + 0.1, R, 2, 48) ^ zone)
     loops = [_resample(np.asarray(p, float)) for p in cs.to_polygons()]
     segs = np.vstack([np.c_[p, np.roll(p, -1, 0)] for p in loops])       # all boundary segments (ax, az, bx, bz)
-    th = np.linspace(0, np.pi / 2, n + 1)
-    prof = [(r - r * np.cos(a), 1 - np.sin(a)) for a in th]              # (y, inset fraction): face -> flank
-    prof += [(thick - y, i) for y, i in reversed(prof)]                  # flank -> back face
-    L = len(prof)
+    L = 2 * (n + 1)
     verts, tris, rings, base = [], [], [], 0
     for p in loops:
         t = np.roll(p, -1, 0) - np.roll(p, 1, 0)
@@ -109,18 +108,36 @@ def smooth_rounded_prism(cs, thick, r, n=10):
         k = 7                                                            # smooth along the loop, never above the limit
         rx = np.minimum(rx, np.convolve(np.r_[rx[-k:], rx, rx[:k]], np.ones(2 * k + 1) / (2 * k + 1), "valid"))
         N = len(p)
-        for y, f in prof:
-            q = p + nrm * (rx * f)[:, None]
-            verts.append(np.c_[q[:, 0], np.full(N, y), q[:, 1]])
+        rb = rx
+        if back_zone is not None:
+            from matplotlib.path import Path as _P
+            vs, cd = [], []
+            for q in back_zone.to_polygons():
+                q = np.asarray(q); vs += list(q) + [q[0]]; cd += [_P.MOVETO] + [_P.LINETO] * (len(q) - 1) + [_P.CLOSEPOLY]
+            inside = _P(vs, cd).contains_points(p) if vs else np.zeros(N, bool)
+            rb = np.where(inside, np.minimum(rx, back_r), rx)
+            rb = np.minimum(rx, np.convolve(np.r_[rb[-k:], rb, rb[:k]], np.ones(2 * k + 1) / (2 * k + 1), "valid"))
+        # front face (y = 0) prints on the bed: a 45 deg chamfer up to where the round gets steeper than 45 deg,
+        # so no overhang exceeds 45 deg; the back face (top when printing) keeps the full quarter round
+        ts = np.arctan2(rx, r)
+        prof = [(np.zeros(N), rx * (1 - np.sin(ts)) + r * (1 - np.cos(ts)))]
+        for u in np.linspace(0, 1, n + 1)[1:]:
+            a = ts + (np.pi / 2 - ts) * u
+            prof.append((r * (1 - np.cos(a)), rx * (1 - np.sin(a))))
+        for a in np.linspace(np.pi / 2, 0, n + 1):
+            prof.append((thick - r * (1 - np.cos(a)) + 0 * rb, rb * (1 - np.sin(a))))
+        for y, ins in prof:
+            q = p + nrm * ins[:, None]
+            verts.append(np.c_[q[:, 0], y, q[:, 1]])
         i = np.arange(N); i1 = (i + 1) % N
         for j in range(L - 1):
             a_, b_, c_, d_ = base + j * N + i, base + j * N + i1, base + (j + 1) * N + i1, base + (j + 1) * N + i
             tris += [np.c_[a_, d_, b_], np.c_[b_, d_, c_]]
-        rings.append((base, N, p, nrm, rx))
+        rings.append((base, N, p, nrm, [prof[0][1], prof[-1][1]]))
         base += N * L
 
     def cap(j, flip):
-        polys = [p + nrm * (rx * prof[j][1])[:, None] for _, _, p, nrm, rx in rings]
+        polys = [p + nrm * ins[0 if j == 0 else 1][:, None] for _, _, p, nrm, ins in rings]
         idx = np.concatenate([b0 + j * N + np.arange(N) for b0, N, _, _, _ in rings])[triangulate(polys)]
         return idx[:, ::-1] if flip else idx
     tris = np.vstack(tris + [cap(0, False), cap(L - 1, True)])
@@ -164,17 +181,19 @@ def pod_section(x, k, zb, top=None):
     z0 = zb + 0.6 + (zfull - zb - 0.6) * k
     z1 = zb + 2.6 + ((p["z1"] if top is None else top) - zb - 2.6) * k
     r = min(p["r"] * (0.35 + 0.65 * k), (y1 - y0) / 2 - 0.05, (z1 - z0) / 2 - 0.05)
-    c = CrossSection.square((y1 - y0 - 2 * r, z1 - z0 - 2 * r)).translate((y0 + r, z0 + r)).offset(r, R, 2, 32)
+    c = CrossSection.square((y1 - y0 - 2 * r, z1 - z0 - 2 * r)).translate((y0 + r, z0 + r)).offset(r, R, 2, 64)
     return c.extrude(0.05).transform([[0, 0, 1, x], [1, 0, 0, 0], [0, 1, 0, 0]])
 
 
 def pod_loft(side, cs):
     p = POD
-    xs = np.arange(p["x0"] - FADE, p["x1"] + FADE + 0.01, 1.0)
+    xs = np.arange(p["x0"] - FADE, p["x1"] + FADE + 0.01, 0.5)
 
     def k(x):
         d = max(p["x0"] - x, x - p["x1"], 0.0) / FADE
         return 0.5 * (1 + np.cos(np.pi * min(d, 1.0)))
+    edge = max(-cs.bounds()[0], cs.bounds()[2])
+    xs = [x for x in xs if k(x) > 0.03 and x < edge - 3.0]      # past the rim's end there is nothing to blend into
     plates = [pod_section(side * x, k(x), rim_bottom(cs, side * x), float(np.clip(rim_top(cs, side * x) - 0.02, p["z1"], p["z1"] + 1.0)))
               for x in xs]
     return Manifold.batch_boolean([Manifold.batch_hull([a, b]) for a, b in zip(plates, plates[1:])],
