@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sonar glasses v2</title>
+<meta name="claude:search" content="An interactive 3D model of 3D-printed Wayfarer-style glasses with an ultrasonic sonar rig built in: a mic pod and a speaker pod hidden in the lower rims and a main board with a Teensy in a stepped housing on the left temple. Rotate the model and switch between assembled, X-ray, exploded and boards-only views, beside a ruled column of dimensions in centimetres, a print list and the open to-do items.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Caslon+Text:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#14161a;--mute:#5b6168;--rule:#d9dddf;--teal:#0b5d63;--stage:#ffffff;--chip:#ffffff}
+:root[data-theme]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,3.5vw,52px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:400 clamp(32px,4.2vw,48px)/1.05 "Libre Caslon Text",Georgia,serif;margin:0 0 10px;text-wrap:balance}
+h2{font:400 26px/1.15 "Libre Caslon Text",Georgia,serif;margin:0 0 14px;text-wrap:balance}
+.lede{color:var(--mute);max-width:72ch;margin:0}
+.sheet{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:28px;margin-top:22px}
+.stage{position:relative;background:var(--stage);border:1px solid var(--rule);border-radius:6px;height:clamp(380px,64vh,720px);overflow:hidden}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none}
+#labels{position:absolute;inset:0;pointer-events:none}
+.lab{font:500 13px/1.2 Inter,sans-serif;color:var(--ink);background:var(--chip);border:1px solid var(--rule);padding:4px 8px;border-radius:4px;white-space:nowrap;transform:translateY(-18px);box-shadow:0 1px 3px #0002}
+.lab::after{content:"";position:absolute;left:50%;bottom:-7px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--teal)}
+.hide-labels .lab{display:none}
+.bar{position:absolute;left:12px;right:12px;top:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;pointer-events:none}
+.seg{display:flex;flex-wrap:wrap;background:var(--chip);border:1px solid var(--rule);border-radius:6px;overflow:hidden;pointer-events:auto}
+.seg button{font:500 14px Inter,sans-serif;color:var(--ink);background:none;border:0;min-height:44px;padding:0 14px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--rule)}
+.seg button[aria-pressed=true]{background:var(--teal);color:#fff}
+.seg button:focus-visible{outline:2px solid var(--teal);outline-offset:-3px}
+.views{position:absolute;left:12px;bottom:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;justify-content:space-between;pointer-events:none}
+#status{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:15px}
+.fig{font-size:15px}
+.fig table{width:100%;border-collapse:collapse}
+.fig th{font:600 13px Inter,sans-serif;color:var(--mute);text-align:left;padding:10px 0 6px;border-bottom:1px solid var(--ink)}
+.fig td{padding:8px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+.fig td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;padding-left:12px}
+.note{color:var(--mute);font-size:14px;margin:12px 0 0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px}
+.part h3{font:600 16px Inter,sans-serif;margin:0 0 6px;display:flex;gap:8px;align-items:center}
+.part h3 i{width:10px;height:10px;border-radius:2px;flex:none}
+.part p{margin:0;color:var(--mute)}
+table.grid{width:100%;border-collapse:collapse;font-size:15px}
+table.grid th{font:600 13px Inter,sans-serif;color:var(--mute);text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--ink)}
+table.grid td{padding:9px 10px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+table.grid td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+ol.steps{margin:0;padding-left:22px}ol.steps li{margin:0 0 8px;padding-left:4px}
+.risk{border-top:1px solid var(--ink)}
+.risk div{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr);gap:16px;padding:12px 0;border-bottom:1px solid var(--rule)}
+.risk b{font-weight:600}
+.risk span{color:var(--mute)}
+.alt{background:#f6f7f7}
+.shot{margin:0 0 28px}.shot img{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:6px;background:#fff}.shot figcaption{color:var(--mute);font-size:14px;margin-top:8px}
+@media(max-width:900px){.sheet{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.seg button{padding:0 10px;font-size:13px}.risk div{grid-template-columns:minmax(0,1fr);gap:4px}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td.n{text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<section class="band"><div class="wrap">
+  <h1>Sonar glasses v2.1: six printed parts, every board inside</h1>
+  <p class="lede">The 50-22 Wayfarer frame split into the parts you print. Each pod board drops in from below and is closed by a small floor piece that carries the sound holes. The cables lie in channels on the back of the frame and enter the left arm's housing, which opens with a screwed lid. Try Exploded to see how it comes apart.</p>
+
+  <div class="sheet">
+    <div class="stage" id="stage">
+      <div id="status">Loading the 3D model…</div>
+      <div id="labels"></div>
+      <div class="bar">
+        <div class="seg" role="group" aria-label="Display">
+          <button data-mode="solid" aria-pressed="true">Assembled</button>
+          <button data-mode="xray" aria-pressed="false">X-ray</button>
+          <button data-mode="explode" aria-pressed="false">Exploded</button>
+          <button data-mode="boards" aria-pressed="false">Boards only</button>
+        </div>
+        <div class="seg"><button id="lbl" aria-pressed="true">Labels</button></div>
+      </div>
+      <div class="views">
+        <div class="seg" role="group" aria-label="Camera">
+          <button data-cam="q">3/4</button><button data-cam="f">Front</button><button data-cam="b">Back</button><button data-cam="s">Left side</button><button data-cam="u">Underside</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="fig">
+      <table>
+        <tr><th>Frame</th><th></th></tr>
+        <tr><td>Width</td><td class="n">13.1 cm</td></tr>
+        <tr><td>Height</td><td class="n">4.28 cm (the reference: 4.12)</td></tr>
+        <tr><td>Eye opening / bridge</td><td class="n">5.0 × 3.6 / 2.2 cm</td></tr>
+        <tr><td>Front to temple tip</td><td class="n">15.3 cm</td></tr>
+        <tr><th>Pods (in the lower rim)</th><th></th></tr>
+        <tr><td>Length × depth × height</td><td class="n">2.8 × 1.0–1.17 × 0.55 cm</td></tr>
+        <tr><td>Opening under each mic / speaker</td><td class="n">3.0–4.4 / 6.0 mm</td></tr>
+        <tr><td>Extra path in front of a mic / speaker</td><td class="n">none / 2 mm</td></tr>
+        <tr><th>Left housing</th><th></th></tr>
+        <tr><td>Length × height</td><td class="n">8.2 × 2.6 cm</td></tr>
+        <tr><td>Width: main board / Teensy part</td><td class="n">1.0 / 2.3 cm</td></tr>
+        <tr><th>To build</th><th></th></tr>
+        <tr><td>Printed parts</td><td class="n">6</td></tr>
+        <tr><td>Screws: M2 / M1.4</td><td class="n">7 / 4</td></tr>
+        <tr><td>Soldering at the pods</td><td class="n">none</td></tr>
+      </table>
+      <p class="note">Drag to rotate, scroll or pinch to zoom. Back shows the cable channels.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <h2>What goes where</h2>
+  <div class="cols">
+    <div class="part"><h3><i style="background:#d66e28"></i>Mic pod, under the left eye</h3><p>J1 and its plug stay on. The board goes in from below with the plug already on, bare side down. The floor piece (cap_mic) is only a 0.6 mm frame with a round opening under each mic (3 mm at the board, widening to 4.4 mm), so each mic hears through its own hole in the board and nothing else, exactly as on the bare board. No gasket or tape is needed: the mic's solder ring already seals its hole. The pocket is only 0.15 mm bigger than the board all round, and the board is clamped between the floor piece and two ledges at its bare ends, so it can't move.</p></div>
+    <div class="part"><h3><i style="background:#2f72d9"></i>Speaker pod, under the right eye</h3><p>The board goes in upside down, so the speakers and J1 with its plug hang under it. J1 and its plug are taller than the speakers, so each speaker's face sits 1.95 mm up from the outside surface. It sits in a plain round 6.0 mm hole, 0.58 mm wider than the 4.85 mm speaker all round. J1 and the plug sit in a trench in the floor piece (cap_speaker). There is 0.8 mm of air above the board for the speakers' back vents.</p></div>
+    <div class="part"><h3><i style="background:#3a3c40"></i>Nose pads</h3><p>Two pads are moulded into the back of the rim on each side of the nose, as on the reference Wayfarer frame. Each is a rounded ridge about 1.3 cm tall that stands 3 mm proud of the frame, so the frame sits on the nose and the rims stay off the cheeks.</p></div>
+    <div class="part"><h3><i style="background:#3a3c40"></i>Cables</h3><p>Behind each board is a bay for the plug. The cable turns there and leaves through a notch in the pod's outer end. The notch is open at the bottom, so the cable is laid in, not threaded. It then runs in the channels on the back of the frame: the mic cable up the left corner, the speaker cable up the right corner and across the top. Tape over the channels. Both cables enter the housing at the left corner, where the openings are big enough for the plugs. Use the DigiKey cables as bought: the extra length (about 9 cm mic, 10 cm speaker) folds flat in the space above the main board.</p></div>
+    <div class="part"><h3><i style="background:#1d6a33"></i>Main board + Teensy, left housing</h3><p>The base is printed with the left arm: a flat wall against the head with two rails for the board. The lid is thin over the board and wide only over the Teensy, held by 3 screws. It has the USB opening at the back, vents over the processor and a pinhole for the Teensy's button.</p></div>
+    <div class="part"><h3><i style="background:#2a2c30"></i>Arms</h3><p>The frame has a small lug behind each corner. The left arm's housing fits over its lug, with 2 screws from the head side. The right arm has a hinge knuckle that sits outside its lug, with 2 screws from outside. The arms don't fold, so no wire crosses a hinge.</p></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>The parts, drawn out</h2>
+  <figure class="shot"><img src="parts_v21_exploded.png" alt="Exploded views from above and below showing the frame front, the two pod floor pieces under the pod boards, the housing lid pulled off the left arm, and the right arm"><figcaption>Exploded: each pod board drops in from below and its floor piece closes it; the lid comes off the left arm's housing.</figcaption></figure>
+  <figure class="shot"><img src="parts_v21_sheet.png" alt="The six printed parts one by one with their sizes in centimetres"><figcaption>The six printed parts with sizes and print orientation.</figcaption></figure>
+  <figure class="shot"><img src="parts_v21_back.png" alt="The frame front seen from the wearer's side with the mic cable channel in orange and the speaker cable channel in blue"><figcaption>From the wearer's side: the mic cable channel (orange) and the speaker cable channel (blue).</figcaption></figure>
+  <figure class="shot"><img src="parts_v21_pods.png" alt="Each pod cut three ways: through a mic or speaker, through J1 and its plug, and seen from above at the plug's height, showing the cable bay and the notch at the outer end"><figcaption>The pods cut open: J1 and the plug behind each board, the cable bay and the notch it leaves through, the openings under the mics and speakers, and the screw holes.</figcaption></figure>
+  <figure class="shot"><img src="parts_v21_sections.png" alt="The pod floors from below, and cut-through views of the left housing"><figcaption>The pod floors from below, the housing cut through the Teensy, and the front bay with the arm lug and the lid screw.</figcaption></figure>
+</div></section>
+
+<section class="band alt2"><div class="wrap">
+  <h2>Print list (PETG, 0.2 mm layers)</h2>
+  <table class="grid stack">
+    <thead><tr><th>Part</th><th>File</th><th>Size</th><th>Volume</th><th>Print</th></tr></thead>
+    <tbody id="prints"></tbody>
+  </table>
+  <p class="note">Hardware: 2 × M2×5 (left arm), 2 × M2×6 (right arm) and 3 × M2×8 (lid), all countersunk self-tapping. Plus 4 × M1.4×4 pan-head self-tapping screws for the pod floors (eyeglass-hinge size), and thin black tape for the cables. Nothing is glued.</p>
+</div></section>
+
+<section class="band alt"><div class="wrap cols">
+  <div>
+    <h2>Assembly order</h2>
+    <ol class="steps">
+      <li>Plug the 6-wire cable into the mic board's J1 and the 4-wire cable into the speaker board's J1.</li>
+      <li>Mic pod: put the board in from below, bare side down, and lay the cable through the bay and out of the notch at the pod's outer end.</li>
+      <li>Speaker pod: put the board in upside down (speakers and plug facing down) and lay its cable the same way.</li>
+      <li>Put the floor pieces on from below and fix each with 2 × M1.4×4 screws into the pod's end walls. Look from below: each mic's board hole and each speaker should sit inside its opening.</li>
+      <li>Lay the cables in the channels on the back of the frame and tape over them. Feed both plugs into the housing at the left corner.</li>
+      <li>Screw the left arm to its lug (2 × M2×5 from the head side). Plug both cables into the main board, fold the extra cable flat over the board, slide the board with the Teensy onto the rails and screw on the lid (3 × M2×8).</li>
+      <li>Screw the right arm on (2 × M2×6 from outside).</li>
+    </ol>
+  </div>
+  <div>
+    <h2>Check before printing</h2>
+    <div class="risk">
+      <div><b>Pods are deeper than the slim version</b><span>Keeping J1 and the plugs makes each pod 1.0 cm deep on the nose side and 1.17 cm from the plug outward, against 0.9 cm for the slim pods. Check the cheek clearance with the first test print.</span></div>
+      <div><b>Tiny screws</b><span>M1.4 screws bite into 1.1 mm pilot holes. Drive them gently and stop when snug: PETG strips if over-tightened.</span></div>
+      <div><b>Teensy button pinhole</b><span>It's placed 3 mm from the Teensy's end opposite the USB. Check it against your Teensy before printing the lid.</span></div>
+      <div><b>Thin top rim</b><span>The top of the frame is only 2.8 mm tall, so its channel is 1.6 mm wide with 0.6 mm walls. Print it front face down with fine layers.</span></div>
+      <div><b>Wayfarer model source</b><span>The shape comes from the model you shared. Until its source and license are known, these files stay out of the public repo.</span></div>
+      <div><b>Not test-printed yet</b><span>Print the front and the two floor pieces first and check that the boards, with plugs on, fit before printing the rest.</span></div>
+    </div>
+  </div>
+</div></section>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+{
+const prints=[
+  ["Frame front","front.stl","13.3 × 2.3 × 4.3 cm","9.2 cm³","Front face down (nose pads point up, no supports)"],
+  ["Mic pod floor","cap_mic.stl","2.9 × 1.2 × 0.21 cm","0.2 cm³","Outside face down"],
+  ["Speaker pod floor","cap_speaker.stl","2.9 × 1.2 × 0.37 cm","0.3 cm³","Outside face down"],
+  ["Left arm + housing base","temple_left.stl","0.4 × 13.8 × 3.0 cm","4.6 cm³","Head side down"],
+  ["Housing lid","housing_lid.stl","1.9 × 8.2 × 2.6 cm","5.9 cm³","Open side up"],
+  ["Right arm","temple_right.stl","0.8 × 13.7 × 2.8 cm","3.6 cm³","On its side"],
+];
+document.getElementById('prints').innerHTML=prints.map(r=>`<tr><td>${r[0]}</td><td><code>${r[1]}</code></td><td class="n">${r[2]}</td><td class="n">${r[3]}</td><td>${r[4]}</td></tr>`).join('');
+}
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {CSS2DRenderer,CSS2DObject} from 'three/addons/renderers/CSS2DRenderer.js';
+import {toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
+{
+const stage=document.getElementById('stage'),status=document.getElementById('status'),labelsEl=document.getElementById('labels');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+stage.prepend(renderer.domElement);
+const css=new CSS2DRenderer({element:labelsEl});
+const scene=new THREE.Scene();
+scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),0.04).texture;
+const key=new THREE.DirectionalLight(0xffffff,1.6);key.position.set(120,220,160);key.castShadow=true;
+key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-160,right:160,top:160,bottom:-160,near:10,far:800});key.shadow.radius=6;scene.add(key);
+const fill=new THREE.DirectionalLight(0xffffff,0.5);fill.position.set(-150,60,-120);scene.add(fill);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(1200,1200),new THREE.ShadowMaterial({opacity:0.12}));
+ground.rotation.x=-Math.PI/2;ground.position.y=-26;ground.receiveShadow=true;scene.add(ground);
+const camera=new THREE.PerspectiveCamera(32,1,1,3000);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.minDistance=60;controls.maxDistance=900;
+const target=new THREE.Vector3(9,-2,-62);controls.target.copy(target);
+
+const CAMS={q:[1.05,0.55,1.0],f:[0,0.06,1],b:[0.02,0.12,-1],s:[1,0.12,0.02],u:[0.25,-1,0.45]};
+let camAnim=null;
+function setCam(k,instant){const d=new THREE.Vector3(...CAMS[k]).normalize().multiplyScalar(k==='s'?300:330);
+  const to=target.clone().add(d);const from=camera.position.clone();const fromT=controls.target.clone();
+  if(instant||reduce){camera.position.copy(to);controls.target.copy(target);return}
+  camAnim={t:0,from,to,fromT};}
+
+const items=[];
+const frameMat=new THREE.MeshPhysicalMaterial({color:0x2a2c30,roughness:0.5,metalness:0,clearcoat:0.25,clearcoatRoughness:0.6});
+const xrayMat=new THREE.MeshPhysicalMaterial({color:0x7d9ba0,roughness:0.3,transparent:true,opacity:0.16,depthWrite:false,side:THREE.DoubleSide});
+const EXP={frame__temple_right:[-22,0,0],frame__lid:[30,0,0],board_main:[14,0,0],board_mic:[0,-8,0],board_speaker:[0,-8,0],plug_:[0,-8,0],cap__:[0,-16,0]};
+
+function onModel(g){
+  status.remove();
+  g.scene.traverse(o=>{if(!o.isMesh)return;
+    const n=o.name;const grp=n.startsWith('frame')?'frame':n.startsWith('cap')?'cap':'board';
+    if(!o.geometry.attributes.normal)o.geometry=toCreasedNormals(o.geometry,Math.PI/5);
+    if(grp==='frame')o.material=frameMat;if(grp==='cap')o.userData.own=o.material;
+    o.castShadow=true;
+    const ek=Object.keys(EXP).find(k=>n.startsWith(k));
+    items.push({o,grp,base:o.position.clone(),off:new THREE.Vector3(...(ek?EXP[ek]:[0,0,0]))});});
+  scene.add(g.scene);addLabels();setMode('solid');setCam('q',true);resize();
+}
+const fail=err=>{status.textContent='The 3D model could not be loaded: '+String(err&&err.message||err);};
+(async()=>{
+  // The model is a GLB stored as base64 text, decoded here and parsed in memory.
+  const res=await fetch('glasses_v21.txt');if(!res.ok)throw new Error('HTTP '+res.status);
+  const reader=res.body.getReader();const parts=[];let got=0;
+  for(;;){const{done,value}=await reader.read();if(done)break;parts.push(value);got+=value.length;
+    status.textContent=`Loading the 3D model… ${Math.round(got/1024)} of 2629 KB`;}
+  const txt=new TextDecoder().decode(await new Blob(parts).arrayBuffer()).replace(/\s+/g,'');
+  const bin=atob(txt);const buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);
+  new GLTFLoader().parse(buf.buffer,'',onModel,fail);
+})().catch(fail);
+
+const LABELS=[["Mic pod · floor with 2 holes",[37,-21.6,-4]],["Speaker pod · floor with 2 windows",[-37,-21.6,-4]],["Cable channel (back)",[0,13.5,-5.5]],["Nose pads",[-11,-4,-9]],["Housing lid · 3 × M2",[83.7,19.1,-70]],["USB to computer",[79,-6,-96]],["Right arm · 2 × M2",[-68,12.5,-19]]];
+function addLabels(){for(const[t,p]of LABELS){const d=document.createElement('div');d.className='lab';d.textContent=t;const o=new CSS2DObject(d);o.position.set(...p);scene.add(o);}}
+
+let explode=0,explodeTo=0;
+function setMode(m){document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));
+  for(const it of items){if(it.grp==='frame')it.o.material=m==='xray'?xrayMat:frameMat;
+    if(it.grp==='cap')it.o.material=m==='xray'?xrayMat:m==='solid'?frameMat:it.o.userData.own;
+    it.o.visible=!(m==='boards'&&it.grp!=='board');}
+  explodeTo=m==='explode'?1:0;if(reduce)explode=explodeTo;}
+document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
+document.querySelectorAll('[data-cam]').forEach(b=>b.addEventListener('click',()=>setCam(b.dataset.cam)));
+const lbl=document.getElementById('lbl');
+lbl.addEventListener('click',()=>{const on=lbl.getAttribute('aria-pressed')!=='true';lbl.setAttribute('aria-pressed',on);stage.classList.toggle('hide-labels',!on)});
+
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);css.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();}
+const ro=new ResizeObserver(resize);ro.observe(stage);
+const ease=t=>t<.5?2*t*t:1-(-2*t+2)**2/2;
+renderer.setAnimationLoop(()=>{
+  if(camAnim){camAnim.t=Math.min(1,camAnim.t+0.04);const k=ease(camAnim.t);camera.position.lerpVectors(camAnim.from,camAnim.to,k);controls.target.lerpVectors(camAnim.fromT,target,k);if(camAnim.t>=1)camAnim=null;}
+  if(explode!==explodeTo){explode+=Math.sign(explodeTo-explode)*0.05;if(Math.abs(explode-explodeTo)<0.05)explode=explodeTo;
+    const k=ease(explode);for(const it of items)it.o.position.copy(it.base).addScaledVector(it.off,k);}
+  controls.update();renderer.render(scene,camera);css.render(scene,camera);});
+}
+</script>
+</body>
+</html>

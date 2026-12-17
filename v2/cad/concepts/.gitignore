@@ -1,0 +1,9 @@
+# The reference frame STLs are not in this repo, and neither are renders of the reference itself.
+ref_dims.png
+wayfarer_ref_compare.png
+# Large build intermediates (regenerate with the scripts)
+parts_v21/meshes.pkl
+shell_v21/
+shell_v21_slim/
+viewer_v21/glasses_v21.glb
+viewer_v21/glasses_v21.txt
