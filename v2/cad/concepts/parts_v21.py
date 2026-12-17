@@ -345,9 +345,10 @@ def housing(edge, y0, zh):
     BY = y0 + 78.5
     back_z = (zc - 9.7, zc + 9.5)
     for z in back_z:                                                # lid back screws, from the head side
-        tray += cyl("x", xi + WALL - 0.01, split, 2.1, BY, z)
+        wz = (zlo + WALL - 0.01, z) if z < zc else (z, zhi - WALL + 0.01)   # web joining each post to the floor/roof
+        tray += cyl("x", xi + WALL - 0.01, split, 2.1, BY, z) + box(xi + WALL - 0.01, split, BY - 2.0, BY + 2.0, *wz)
         screws += [cyl("x", xi - 1, split + 0.1, 1.15, BY, z), Manifold.cylinder(1.2, 2.1, 1.0, 40).rotate((0, 90, 0)).translate((xi - 0.01, BY, z))]
-        lid += cyl("x", split - 0.01, xi + H_THICK - WALL + 0.01, 2.1, BY, z)
+        lid += cyl("x", split - 0.01, xi + H_THICK - WALL + 0.01, 2.1, BY, z) + box(split - 0.01, xi + H_THICK - WALL + 0.01, BY - 2.0, BY + 2.0, *wz)
         lid -= cyl("x", split - 1, xi + H_THICK - WALL - 0.6, 0.85, BY, z)
     tray -= U(screws + tray_taps)
     # lid: front screw tube + countersink from outside, ribs pressing the board edges, vents, button pinhole
@@ -468,7 +469,8 @@ if __name__ == "__main__":
     for k, m in parts.items():
         t = to_tm(m)
         t.export(os.path.join(OUT, k + ".stl"))
-        report[k] = dict(watertight=bool(t.is_watertight), size_mm=[round(float(v), 1) for v in t.extents],
+        back = trimesh.load(os.path.join(OUT, k + ".stl"))      # as a slicer sees it: STL float32, touching points merged
+        report[k] = dict(watertight=bool(t.is_watertight and back.is_watertight), size_mm=[round(float(v), 1) for v in t.extents],
                          cm3=round(m.volume() / 1000, 2), genus=m.genus())
     names = list(parts)
     clash = {}
