@@ -135,7 +135,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <thead><tr><th>Part</th><th>File</th><th>Size</th><th>Volume</th><th>Print</th></tr></thead>
     <tbody id="prints"></tbody>
   </table>
-  <p class="note">Hardware: 2 × M2×5 (left arm), 2 × M2×6 (right arm) and 3 × M2×8 (lid), all countersunk self-tapping. Plus 4 × M1.2×4 round-head laptop screws for the pod floors (their 1.0 mm pilot holes are opened with a 1.0 mm drill bit after printing), and thin black tape for the cables. Nothing is glued.</p>
+  <p class="note">Hardware: 2 × M2×5 (left arm), 2 × M2×6 (right arm) and 3 × M2×8 (lid), all countersunk self-tapping. Plus 4 × M1.2×4 round-head laptop screws for the pod floors (they cut their own thread in the printed pilot holes, no drilling), and thin black tape for the cables. Nothing is glued.</p>
   <p class="note">Print every part solid (100% infill, 4 walls): the parts are small, and every screw then bites into solid plastic. Rules built into the files: no wall or ridge under 0.8 mm (the floor pieces are 0.4–0.6 mm floors, printed flat), front-face edges start with a 45° chamfer so the first layers don't droop, sideways screw holes have a pointed 45° roof (teardrop) so they need no support, holes are 0.1 mm oversize for FDM shrink, and the floor pieces have 0.2 mm play in their pockets.</p>
 </div></section>
 
@@ -156,7 +156,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <h2>Check before printing</h2>
     <div class="risk">
       <div><b>Pods are deeper than the slim version</b><span>Keeping J1 and the plugs makes each pod 1.0 cm deep on the nose side and 1.17 cm from the plug outward, against 0.9 cm for the slim pods. Check the cheek clearance with the first test print.</span></div>
-      <div><b>Tiny screws</b><span>The pod floors use M1.2 screws in 1.0 mm pilot holes, too fine to print exactly, so they're opened with a 1.0 mm bit after printing. Drive the screws gently and stop when snug: PETG strips if over-tightened.</span></div>
+      <div><b>Tiny screws</b><span>The pod floors use M1.2 screws in 1.0 mm pilot holes that print a little small, so the screws cut their own thread. If a hole prints closed, open it with a hot needle. Drive the screws gently and stop when snug: PETG strips if over-tightened.</span></div>
       <div><b>Teensy button pinhole</b><span>It's placed 3 mm from the Teensy's end opposite the USB. Check it against your Teensy before printing the lid.</span></div>
       <div><b>Narrow cable channels</b><span>To keep 0.8 mm ridges beside them, the channels are 1.2 mm wide on the top rim and 1.4 mm on the side rims, 2 mm deep. The wires lie two abreast. Check that your cables fit in the first test print.</span></div>
       <div><b>Arm lugs</b><span>Printed face down, the lugs stand upright, so the layer lines run across them, their weakest direction. Their roots are wider now, but don't force the arms past open.</span></div>

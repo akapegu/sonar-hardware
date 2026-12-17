@@ -29,7 +29,7 @@ Material needed: about 25 cm³ of parts, so roughly 35–40 g of PETG including 
 ## After printing
 
 - Remove the supports and lightly sand the two ends of the front where they sat on supports.
-- **Open the 4 tiny pilot holes with a 1.0 mm drill bit**, by hand in a pin vise. They are the holes in the two pods' end walls under the lenses, 2 per pod, which take the caps' screws (M1.2). A 0.4 mm nozzle can't print a 1.0 mm hole exactly, so they print as guides. Drill straight, about 4 mm deep, and don't go through.
+- **No drilling needed.** The 4 tiny holes in the pods' end walls (under the lenses, 2 per pod) print a little small on purpose: the M1.2 screws cut their own thread when driven straight in with a small screwdriver. If one printed closed, open it with a sewing needle heated in a lighter flame.
 - **Leave every other hole as printed.** They are sized for M2 self-tapping screws.
 - Put the two small caps in a bag; they're easy to lose.
 

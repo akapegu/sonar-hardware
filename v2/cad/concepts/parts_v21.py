@@ -10,8 +10,8 @@ behind the board and leaves through a notch in the pod's outer end (open at the 
   housing_lid.stl  housing lid: thin over the main board, wide over the Teensy; USB opening, vents, button pinhole
   temple_right.stl right arm with its hinge knuckle
 Screws: 2 x M2x5 countersunk (left arm into the frame lug, from the head side), 2 x M2x6 countersunk (right arm,
-from outside), 3 x M2x8 countersunk (lid), 4 x M1.2x4 round-head laptop screws (pod floors; pilots finished
-with a 1.0 mm drill bit by hand).
+from outside), 3 x M2x8 countersunk (lid), 4 x M1.2x4 round-head laptop screws (pod floors; they cut their own
+thread in the printed pilots, no drilling).
 
 Run: parts_v21.py <reference-frame.stl>   -> parts_v21/*.stl, parts_v21_*.png
 Axes as shell_v21: X across (+X = wearer's left), Y toward the ears, Z up.
@@ -103,7 +103,7 @@ SPK["board"] = SPK["jfloor"] + 0.1 + JST["h"]               # board bottom: 0.4 
 SPK["seat"] = SPK["board"] - 1.48                           # speaker faces (1.48 tall)
 SPK["cap_top"] = SPK["board"]                               # floor piece reaches the board: it rests on it
 # floor piece fixing: an end tab under each end wall, one M1.2x4 round-head (laptop) screw up into each wall.
-# The 1.0 mm pilot is too fine to print exactly with a 0.4 nozzle: it prints as a guide, finished with a 1.0 mm bit.
+# The 1.0 mm pilot prints a little small with a 0.4 nozzle, so the screw cuts its own thread (no drilling).
 TAB = dict(x1=14.6, top=Z0 + 1.4, sx=12.7, pilot=0.5, clear=0.75, head_r=1.25, head_h=0.8, depth=4.0)
 FIT = 0.2                                   # FDM sliding fit per side (floor pieces in their pockets)
 
