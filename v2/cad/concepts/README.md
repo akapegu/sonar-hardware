@@ -15,7 +15,7 @@ That reference model is **not included** here: the scripts take its path as an a
 | `temple_right.stl` | Right arm |
 
 The pod boards keep J1 and the cable plug. Each board drops in from below with the plug on. The cable is laid
-into a bay and leaves through a notch at the pod's outer end. Each floor piece is held by 2 × M1.4×4 screws.
+into a bay and leaves through a notch at the pod's outer end. Each floor piece is held by 2 × M1.2×4 screws.
 
 Key numbers: the frame is 42.8 mm tall (lens bottom raised 2.5 mm, pods 5.5 mm tall). The speaker faces sit
 1.95 mm up from the outside surface, because J1 + plug (2.95 mm) are taller than the speakers (1.48 mm).

@@ -2,15 +2,16 @@
 
 Parts (all PETG):
   front.stl        frame front: pod pockets open at the bottom, cable grooves on the back face, rear lugs for the arms
-  cap_mic.stl      mic pod floor: 0.6 mm frame, 4 mm opening under each mic port      - 2 x M1.4 screws from below
-  cap_speaker.stl  speaker pod floor: plain round 6.0 mm holes + J1/plug trench      - 2 x M1.4 screws from below
+  cap_mic.stl      mic pod floor: 0.6 mm frame, 4 mm opening under each mic port      - 2 x M1.2x4 screws from below
+  cap_speaker.stl  speaker pod floor: plain round 6.0 mm holes + J1/plug trench      - 2 x M1.2x4 screws from below
 Pods keep J1 and the cable plug: each board drops in from below with its plug on, the cable is laid into a bay
 behind the board and leaves through a notch in the pod's outer end (open at the bottom), so nothing is threaded.
   temple_left.stl  left arm + housing base (flat wall against the head, rails for the main board)
   housing_lid.stl  housing lid: thin over the main board, wide over the Teensy; USB opening, vents, button pinhole
   temple_right.stl right arm with its hinge knuckle
 Screws: 2 x M2x5 countersunk (left arm into the frame lug, from the head side), 2 x M2x6 countersunk (right arm,
-from outside), 3 x M2x8 countersunk (lid), 4 x M1.4x4 pan head self-tapping (pod floors).
+from outside), 3 x M2x8 countersunk (lid), 4 x M1.2x4 round-head laptop screws (pod floors; pilots finished
+with a 1.0 mm drill bit by hand).
 
 Run: parts_v21.py <reference-frame.stl>   -> parts_v21/*.stl, parts_v21_*.png
 Axes as shell_v21: X across (+X = wearer's left), Y toward the ears, Z up.
@@ -37,7 +38,7 @@ U = lambda ms: Manifold.batch_boolean(list(ms), OpType.Add)
 S.POD["y1"] = 11.7                          # deepest part (plug + cable): 0.8 front wall + 7.3 pocket + 2.75 bay + 0.85 wall
 Y1_NOSE = 10.0                              # nose half, where there is no plug or cable behind the board
 S.POD["z0"] = S.POD["z1"] - 5.5             # 5.5 mm: the floors follow the real underside, so 0.5 mm came free
-S.POD["x0"], S.POD["x1"] = 23.0, 51.0       # 28 mm: 2.85 mm end walls take an M1.4 screw each
+S.POD["x0"], S.POD["x1"] = 23.0, 51.0       # 28 mm: 2.85 mm end walls take an M1.2 screw each
 S.POD["r"] = 2.0                            # soft edges, but the bottom stays flat out to the speaker openings
 P = S.POD
 XM = (P["x0"] + P["x1"]) / 2                # 37: pod centre
@@ -101,8 +102,9 @@ SPK = dict(jfloor=ZB + 0.4, jw=3.9)
 SPK["board"] = SPK["jfloor"] + 0.1 + JST["h"]               # board bottom: 0.4 floor + 0.1 + J1/plug under the board
 SPK["seat"] = SPK["board"] - 1.48                           # speaker faces (1.48 tall)
 SPK["cap_top"] = SPK["board"]                               # floor piece reaches the board: it rests on it
-# floor piece fixing: an end tab under each end wall, one M1.4 screw (eyeglass-hinge size) up into each wall
-TAB = dict(x1=14.6, top=Z0 + 1.4, sx=12.7, pilot=0.6, clear=0.8, head_r=1.25, head_h=0.8, depth=4.0)
+# floor piece fixing: an end tab under each end wall, one M1.2x4 round-head (laptop) screw up into each wall.
+# The 1.0 mm pilot is too fine to print exactly with a 0.4 nozzle: it prints as a guide, finished with a 1.0 mm bit.
+TAB = dict(x1=14.6, top=Z0 + 1.4, sx=12.7, pilot=0.5, clear=0.75, head_r=1.25, head_h=0.8, depth=4.0)
 FIT = 0.2                                   # FDM sliding fit per side (floor pieces in their pockets)
 
 
@@ -163,7 +165,7 @@ def pod_cuts(kind, side):
     # notch through the pod's outer end wall, open at the bottom: the cable leaves here toward its back-face channel
     xa, xb = outer(side, BW - 0.5, BW + 4.0)
     cav += box(xa, xb, BYC + JST["plug_end"] - 0.2, BYC + BAY, -40, wire_z)
-    # recess for the floor piece's end tabs + M1.4 pilot holes up into the end walls
+    # recess for the floor piece's end tabs + M1.2 pilot holes up into the end walls
     for sx in (-1, 1):
         cav += box(*sorted((sx * (BW - 0.5), sx * TAB["x1"])), BYC - BH, BYC + BH, -40, TAB["top"])
         cav += teardrop("z", TAB["top"] - 0.1, TAB["top"] + TAB["depth"], TAB["pilot"], sx * TAB["sx"], BYC)
@@ -340,7 +342,7 @@ def housing(edge, y0, zh):
     for y in LUG_SCREW_Y:                                           # arm -> frame lug (from the head side)
         screws += [cyl("x", xi - 1, 63.2, 1.15, y, 9.0), Manifold.cylinder(1.2, 2.1, 1.0, 40).rotate((0, 90, 0)).translate((xi - 0.01, y, 9.0))]
     FY, FZ = y0 + 5.0, zlo + WALL + 2.4                             # lid front screw, low in the front bay
-    tray += cyl("x", xi + WALL - 0.01, split, 2.1, FY, FZ)
+    tray += cyl("x", xi + WALL - 0.01, split, 2.1, FY, FZ) + box(xi + WALL - 0.01, split, FY - 2.0, FY + 2.0, zlo + WALL - 0.01, FZ)
     tray_taps = [cyl("x", xi + WALL + 0.5, split + 0.1, 0.85, FY, FZ)]
     BY = y0 + 78.5
     back_z = (zc - 9.7, zc + 9.5)
@@ -350,9 +352,10 @@ def housing(edge, y0, zh):
         screws += [cyl("x", xi - 1, split + 0.1, 1.15, BY, z), Manifold.cylinder(1.2, 2.1, 1.0, 40).rotate((0, 90, 0)).translate((xi - 0.01, BY, z))]
         lid += cyl("x", split - 0.01, xi + H_THICK - WALL + 0.01, 2.1, BY, z) + box(split - 0.01, xi + H_THICK - WALL + 0.01, BY - 2.0, BY + 2.0, *wz)
         lid -= cyl("x", split - 1, xi + H_THICK - WALL - 0.6, 0.85, BY, z)
-    tray -= U(screws + tray_taps)
+    cut = U(screws + tray_taps)
+    tray -= cut
     # lid: front screw tube + countersink from outside, ribs pressing the board edges, vents, button pinhole
-    lid += cyl("x", split - 0.01, xi + H_THIN - WALL + 0.01, 2.1, FY, FZ)
+    lid += cyl("x", split - 0.01, xi + H_THIN - WALL + 0.01, 2.1, FY, FZ) + box(split - 0.01, xi + H_THIN - WALL + 0.01, FY - 2.0, FY + 2.0, zlo + WALL - 0.01, FZ)
     lid -= cyl("x", split - 1, xi + H_THIN + 1, 1.15, FY, FZ)
     lid -= Manifold.cylinder(1.2, 1.0, 2.1, 40).rotate((0, 90, 0)).translate((xi + H_THIN - 1.19, FY, FZ))
     inner = shape(WALL - 0.01)
@@ -362,7 +365,7 @@ def housing(edge, y0, zh):
         y = ty0 + 12 + i * 2.4
         lid -= rbox(xi + H_THICK - WALL - 0.5, xi + H_THICK + 1, y - 0.6, y + 0.6, zc - 5, zc + 5, 0.5)
     lid -= cyl("x", xi + H_THICK - WALL - 1, xi + H_THICK + 1, 1.0, ty0 + 3.0, zc)        # program button pinhole
-    return tray, lid, info
+    return tray, lid, info, cut
 
 
 def arm(side, x_mid, y0, zh, y_from):
@@ -440,9 +443,9 @@ def build(stl):
     lugR, lgR = lug(-1)
     front = f + lugL + lugR + nose_pads(cs, lenses)
 
-    tray, lid, hi = housing(edge, y0, zh)
+    tray, lid, hi, screw_cut = housing(edge, y0, zh)
     tray, lid = tray - front, lid - front          # trim where the flat housing front meets the curved frame
-    temple_left = tray + arm(1, edge - 2.5, y0, zh, y0 + H_LEN - 3)
+    temple_left = tray + arm(1, edge - 2.5, y0, zh, y0 + H_LEN - 3) - screw_cut   # re-cut: the arm root reaches the back screw
     # right arm: knuckle outside the lug, a plate behind it, then the arm
     z0, z1, xa, xb, zcR = lgR
     knuckle = rbox(xa - 2.5, xa - 0.1, 15.4, LUG_Y1, z0, z1, 1.0)

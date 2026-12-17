@@ -78,8 +78,8 @@ def exploded():
         draw(ax, items, Rm); ax.set_title(title, fontsize=14)
         c = lambda k: M[k].bounds.mean(0) + EXP[k]
         note(ax, Rm, c("front") + (0, 0, 22), "front.stl: frame front", (0, 14))
-        note(ax, Rm, c("cap_mic"), "cap_mic.stl\n(open under the mics, 2 × M1.4)", (10, -14), color="#b45309")
-        note(ax, Rm, c("cap_speaker"), "cap_speaker.stl\n(open under the speakers, 2 × M1.4)", (-10, -14), color="#1d4ed8")
+        note(ax, Rm, c("cap_mic"), "cap_mic.stl\n(open under the mics, 2 × M1.2)", (10, -14), color="#b45309")
+        note(ax, Rm, c("cap_speaker"), "cap_speaker.stl\n(open under the speakers, 2 × M1.2)", (-10, -14), color="#1d4ed8")
         note(ax, Rm, c("board_mic"), "mic board\n+ plug", (24, -4), color="#166534")
         note(ax, Rm, c("board_speaker"), "speaker board\n+ plug", (-24, -4), color="#166534")
         if el > 0:
@@ -192,10 +192,10 @@ def pods():
         if kind == "mic":
             ax.annotate("J1 + plug on top\nof the board", xy=(B + 2.5, -21.2), xytext=(-5.5, -16.0), **k)
             ax.annotate("bay: wires turn toward\nthe outer end", xy=(B + 6.2, -21.2), xytext=(4.5, -16.0), **k)
-            ax.annotate("floor piece (2 × M1.4 screws)", xy=(-3, z0 + 0.3), xytext=(1.5, -26.3), **k)
+            ax.annotate("floor piece (2 × M1.2 screws)", xy=(-3, z0 + 0.3), xytext=(1.5, -26.3), **k)
         else:
             ax.annotate("board flipped: J1 + plug\nhang under it, in a trench\nin the floor piece", xy=(B + 2.5, -22.4), xytext=(-4.0, -16.0), **k)
-            ax.annotate("floor piece (2 × M1.4 screws)", xy=(-3, z0 + 0.2), xytext=(1.5, -26.3), **k)
+            ax.annotate("floor piece (2 × M1.2 screws)", xy=(-3, z0 + 0.2), xytext=(1.5, -26.3), **k)
         # 3) plan cut at the plug's height, seen from above (front of the glasses at the bottom)
         ax = axs[row, 2]
         zc = (PV.MIC["board"] + 0.8 + 1.45) if kind == "mic" else (PV.SPK["board"] - 1.45)
@@ -204,7 +204,7 @@ def pods():
         ax.annotate("cable leaves through a notch\nopen at the bottom (lay it in)", xy=(ex, B + 6.0), xytext=(side * 4.0, 9.4), **k)
         ax.annotate("board: 0.15 mm play,\nclamped top and bottom", xy=(side * -8, B - 1.5), xytext=(side * 1.0, -9.6), ha="center", **k)
         ax.annotate("plug", xy=(0, B + 4.0), xytext=(side * -9.0, 8.0), **k)
-        ax.annotate("M1.4 screw hole", xy=(-side * PV.TAB["sx"], B), xytext=(-side * 12.0, -9.6), ha="center", **k)
+        ax.annotate("M1.2 screw hole", xy=(-side * PV.TAB["sx"], B), xytext=(-side * 12.0, -9.6), ha="center", **k)
     fig.tight_layout(); fig.savefig(os.path.join(HERE, "parts_v21_pods.png"), facecolor=BG); plt.close(fig)
 
 
