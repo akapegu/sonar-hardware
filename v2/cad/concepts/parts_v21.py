@@ -224,16 +224,35 @@ GROOVE_D = 2.0                              # deeper, as the 3 mm side rims leav
 
 
 def ramps(g_mic, g_spk):
-    """Pre-warp cuts joining each channel's lower end to the notch at the pod's outer end: one straight sloping
-    channel, open toward the back (was a slot through the pod's top)."""
+    """Pre-warp cuts taking each channel's lower end down into the notch at the pod's outer end: a smooth curved
+    slot, open toward the back, swept as round discs (the channel's straight end becomes a round one, no wedges)."""
     out = []
     for side, g, wire_z in ((1, g_mic, MIC["top"] - 0.6), (-1, g_spk, SPK["cap_top"] - 0.2)):
-        xa, xb = (53.0, 53.4) if side > 0 else (-53.4, -53.0)
-        a = S.prism(g ^ CrossSection.square((xb - xa, 80)).translate((xa, -60)), T - GROOVE_D, 20.0)
+        def centre(x):                                                  # the channel's middle and half-width at x
+            b = (g ^ CrossSection.square((0.2, 40)).translate((x - 0.1, -40))).bounds()
+            return (b[1] + b[3]) / 2, (b[3] - b[1]) / 2
+        x0 = 53.0 * side
+        z0, r0 = centre(x0 + 0.1 * side)
+        z1, _ = centre(x0 + 1.0 * side)
+        t0 = np.array([-side * 0.9, z0 - z1]); t0 /= np.linalg.norm(t0)      # carry on along the channel
         na, nb = (49.6, 51.6) if side > 0 else (-51.6, -49.6)
         ny = float(np.min([(pod_tf(side) @ np.array([x, BYC + JST["plug_end"] - 0.2, 0, 1]))[1] for x in (BW, BW + 4)]))
         ny -= float(wrap((na + nb) / 2))                                # notch front face, pre-warp
-        out.append(Manifold.batch_hull([a, box(na, nb, ny + 0.2, 20.0, wire_z - 1.2, wire_z)]))
+        P0, P3 = np.array([x0, z0]), np.array([(na + nb) / 2, wire_z - 0.6])
+        # an L with a round corner: along the channel, then straight down through the pod top into the notch
+        P1, P2 = P0 + 1.8 * t0, P3 + np.array([0.0, 0.8 * (z0 - P3[1])])
+        rings = []
+        for t in np.linspace(0, 1, 25):
+            q = (1 - t) ** 3 * P0 + 3 * (1 - t) ** 2 * t * P1 + 3 * (1 - t) * t ** 2 * P2 + t ** 3 * P3
+            e = t * t * (3 - 2 * t)
+            r = (1 - e) * (r0 + 0.02) + e * 0.7                         # 1.4 mm at the notch, as the side channels
+            yf = (1 - e) * (T - GROOVE_D) + e * (ny + 0.2)
+            disc = lambda rr: CrossSection.circle(rr, 40).translate(tuple(q))
+            ym = max(yf + 0.3, T - 0.3)                                 # lip flared 45 deg from just under the back face
+            fl = 0.7 * min(1.0, t / 0.45) ** 2                         # no flare where it leaves the channel (lens ridge)
+            rings.append(Manifold.batch_hull([S.prism(disc(r), yf, ym), S.prism(disc(r + fl), ym + fl, 20.0)]))
+        out += [Manifold.batch_hull([a, b]) for a, b in zip(rings, rings[1:])]
+        out.append(S.rbox(na, nb, ny + 0.2, 20.0, wire_z - 1.6, wire_z, 0.5))   # the notch itself, rounded
     return U(out)
 
 
