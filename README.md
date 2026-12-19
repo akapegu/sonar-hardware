@@ -14,7 +14,7 @@ Decoding software (a SoniSpeech reproduction): [akapegu/sonar-glasses](https://g
 
 ![v2 glasses, see-through: boards and cables inside the printed frame](docs/media/glasses_xray.png)
 
-<sub>v2 CAD, frame made see-through. The mic board and speaker board sit in pods under the lenses. The main board
+<sub>v2 CAD, frame made see-through. The mic board and speaker board sit in pods in the lower rims, toward the outer corners. The main board
 and Teensy sit in the left temple. Cables run in grooves on the back of the frame, so none show from the front.</sub>
 
 ## v2: the glasses
@@ -35,7 +35,7 @@ and Teensy sit in the left temple. Cables run in grooves on the back of the fram
 | Signal | FMCW chirps 22–55 kHz, 4 speaker-to-mic paths, raw PDM streamed over USB |
 | Power | USB from the laptop, about 155 mA |
 | Boards | Main 66 × 20 mm, mic and speaker boards 22 × 7 mm each. JLCPCB assembles them; the mics and speakers are fitted by hand afterwards |
-| Frame | 50-22-149 Wayfarer size, PETG, about 39 g, 7 × M2 screws |
+| Frame | Wayfarer style, 48-20 lenses, 127 mm wide, about 31 g of PETG, 7 × M2 and 4 × M1.2 screws |
 
 ### Boards
 

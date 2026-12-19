@@ -25,14 +25,21 @@ def ry(deg):
     return trimesh.transformations.rotation_matrix(np.radians(deg), (0, 1, 0))
 
 
-# part -> (rotation taking its print "up" to +Z, how it lies, numbered file name)
+def rz(deg):
+    return trimesh.transformations.rotation_matrix(np.radians(deg), (0, 0, 1))
+
+
+META = json.load(open(os.path.join(SRC, "meta.json")))
+TOE, TH = META["toe"], META["pod_deg"]          # arms toed in; pods (and their covers) turned with the frame's curve
+# part -> (rotation taking its print "up" to +Z, how it lies, numbered file name); the arms are first turned back by
+# their toe-in and the covers by their pod angle, so the flat faces lie flat on the bed
 PARTS = {
     "front": (rx(90), "front face down", "1_front"),
-    "cap_mic": (np.eye(4), "outside face down", "2_cap_mic"),
-    "cap_speaker": (np.eye(4), "outside face down", "3_cap_speaker"),
-    "temple_left": (ry(-90), "head side down", "4_temple_left"),
-    "housing_lid": (ry(-90), "open side down", "5_housing_lid"),
-    "temple_right": (ry(90), "head side down", "6_temple_right"),
+    "cap_mic": (rx(-90) @ rz(-TH), "cheek side down", "2_cover_mic"),
+    "cap_speaker": (rx(-90) @ rz(TH), "cheek side down", "3_cover_speaker"),
+    "temple_left": (ry(-90) @ rz(-TOE), "head side down", "4_temple_left"),
+    "housing_lid": (ry(-90) @ rz(-TOE), "open side down", "5_housing_lid"),
+    "temple_right": (ry(90) @ rz(TOE), "head side down", "6_temple_right"),
 }
 SUPPORT_DEG, LIFT = 45.0, 1.0        # faces past 45 deg from vertical, above the first layers (bed-edge rounding prints fine)
 FLAT = 0.98                          # near-flat ceilings: the slicer bridges them, no support

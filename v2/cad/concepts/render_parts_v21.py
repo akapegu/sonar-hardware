@@ -14,14 +14,15 @@ D = os.path.join(HERE, "parts_v21")
 M = pickle.load(open(os.path.join(D, "meshes.pkl"), "rb"))
 META = json.load(open(os.path.join(D, "meta.json")))
 BG, BLUE, RED = "#F3F1EC", "#2f5fd0", "#c0392b"
+D_EDGE, D_Y = META["edge"] - PV.EDGE0, META["y0"] - PV.Y00     # where the arm joints moved (rev B is narrower)
 COL = dict(front=(0.22, 0.22, 0.25), cap_mic=(0.85, 0.45, 0.20), cap_speaker=(0.20, 0.55, 0.85),
            temple_left=(0.33, 0.33, 0.37), housing_lid=(0.55, 0.58, 0.62), temple_right=(0.33, 0.33, 0.37),
            board_mic=(0.15, 0.55, 0.30), board_speaker=(0.15, 0.55, 0.30), board_main=(0.12, 0.45, 0.25),
            plug_mic=(0.93, 0.90, 0.80), plug_speaker=(0.93, 0.90, 0.80))
-NAME = dict(front="front.stl\nframe front", cap_mic="cap_mic.stl\nmic pod floor", cap_speaker="cap_speaker.stl\nspeaker pod floor",
+NAME = dict(front="front.stl\nframe front", cap_mic="cap_mic.stl\nmic pod back cover", cap_speaker="cap_speaker.stl\nspeaker pod back cover",
             temple_left="temple_left.stl\nleft arm + housing base", housing_lid="housing_lid.stl\nhousing lid",
             temple_right="temple_right.stl\nright arm")
-PRINT = dict(front="front face down", cap_mic="outside face down", cap_speaker="outside face down",
+PRINT = dict(front="front face down", cap_mic="cheek side down", cap_speaker="cheek side down",
              temple_left="head side down", housing_lid="open side down", temple_right="head side down")
 
 
@@ -65,21 +66,21 @@ def note(ax, Rm, p, text, dxy, color=RED, fs=10):
                 bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="none", alpha=0.92))
 
 
-EXP = dict(front=(0, 0, 0), cap_mic=(0, 0, -16), cap_speaker=(0, 0, -16), board_mic=(0, 0, -8), board_speaker=(0, 0, -8),
-           plug_mic=(0, 0, -8), plug_speaker=(0, 0, -8), temple_left=(0, 0, 0), housing_lid=(30, 0, 0), board_main=(14, 0, 0), temple_right=(-22, 0, 0))
+EXP = dict(front=(0, 0, 0), cap_mic=(0, 22, 0), cap_speaker=(0, 22, 0), board_mic=(0, 12, 0), board_speaker=(0, 12, 0),
+           plug_mic=(0, 12, 0), plug_speaker=(0, 12, 0), temple_left=(0, 0, 0), housing_lid=(30, 0, 0), board_main=(14, 0, 0), temple_right=(-22, 0, 0))
 
 
 def exploded():
     fig, axs = plt.subplots(1, 2, figsize=(18, 8.5), dpi=130); fig.patch.set_facecolor(BG)
     h = META["housing"]
-    for ax, (az, el, title) in zip(axs, ((-35, 22, "Exploded, from above"), (-30, -28, "Exploded, from below (pod floors)"))):
+    for ax, (az, el, title) in zip(axs, ((-35, 22, "Exploded, from above"), (-30, -28, "Exploded, from below: boards slide in from behind"))):
         Rm = rot(az, el)
         items = [(M[k], COL[k], np.array(EXP[k], float)) for k in EXP]
         draw(ax, items, Rm); ax.set_title(title, fontsize=14)
         c = lambda k: M[k].bounds.mean(0) + EXP[k]
         note(ax, Rm, c("front") + (0, 0, 22), "front.stl: frame front", (0, 14))
-        note(ax, Rm, c("cap_mic"), "cap_mic.stl\n(open under the mics, 2 × M1.2)", (10, -14), color="#b45309")
-        note(ax, Rm, c("cap_speaker"), "cap_speaker.stl\n(open under the speakers, 2 × M1.2)", (-10, -14), color="#1d4ed8")
+        note(ax, Rm, c("cap_mic"), "cap_mic.stl\n(back cover, 2 × M1.2)", (30, -16), color="#b45309")
+        note(ax, Rm, c("cap_speaker"), "cap_speaker.stl\n(back cover, 2 × M1.2)", (-12, -26), color="#1d4ed8")
         note(ax, Rm, c("board_mic"), "mic board\n+ plug", (24, -4), color="#166534")
         note(ax, Rm, c("board_speaker"), "speaker board\n+ plug", (-24, -4), color="#166534")
         if el > 0:
@@ -87,8 +88,8 @@ def exploded():
             note(ax, Rm, c("board_main") + (0, 0, 10), "main board + Teensy", (-6, 22), color="#166534")
             note(ax, Rm, M["temple_left"].bounds.mean(0) + (0, 40, 0), "temple_left.stl\n(arm + housing base)", (10, 16))
             note(ax, Rm, c("temple_right") + (0, 30, 0), "temple_right.stl", (-10, 14))
-            note(ax, Rm, (64.7, 19.0, 9.0), "lug: 2 screws\nfrom the head side", (34, -14), color=BLUE)
-            note(ax, Rm, (-67.8 - 22, 19.0, 12.5), "knuckle: 2 screws\nfrom outside", (-22, 12), color=BLUE)
+            note(ax, Rm, (64.7 + D_EDGE, 19.0 + D_Y, 9.0), "lug: 2 screws\nfrom the head side", (34, -14), color=BLUE)
+            note(ax, Rm, (-67.8 - D_EDGE - 22, 19.0 + D_Y, 12.5), "fork slides over the lug:\n2 screws from outside", (-22, 12), color=BLUE)
     fig.tight_layout(); fig.savefig(os.path.join(HERE, "parts_v21_exploded.png"), facecolor=BG); plt.close(fig)
 
 
@@ -129,12 +130,12 @@ def sections():
     gs = fig.add_gridspec(2, 3)
     # pods from below, zoomed: where the holes are
     sub = gs[0, :].subgridspec(1, 2)
-    for j, (xc, kind) in enumerate(((37, "mic"), (-37, "speaker"))):
+    for j, (xc, kind) in enumerate(((PV.XM, "mic"), (-PV.XM, "speaker"))):
         ax = fig.add_subplot(sub[j])
-        draw(ax, [(M["front"], COL["front"], np.zeros(3)), (M[f"cap_{kind}"], COL[f"cap_{kind}"], np.zeros(3))], rot(0, -90))
+        draw(ax, [(M[k], COL[k], np.zeros(3)) for k in ("front", f"cap_{kind}", f"board_{kind}")], rot(0, -90))
         ax.set_xlim(xc - 17, xc + 17); ax.set_ylim(-13, 3)
         ax.set_title(f"{kind} pod from below ({'left' if kind == 'mic' else 'right'} lens): "
-                     + ("round openings under the mics (3 to 4.4 mm)" if kind == "mic" else "speakers open to the outside") + "; cable notch at the outer end", fontsize=11)
+                     + ("3 mm holes under the mic ports" if kind == "mic" else "6 mm holes under the speakers") + "\n(1 mm bottom wall; the board shows green through them)", fontsize=11)
     # housing: plane through the Teensy (y = y0 + 58), seen from behind: (x, z)
     h = META["housing"]; y0 = META["y0"]
     T = np.array([[1, 0, 0, 0], [0, 0, 1, 0], [0, 1, 0, 0]], float)     # world (x,y,z) -> (x, z, y): plane y = c
@@ -149,7 +150,7 @@ def sections():
     ax = fig.add_subplot(gs[1, 1])
     section(ax, ["temple_left", "housing_lid", "board_main", "front"], T, y0 + 4.0,
             "Housing front bay: frame lug + lid screw", (h["xi"] - 3, h["xi"] + 14), (h["zlo"] - 2, h["zhi"] + 2))
-    ax.annotate("frame lug\n(2 M2 from the head side)", xy=(64.5, 9.0), xytext=(h["xi"] + 7, h["zhi"] + 0.3), color=RED, fontsize=9,
+    ax.annotate("frame lug\n(2 M2 from the head side)", xy=(64.5 + D_EDGE, 9.0), xytext=(h["xi"] + 7, h["zhi"] + 0.3), color=RED, fontsize=9,
                 arrowprops=dict(arrowstyle="->", color=RED))
     ax.annotate("lid screw boss", xy=(h["xi"] + 4.5, h["zlo"] + 3.6), xytext=(h["xi"] + 6, h["zlo"] - 1.4), color=RED, fontsize=9,
                 arrowprops=dict(arrowstyle="->", color=RED))
@@ -182,29 +183,29 @@ def pods():
                 " (front of the glasses on the left)", (-8, 9), (-27, -15))
         if kind == "mic":
             ax.annotate("3–4.4 mm opening: the mic hears through\nits own board hole, as on the bare board", xy=(B + 1.95, z0 + 0.3), xytext=(2.5, -26.3), **k)
-            ax.annotate("0.6 mm frame under the board", xy=(B - 3, z0 + 0.3), xytext=(3.5, -16.0), **k)
+            ax.annotate("1.0 mm bottom wall under the board", xy=(B - 3, z0 + 0.3), xytext=(3.5, -16.0), **k)
         else:
-            ax.annotate("speaker face 1.95 mm up, in a plain\nround 6.0 mm hole", xy=(B, PV.SPK["seat"] - 0.5), xytext=(3.0, -26.3), **k)
-            ax.annotate("1 mm air over the\nspeaker vent holes", xy=(B, PV.SPK["board"] + 1.3), xytext=(3.5, -16.0), **k)
+            ax.annotate("speaker face over a plain\nround 6.0 mm hole", xy=(B, PV.SPK["seat"] - 0.5), xytext=(3.0, -26.3), **k)
+            ax.annotate("air over the\nspeaker vent holes", xy=(B, PV.SPK["board"] + 1.3), xytext=(3.5, -16.0), **k)
         # 2) through J1
         ax = axs[row, 1]
         section(ax, keys, side_T, 0.0, f"{kind} pod, cut through J1 and the plug (front on the left)", (-8, 9), (-27, -15))
         if kind == "mic":
             ax.annotate("J1 + plug on top\nof the board", xy=(B + 2.5, -21.2), xytext=(-5.5, -16.0), **k)
             ax.annotate("bay: wires turn toward\nthe outer end", xy=(B + 6.2, -21.2), xytext=(4.5, -16.0), **k)
-            ax.annotate("floor piece (2 × M1.2 screws)", xy=(-3, z0 + 0.3), xytext=(1.5, -26.3), **k)
+            ax.annotate("back cover (2 × M1.2 screws)", xy=(PV.YBACK - 0.7, -18.5), xytext=(1.5, -26.3), **k)
         else:
-            ax.annotate("board flipped: J1 + plug\nhang under it, in a trench\nin the floor piece", xy=(B + 2.5, -22.4), xytext=(-4.0, -16.0), **k)
-            ax.annotate("floor piece (2 × M1.2 screws)", xy=(-3, z0 + 0.2), xytext=(1.5, -26.3), **k)
+            ax.annotate("board flipped: J1 + plug\nhang under it", xy=(B + 2.5, -19.6), xytext=(-4.0, -16.0), **k)
+            ax.annotate("back cover (2 × M1.2 screws)", xy=(PV.YBACK - 0.7, -18.5), xytext=(1.5, -26.3), **k)
         # 3) plan cut at the plug's height, seen from above (front of the glasses at the bottom)
         ax = axs[row, 2]
         zc = (PV.MIC["board"] + 0.8 + 1.45) if kind == "mic" else (PV.SPK["board"] - 1.45)
         section(ax, keys, inv, zc, f"{kind} pod from above, cut at the plug (front at the bottom)", (-16.5, 19.5) if side > 0 else (-19.5, 16.5), (-11, 11))
         ex = side * (PV.BW + 1.5)
-        ax.annotate("cable leaves through a notch\nopen at the bottom (lay it in)", xy=(ex, B + 6.0), xytext=(side * 4.0, 9.4), **k)
-        ax.annotate("board: 0.15 mm play,\nclamped top and bottom", xy=(side * -8, B - 1.5), xytext=(side * 1.0, -9.6), ha="center", **k)
+        ax.annotate("cable goes up a slot open\ntoward the cheek (lay it in)", xy=(side * (PV.BW - 1.6), B + 6.0), xytext=(side * 4.0, 9.4), **k)
+        ax.annotate("board slides in from behind;\nthe cover's fingers hold it", xy=(side * -8, B - 1.5), xytext=(side * 1.0, -9.6), ha="center", **k)
         ax.annotate("plug", xy=(0, B + 4.0), xytext=(side * -9.0, 8.0), **k)
-        ax.annotate("M1.2 screw hole", xy=(-side * PV.TAB["sx"], B), xytext=(-side * 12.0, -9.6), ha="center", **k)
+        ax.annotate("M1.2 screw", xy=(-side * PV.SCR["sx"], B + 5.0), xytext=(-side * 12.0, -9.6), ha="center", **k)
     fig.tight_layout(); fig.savefig(os.path.join(HERE, "parts_v21_pods.png"), facecolor=BG); plt.close(fig)
 
 
@@ -212,29 +213,30 @@ def back_view(stl):
     """Frame front seen from the wearer's side, cable channels coloured."""
     cs, lenses, _, _ = PV.S.C.outline(stl, **PV.S.LIP)
     _, g_mic, g_spk = PV.grooves(cs, lenses)
+    E, Xs = META["edge"], PV.XM + PV.BW - 1.6                     # frame half-width; where each cable leaves its pod
     fig, ax = plt.subplots(figsize=(16, 7.5), dpi=130); fig.patch.set_facecolor(BG)
     draw(ax, [(M["front"], (0.55, 0.56, 0.6), np.zeros(3))], rot(180, 0), light=(0.3, 0.8, 0.5))
     for g, col in ((g_mic, "#e07a2e"), (g_spk, "#2f72d9")):
         for p in g.to_polygons():
             p = np.asarray(p); ax.fill(-p[:, 0], p[:, 1], color=col, alpha=0.9, lw=0)
     kw = dict(fontsize=11, fontweight="bold", ha="center", bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="none", alpha=0.92))
-    ax.annotate("speaker cable channel\n(1.6 mm wide, 1.6 mm deep)", xy=(0, 13.0), xytext=(0, 27), color="#1d4ed8",
+    ax.annotate("speaker cable channel\n(1.6 mm wide, 2 mm deep)", xy=(0, 13.0), xytext=(0, 27), color="#1d4ed8",
                 arrowprops=dict(arrowstyle="->", color="#1d4ed8"), **kw)
-    ax.annotate("mic cable channel\n(2.2 mm wide)", xy=(-57, -13), xytext=(-40, -35), color="#b45309",
+    ax.annotate("mic cable channel\n(2.2 mm wide)", xy=(-(E - 5.5), -5), xytext=(-40, -35), color="#b45309",
                 arrowprops=dict(arrowstyle="->", color="#b45309"), **kw)
-    ax.annotate("both cables enter the\nhousing here (left arm)", xy=(-63, 8), xytext=(-82, 30), color=RED,
+    ax.annotate("both cables enter the\nhousing here (left arm)", xy=(-(E - 2.5), 8), xytext=(-82, 30), color=RED,
                 arrowprops=dict(arrowstyle="->", color=RED), **kw)
-    ax.annotate("speaker cable leaves\nthe pod's outer end", xy=(50, -22.3), xytext=(36, -36), color="#1d4ed8",
+    ax.annotate("speaker cable leaves\nthe pod's outer end", xy=(Xs, -15), xytext=(36, -36), color="#1d4ed8",
                 arrowprops=dict(arrowstyle="->", color="#1d4ed8"), **kw)
-    ax.annotate("mic cable leaves\nthe pod's outer end", xy=(-50, -21.1), xytext=(-14, -36), color="#b45309",
+    ax.annotate("mic cable leaves\nthe pod's outer end", xy=(-Xs, -15), xytext=(-14, -36), color="#b45309",
                 arrowprops=dict(arrowstyle="->", color="#b45309"), **kw)
-    ax.annotate("lug for the right arm\n(knuckle screws from outside)", xy=(64.7, 12.5), xytext=(82, 30), color=BLUE,
+    ax.annotate("lug for the right arm\n(its fork slides over it)", xy=(E + 1.0, 12.5), xytext=(82, 30), color=BLUE,
                 arrowprops=dict(arrowstyle="->", color=BLUE), **kw)
     for sx in (1, -1):
         ax.annotate("nose pads\n(3 mm proud)" if sx == 1 else "", xy=(sx * 11.5, -3), xytext=(0, -16), color=RED,
                     arrowprops=dict(arrowstyle="->", color=RED), **kw)
     ax.set_xlim(-100, 100); ax.set_ylim(-42, 38)
-    ax.set_title("Frame front from the wearer's side: the cables lie in the channels and are taped over",
+    ax.set_title("Frame front from the wearer's side: the cables are pressed into the open channels (plugs on both ends stay outside)",
                  fontsize=12)
     fig.tight_layout(); fig.savefig(os.path.join(HERE, "parts_v21_back.png"), facecolor=BG); plt.close(fig)
 
