@@ -156,7 +156,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div>
     <h2>Check before printing</h2>
     <div class="risk">
-      <div><b>Squarer lower corners</b><span>Moving the pods 4.5 mm out made the lower outer corners of the frame squarer, to keep the pods inside the frame. Check the look and the cheek clearance.</span></div>
+      <div><b>Rounder-square lower corners</b><span>To keep the pods (now 4.5 mm further out) inside the frame, the lower outer corners are a 6 mm round blended up the side, and each pod's bottom follows that round. Check the look and the cheek clearance.</span></div>
       <div><b>Tiny screws</b><span>The pod covers use M1.2 screws in 1.0 mm pilot holes that print a little small, so the screws cut their own thread. If a hole prints closed, open it with a hot needle. Drive the screws gently and stop when snug: PETG strips if over-tightened.</span></div>
       <div><b>Teensy button pinhole</b><span>It's placed 3 mm from the Teensy's end opposite the USB. Check it against your Teensy before printing the lid.</span></div>
       <div><b>Narrow cable channels</b><span>To keep 0.8 mm ridges beside them, the channels are 1.2 mm wide on the top rim and 1.4 mm on the side rims, 2 mm deep. The wires lie two abreast. Check that your cables fit in the first test print.</span></div>
@@ -235,7 +235,7 @@ const fail=err=>{status.textContent='The 3D model could not be loaded: '+String(
   const res=await fetch('glasses_v21.txt');if(!res.ok)throw new Error('HTTP '+res.status);
   const reader=res.body.getReader();const parts=[];let got=0;
   for(;;){const{done,value}=await reader.read();if(done)break;parts.push(value);got+=value.length;
-    status.textContent=`Loading the 3D model… ${Math.round(got/1024)} of 2675 KB`;}
+    status.textContent=`Loading the 3D model… ${Math.round(got/1024)} of 2694 KB`;}
   const txt=new TextDecoder().decode(await new Blob(parts).arrayBuffer()).replace(/\s+/g,'');
   const bin=atob(txt);const buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);
   new GLTFLoader().parse(buf.buffer,'',onModel,fail);

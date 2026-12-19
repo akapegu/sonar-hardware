@@ -52,6 +52,7 @@ LENS_C = S.C.DBL / 2 + S.C.LENS_W / 2       # lens centre (34)
 XM = LENS_C + 7.5                           # pod centre: inner mic/speaker under the lens centre, outer one 15 mm out
 POD_HALF = 14.8                             # 29.6 mm: 22.3 mm board + 3.65 mm end walls with the cover screws
 S.POD["x0"], S.POD["x1"] = XM - POD_HALF, XM + POD_HALF
+CORNER_R, CORNER_X = 6.0, 52.0              # lower outer corner: a 6 mm round centred at |x| 52, blended up the side
 X_END = S.POD["x1"] - 0.3                   # the pod's outer end: a plane |x| = X_END (the frame's bend leaves it be)
 S.POD["r"] = 1.2                            # small edge round: the cover's edges print on the bed without curling
 P = S.POD
@@ -76,12 +77,17 @@ def pod_section(x, k, zb, top=None):
     """As shell_v21, but the back face follows the straight board, not the frame's curve (keeps the back wall),
     and the depth steps down on the nose side."""
     extra = max(0.0, chord(abs(x)) - float(wrap(abs(x))))
-    y1 = P["y1"]
+    y1, z0 = P["y1"], P["z0"]
     P["y1"] = depth(abs(x)) + extra
+    if abs(x) > CORNER_X - 1.0:                    # under the round corner the bottom rides 0.22 mm above the frame's
+        xc, half = (P["x0"] + P["x1"]) / 2, (P["x1"] - P["x0"]) / 2 + S.FADE
+        bow = 0.5 * max(0.0, 1 - ((abs(x) - xc) / half) ** 2)              # (shell's gently curved bottom)
+        tp = P["z1"] if top is None else top
+        P["z0"] = min(max(z0, zb + 0.22 + bow), tp - 1.5)
     try:
         return _old_section(x, k, zb, top)
     finally:
-        P["y1"] = y1
+        P["y1"], P["z0"] = y1, z0
 
 
 S.pod_section = pod_section
@@ -192,7 +198,7 @@ def pod_cuts(kind, side):
 
 def cover_region(side, grow=0.0):
     """The pod's back slice that becomes the cover (pod-local): full length, everything behind COVER_Y.
-    Its outer end runs past the pod, which ends at |x| = X_END."""
+    Its outer end runs past the pod's tail, which ends at a plane just inside it (build: x_cut)."""
     return box(*outer(side, -POD_HALF - grow, POD_HALF + 2.0), COVER_Y, YB, -40, 40)
 
 
@@ -461,13 +467,14 @@ def boards(edge, y0, zh, hi):
 # ------------------------------------------------------------------ build
 def build(stl):
     cs, lenses, _, _ = S.C.outline(stl, **S.LIP)
-    # the pods' outer ends sit under the lower outer corners, which round up: square those corners off enough to
-    # hide the pods, smoothed with the same 6 mm closing the outline already has
+    # the pods' outer ends sit under the lower outer corners: fill each corner out to a round of radius CORNER_R
+    # (a plain Wayfarer corner) that still holds the pod's insides; the pod's end follows that round
     lens_u = lenses[0] + lenses[1]
     zfb = min(S.rim_bottom(cs, x) for x in np.arange(XM - 6.0, XM + 0.1, 1.0))
-    fills = [CrossSection.square((X_END - XM + 3.0 - 5.0, Z1 - zfb - 5.0)).translate((XM - 3.0 + 2.5, zfb + 2.5))
-             .offset(2.5, R, 2, 48) for _ in (0,)]
-    fills = [fills[0], fills[0].mirror((1, 0))]
+    side_part = cs ^ CrossSection.square((40.0, -8.0 - zfb)).translate((XM - 3.0, zfb))   # the corner as it is
+    fill = CrossSection.batch_hull([side_part, CrossSection.circle(CORNER_R, 96).translate((CORNER_X, zfb + CORNER_R)),
+                                    CrossSection.square((CORNER_X - XM, 1.0)).translate((XM, zfb))])
+    fills = [fill, fill.mirror((1, 0))]                          # convex hull: tangent all round, no bumps
     solid = (cs + lens_u + U2(fills)).offset(6, R, 2, 48).offset(-6, R, 2, 48)
     cs = solid - lens_u
     b = cs.bounds(); edge = max(-b[0], b[2])
@@ -480,9 +487,12 @@ def build(stl):
     slot_zone = slot_zone + slot_zone.mirror((1, 0))              # where the slots leave the channels: small back
     f = S.smooth_rounded_prism(cs, T, S.EDGE_R, back_zone=g_all.offset(3.0, R, 2, 24) + slot_zone)   # rounds there too
     hole = U(S.prism(l, -30, 40) for l in lenses)
-    for side in (1, -1):                            # the pod fades into the rim on the nose side only: its outer end
-        pl = S.pod_loft(side, cs) - hole            # stops flat at the squared corner (the cover ends there too)
-        keep = box(*sorted((-side * 100.0, side * X_END)), -50, 50, -50, 50)
+    # the pod's tail ends just inside the cover's outer end (a plane |x| = x_cut: planes of constant x survive the
+    # warp), high in the corner where the cut face is small; past it the cover would leave a sliver
+    x_cut = min(float((pod_tf(1) @ [POD_HALF + 2.0, y, 0.0, 1.0])[0]) for y in (COVER_Y, YB)) - 0.25
+    for side in (1, -1):                            # the pod's bottom follows the round corner up (pod_section)
+        pl = S.pod_loft(side, cs) - hole
+        keep = box(*sorted((-side * 100.0, side * x_cut)), -50, 50, -50, 50)
         f = f + ((pl ^ keep) ^ S.prism(solid.offset(1.0, R, 2, 48), -30, 40))
     # the slots (and their flared lips) stay out of the 0.8 mm ridge beside the lens, as the channels do
     f = f - S.prism(g_all, T - GROOVE_D, 20.0) - (ramps(g_mic, g_spk) - S.prism(lens_u.offset(0.8, R, 2, 48), -30, 40))

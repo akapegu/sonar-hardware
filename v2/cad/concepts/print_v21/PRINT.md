@@ -5,8 +5,8 @@ A glasses frame in 6 parts. The STL files are **already turned the right way up 
 | File | Lies on the bed | Footprint × height | Supports |
 |---|---|---|---|
 | `1_front.stl` | front face down | 127 × 43 mm, 22 mm tall | **Yes**, under the two curved-back ends only |
-| `2_cover_mic.stl` | cheek side down | 30 × 7 mm, 5.2 mm tall | No |
-| `3_cover_speaker.stl` | cheek side down | 30 × 7 mm, 5.2 mm tall | No |
+| `2_cover_mic.stl` | cheek side down | 30 × 7 mm, 5 mm tall | No |
+| `3_cover_speaker.stl` | cheek side down | 30 × 7 mm, 5 mm tall | No |
 | `4_temple_left.stl` | head side down | 30 × 138 mm, 4 mm tall | No |
 | `5_housing_lid.stl` | open side down | 26 × 82 mm, 19 mm tall | No (the inside roof bridges) |
 | `6_temple_right.stl` | head side down | 28 × 137 mm, 8 mm tall | **Yes**, only the small spot under the fork |
