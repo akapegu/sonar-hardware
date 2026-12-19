@@ -2,17 +2,19 @@
 
 Parts (all PETG):
   front.stl        frame front: pod pockets open toward the cheek, open cable grooves on the back face, rear lugs
-  cap_mic.stl      mic pod back cover: fingers hold the board in its slot          - 2 x M1.2x4 screws from behind
-  cap_speaker.stl  speaker pod back cover, same shape                              - 2 x M1.2x4 screws from behind
-Pods keep J1 and the cable plug: each board slides in from behind with its plug on, the 3 mm mic / 6 mm speaker holes
-are in the pod's 1 mm bottom wall, and the cable leaves the pod's outer end up a slot open toward the cheek, so a
-cable with a plug on each end is laid in, never threaded. The housing's cable windows are open to the lid joint.
+  cap_mic.stl      2 clips for the mic pod: they hold the board's bare ends          - 1 x M1.2x4 screw each
+  cap_speaker.stl  2 clips for the speaker pod, same shape                          - 1 x M1.2x4 screw each
+Pods are open at the back (toward the cheek): each board slides in from behind with J1 and its plug on, and J1 +
+plug sit at the open back (the plug pokes out ~1.2 mm). The 3 mm mic holes are in the pod's 1 mm bottom wall; the
+speaker pod has a window under J1 so the speakers sit 1.57 mm from the outside, over 6 mm holes. The cable rises
+behind the pod into an open groove along its top-back edge and goes up the corner slot to its channel, so a cable
+with a plug on each end is laid in, never threaded. The housing's cable windows are open to the lid joint.
   temple_left.stl  left arm + housing base (flat wall against the head, rails for the main board)
   housing_lid.stl  housing lid: thin over the main board, wide over the Teensy; USB opening, vents, button pinhole
   temple_right.stl right arm: a fork (knuckle outside, cheek inside) that slides forward over the frame's lug
 Screws: 2 x M2x5 countersunk (left arm into the frame lug, from the head side), 2 x M2x6 countersunk (right arm,
 from outside through the knuckle into the lug), 3 x M2x8 countersunk (lid), 4 x M1.2x4 round-head laptop screws
-(pod covers; they cut their own thread in the printed pilots, no drilling).
+(pod clips; they cut their own thread in the printed pilots, no drilling).
 
 Run: parts_v21.py <reference-frame.stl>   -> parts_v21/*.stl, parts_v21_*.png
 Axes as shell_v21: X across (+X = wearer's left), Y toward the ears, Z up.
@@ -44,17 +46,17 @@ U2 = lambda cs: CrossSection.batch_boolean(list(cs), OpType.Add)
 # J1 (JST SH side-entry header) stays on the pod boards and the cable's plug stays on it. Datasheet (JST eSH):
 # header 2.9 tall, 4.25 deep, 6.0 (4-pin) / 8.0 (6-pin) wide; plug with flange 7.0 / 9.0 wide, 2.8 thick, mated
 # 6.25 long, i.e. the plug ends ~2 mm past the header's mouth, which sits 0.5 mm inside the board's back edge.
-COVER_T = 1.5                               # back cover (toward the cheek) the board slides in behind
-S.POD["y1"] = 10.85 + COVER_T               # 0.8 front wall + 7.3 pocket + 2.75 bay + the cover
+S.POD["y1"] = 8.25                          # 0.8 front wall + 7.3 pocket + 0.15: the back is open, J1 + plug sit at
+                                            # the board's back edge and the plug pokes out of the pod (rev C)
 Y1_NOSE = S.POD["y1"]                       # full depth all along: the board slides in from the back
 S.POD["z0"] = S.POD["z1"] - 5.5             # 5.5 mm: the floors follow the real underside, so 0.5 mm came free
 LENS_C = S.C.DBL / 2 + S.C.LENS_W / 2       # lens centre (34)
 XM = LENS_C + 7.5                           # pod centre: inner mic/speaker under the lens centre, outer one 15 mm out
-POD_HALF = 14.8                             # 29.6 mm: 22.3 mm board + 3.65 mm end walls with the cover screws
+POD_HALF = 14.8                             # 29.6 mm: 22.3 mm board + 3.65 mm end walls with the clip screws
 S.POD["x0"], S.POD["x1"] = XM - POD_HALF, XM + POD_HALF
 CORNER_R, CORNER_X = 6.0, 52.0              # lower outer corner: a 6 mm round centred at |x| 52, blended up the side
 X_END = S.POD["x1"] - 0.3                   # the pod's outer end: a plane |x| = X_END (the frame's bend leaves it be)
-S.POD["r"] = 1.2                            # small edge round: the cover's edges print on the bed without curling
+S.POD["r"] = 1.2                            # small edge round
 P = S.POD
 XA, XB = XM - 11, XM + 11                   # board ends (22 mm board)
 
@@ -76,7 +78,7 @@ def depth(ax):
 def pod_section(x, k, zb, top=None):
     """As shell_v21, but the back face follows the straight board, not the frame's curve (keeps the back wall),
     and the depth steps down on the nose side."""
-    extra = max(0.0, chord(abs(x)) - float(wrap(abs(x))))
+    extra = chord(abs(x)) - float(wrap(abs(x)))     # back face: one flat plane (the clips sit on it)
     y1, z0 = P["y1"], P["z0"]
     P["y1"] = depth(abs(x)) + extra
     if abs(x) > CORNER_X - 1.0:                    # under the round corner the bottom rides 0.22 mm above the frame's
@@ -105,7 +107,6 @@ def pod_tf(side):
 
 BW, BH = 11.15, 3.65                        # half board + 0.15 clearance: the board can't shift
 BYC = -(P["y1"] - P["y0"]) / 2 + 0.8 + BH   # board centre (pod-local y): board right behind the 0.8 mm front wall
-BAY = 6.4                                   # plug/cable bay reaches BYC + BAY: plug ends at BYC + 5.0, 1.4 mm for the wires
 LEDGE = 9.4                                 # ceiling cavity half-length: the board's bare ends press on ledges
 Z0, Z1 = P["z0"], P["z1"]                   # -21.1 .. -15.6
 ZB = Z0 - 0.48                              # real underside: the curved bottom bulges ~0.5 mm below z0 (measured)
@@ -114,16 +115,18 @@ JST = dict(h=2.95, hdr_back=-1.25 - 0.7, plug_end=5.0)   # mated height; header 
 # mic hears through its own PCB hole only, exactly as on the bare board (its solder ring seals the port: no gasket).
 MIC = dict(board=ZB + 1.0, jw=4.9)                         # 1.0 mm bottom wall under the board
 MIC["top"] = MIC["board"] + 0.8 + 0.25 + JST["h"] + 0.3    # roof over J1 + plug (0.25: board slot clearance)
-# speaker board flipped: speakers and J1 hang below it. J1 + plug (2.95) are taller than a speaker (1.48), so the
-# speaker faces sit 1.95 mm up, each in a plain round 6.0 mm hole (the 4.85 mm speaker has 0.58 mm air all round).
-SPK = dict(jfloor=ZB + 0.8, jw=3.9)                        # 0.8 mm bottom wall under J1
-SPK["board"] = SPK["jfloor"] + 0.1 + JST["h"]               # board bottom: 0.4 floor + 0.1 + J1/plug under the board
+# speaker board flipped: speakers and J1 hang below it. J1 + plug (2.95) are taller than a speaker (1.48): J1 sits in
+# a window through the bottom wall (visible from below), so the speaker faces sit only 1.57 mm up, each over a plain
+# round 6.0 mm hole (the 4.85 mm speaker has 0.58 mm air all round).
+SPK = dict(jfloor=ZB, jw=3.7)                               # window under J1 (plug flange 7.0 wide)
+SPK["board"] = SPK["jfloor"] + 0.1 + JST["h"]               # board bottom: J1/plug under it, 0.1 inside the outside
 SPK["seat"] = SPK["board"] - 1.48                           # speaker faces (1.48 tall)
 SPK_AIR = 0.5                                               # air over the speakers' back vents
-# back cover fixing: one M1.2x4 round-head (laptop) screw through the cover into each end wall, along the board.
-# The 1.0 mm pilot prints a little small with a 0.4 nozzle, so the screw cuts its own thread (no drilling).
-COVER_Y = BYC + BAY                         # cover's inner face (pod-local y): right behind the cable
+# board retention: a small clip over each bare board end, one M1.2x4 round-head (laptop) screw through it into the
+# end wall, along the board. The 1.0 mm pilot prints a little small, so the screw cuts its own thread (no drilling).
 YBACK = P["y1"] / 2                         # pod back face (pod-local y)
+GROOVE_W = 1.4                              # open cable groove along the pod's top-back edge (pod-local y width)
+CLIP_T = 1.2                                # clip plate thickness
 SLOT_C = 0.25                               # board slot taller than the 0.8 mm board, so it slides in
 SCR = dict(sx=12.9, pilot=0.5, clear=0.75, head_r=1.2, head_h=0.8, depth=4.0)
 SCR["z"] = (ZB + Z1) / 2                    # mid-height of the end walls
@@ -167,58 +170,47 @@ YB = 20.0                                   # cuts run out through the back (pod
 def pod_cuts(kind, side):
     """Pocket cut out of the front (pod-local). Everything runs straight back and out through the pod's back face,
     so with the front printed face down every inside face is a vertical wall or a floor (no supports, no ceilings).
-    The board slides in from behind with its plug on; the cable turns to the outer end in the bay behind it and
-    goes up the open slot (ramps) to its channel; the back cover closes it all."""
+    The board slides in from behind with its plug on; J1 + plug sit at the open back. The cable rises behind the pod
+    into an open groove along its top-back edge, runs to the outer end and goes up the open slot (ramps) to its
+    channel. Two clips over the bare board ends hold the board (clips())."""
     yf = BYC - BH                                                       # front wall's inner face (0.8 mm wall)
     jw = (MIC if kind == "mic" else SPK)["jw"]
-    xa, xb = outer(side, -jw - 0.6, BW)                                 # bay: from just inside the plug outward
+    ga, gb = outer(side, -jw, BW + 0.4)                                 # groove: from the plug to the outer end
     if kind == "mic":                                                   # mics + J1 on top, ports through the board
         b = MIC["board"]; top = b + 0.8 + SLOT_C
         cav = box(-BW, BW, yf, YB, b, top)                              # board slot
         cav += box(-LEDGE, LEDGE, yf, YB, top - 0.01, top + 1.4)       # mics; the board's bare ends stay under ledges
         cav += box(-jw, jw, BYC + JST["hdr_back"] - 0.3, YB, top - 0.01, MIC["top"])   # J1 + plug
-        cav += box(xa, xb, BYC + BH - 0.01, YB, b, MIC["top"])
+        cav += box(ga, gb, YBACK - GROOVE_W, YB, Z1 - 1.3, Z1 + 5)    # cable groove (merges with J1's space)
         for x in (-7.5, 7.5):                                           # port holes under the mics' PCB ports
             hole = teardrop("z", -40, b + 0.01, 1.5, x, BYC + 1.95)     # 3.0 mm, stays under the board
-            cav += hole ^ box(-40, 40, -40, BYC + 3.4, -40, 40)        # roof flattened at the board's back edge
+            cav += hole ^ box(-40, 40, -40, YBACK - 0.85, -40, 40)     # back side flat: 0.8 mm wall to the back face
     else:                                                               # board flipped: speakers + J1 hang below it
         b = SPK["board"]
         cav = box(-BW, BW, yf, YB, b, b + 0.8 + SLOT_C)
         cav += box(-LEDGE, LEDGE, yf, YB, b + 0.79, b + 0.8 + SLOT_C + SPK_AIR)   # air over the back vents
         cav += box(-10.1, 10.1, BYC - 2.6, YB, SPK["seat"] - 0.1, b + 0.01)       # the speakers' path in
-        cav += box(-jw, jw, BYC + JST["hdr_back"] - 0.3, YB, SPK["jfloor"], b + 0.01)   # J1 + plug
-        cav += box(xa, xb, BYC + BH - 0.01, YB, SPK["jfloor"], b + 0.8 + SLOT_C)
+        cav += box(-jw, jw, BYC + JST["hdr_back"] - 0.3, YB, -40, b + 0.01)   # J1 + plug, in a window
+        cav += box(ga, gb, YBACK - GROOVE_W, YB, b + 0.8 + SLOT_C - 0.01, Z1 + 5)   # cable groove
         for x in (-7.5, 7.5):                                           # 6.0 mm sound holes under the speaker faces
             hole = teardrop("z", -40, SPK["seat"] + 0.01, 3.0, x, BYC)
-            cav += hole ^ box(-40, 40, -40, BYC + 3.0, -40, 40)        # 0.64 mm wall to the cable bay
-    for sx in (-1, 1):                                                  # cover screw pilots into the end walls
-        cav += cyl("y", COVER_Y - SCR["depth"], COVER_Y + 0.1, SCR["pilot"], sx * SCR["sx"], SCR["z"])
+            cav += hole ^ box(-40, 40, -40, BYC + 3.0, -40, 40)
+    for sx in (-1, 1):                                                  # clip screw pilots into the end walls
+        cav += cyl("y", YBACK - SCR["depth"], YBACK + 0.1, SCR["pilot"], sx * SCR["sx"], SCR["z"])
     return cav
 
 
-def cover_region(side, grow=0.0):
-    """The pod's back slice that becomes the cover (pod-local): full length, everything behind COVER_Y.
-    Its outer end runs past the pod's tail, which ends at a plane just inside it (build: x_cut)."""
-    return box(*outer(side, -POD_HALF - grow, POD_HALF + 2.0), COVER_Y, YB, -40, 40)
-
-
-def cover_extra(kind, side):
-    """Added to the cover: fingers that hold the board's back edge (clear of the plug and the cable slot)."""
+def clips(kind, side):
+    """Two small plates screwed to the pod's back face over the board's bare ends (pod-local): they stop the board
+    sliding out and leave the middle (J1, plug, cable) open. Printed flat, screw-head side down."""
     b = (MIC if kind == "mic" else SPK)["board"]
-    jw = (MIC if kind == "mic" else SPK)["jw"]
+    z0, z1 = min(b - 0.2, SCR["z"] - 1.6), max(b + 1.0, SCR["z"] + 1.6)
     out = []
-    for a, c in (outer(side, -BW + 0.4, -jw - 0.8), outer(side, jw + 0.8, 7.6)):
-        out.append(box(a, c, BYC + 3.6, COVER_Y + 0.01, b + 0.1, b + 0.8 + SLOT_C - 0.1))
-    return U(out)
-
-
-def cover_cut(kind, side):
-    """Removed from the cover: screw clearance + head recess."""
-    hs = []
     for sx in (-1, 1):
-        hs += [cyl("y", COVER_Y - 1, YB, SCR["clear"], sx * SCR["sx"], SCR["z"]),
-               cyl("y", YBACK - SCR["head_h"], YB, SCR["head_r"], sx * SCR["sx"], SCR["z"])]
-    return U(hs)
+        x0, x1 = sorted((sx * 9.7, sx * (SCR["sx"] + 1.7)))
+        out.append(S.rbox(x0, x1, YBACK, YBACK + CLIP_T, z0, z1, 0.5)
+                   - cyl("y", YBACK - 1, YBACK + CLIP_T + 1, SCR["clear"], sx * SCR["sx"], SCR["z"]))
+    return U(out)
 
 
 # ------------------------------------------------------------------ cable grooves (front view XZ, pre-warp)
@@ -239,16 +231,16 @@ def grooves(cs, lenses):
     return ((mic + spk + bridge) ^ safe), mic ^ safe, (spk + bridge) ^ safe
 
 
-XG = float((pod_tf(1) @ np.array([BW - 1.6, BYC + BAY, 0, 1]))[0]) + 3.0   # channel ends 3 mm out from where
+XG = float((pod_tf(1) @ np.array([BW - 1.6, YBACK, 0, 1]))[0]) + 3.0   # channel ends 3 mm out from where
                                             # its slot drops into the pod (on the lens's flat bottom, not its side)
 GROOVE_D = 2.0                              # deeper, as the 3 mm side rims leave a 1.4 mm wide channel
 
 
 def ramps(g_mic, g_spk):
-    """Pre-warp cuts taking each channel's lower end down into the notch at the pod's outer end: a smooth curved
-    slot, open toward the back, swept as round discs (the channel's straight end becomes a round one, no wedges)."""
+    """Pre-warp cuts taking each channel's lower end down into the outer end of the pod's top-back cable groove: a
+    smooth curved slot, open toward the back, swept as round discs (no wedges)."""
     out = []
-    for side, g, wire_z in ((1, g_mic, MIC["top"] - 0.6), (-1, g_spk, SPK["board"] - 0.5)):
+    for side, g, wire_z in ((1, g_mic, Z1 + 0.1), (-1, g_spk, Z1 - 0.3)):
         def centre(x):                                                  # the channel's middle and half-width at x
             b = (g ^ CrossSection.square((0.2, 40)).translate((x - 0.1, -40))).bounds()
             return (b[1] + b[3]) / 2, (b[3] - b[1]) / 2
@@ -256,9 +248,9 @@ def ramps(g_mic, g_spk):
         z0, r0 = centre(x0 + 0.1 * side)
         z1, _ = centre(x0 + 1.0 * side)
         t0 = np.array([-side * 0.9, z0 - z1]); t0 /= np.linalg.norm(t0)      # carry on along the channel
-        lx = [(pod_tf(side) @ np.array([side * x, BYC + BAY, 0, 1]))[0] for x in (BW - 2.6, BW - 0.6)]
-        na, nb = min(lx), max(lx)                                       # drops into the bay's outer end
-        ny = float(np.min([(pod_tf(side) @ np.array([side * x, BYC + JST["plug_end"] - 0.2, 0, 1]))[1]
+        lx = [(pod_tf(side) @ np.array([side * x, YBACK, 0, 1]))[0] for x in (BW - 2.6, BW - 0.6)]
+        na, nb = min(lx), max(lx)                                       # drops into the groove's outer end
+        ny = float(np.min([(pod_tf(side) @ np.array([side * x, YBACK - GROOVE_W - 0.2, 0, 1]))[1]
                            for x in (BW - 2.6, BW - 0.6)]))
         ny -= float(wrap((na + nb) / 2))                                # notch front face, pre-warp
         P0, P3 = np.array([x0, z0]), np.array([(na + nb) / 2, wire_z - 0.6])
@@ -443,13 +435,17 @@ def boards(edge, y0, zh, hi):
             b = SPK["board"]
             parts = [box(-11, 11, y - 3.5, y + 3.5, b, b + 0.8)] + [cyl("z", b - 1.48, b, 2.42, x, y) for x in (-7.5, 7.5)]
             jz0, jz1, hw, pw = b - 2.9, b, 3.0, 3.5
-        # J1 header (mouth 0.5 mm inside the back edge) and the mated plug, then the cable turning to the outer end
+        # J1 header (mouth 0.5 mm inside the back edge) and the mated plug, poking out of the pod's open back; the
+        # cable (1.3 mm bundle of 30 AWG wires) rises behind the pod, then runs along the top-back groove outward
         jst = box(-hw, hw, y + 3.0 - 4.25, y + 3.0, jz0, jz1) + \
             box(-pw, pw, y + 3.0 - 3.0, y + JST["plug_end"], jz0 + 0.05, jz1 - 0.05)
         zc = (jz0 + jz1) / 2
-        xa, xb = outer(side, -1.0, BW - 0.7)
-        cable = box(-1.0, 1.0, y + JST["plug_end"], y + BAY - 0.1, zc - 0.65, zc + 0.65) + \
-            box(xa, xb, y + BAY - 1.4, y + BAY - 0.1, zc - 0.65, zc + 0.65)        # 1.3 mm bundle of 30 AWG wires
+        gz = Z1 - 0.6 if kind == "mic" else b + 0.8 + SLOT_C + 0.7      # bundle centre in the groove
+        ye = y + JST["plug_end"]
+        xa, xb = outer(side, -0.65, BW - 0.7)
+        cable = box(-0.65, 0.65, ye, ye + 1.3, min(zc, gz) - 0.65, max(zc, gz) + 0.65) + \
+            box(-0.65, 0.65, YBACK - GROOVE_W + 0.05, ye + 1.3, gz - 0.65, gz + 0.65) + \
+            box(xa, xb, YBACK - GROOVE_W + 0.05, YBACK - 0.05, gz - 0.65, gz + 0.65)
         out[f"board_{kind}"] = U(parts).transform(tf)
         out[f"plug_{kind}"] = (jst + cable).transform(tf)
     i = hi
@@ -487,9 +483,9 @@ def build(stl):
     slot_zone = slot_zone + slot_zone.mirror((1, 0))              # where the slots leave the channels: small back
     f = S.smooth_rounded_prism(cs, T, S.EDGE_R, back_zone=g_all.offset(3.0, R, 2, 24) + slot_zone)   # rounds there too
     hole = U(S.prism(l, -30, 40) for l in lenses)
-    # the pod's tail ends just inside the cover's outer end (a plane |x| = x_cut: planes of constant x survive the
-    # warp), high in the corner where the cut face is small; past it the cover would leave a sliver
-    x_cut = min(float((pod_tf(1) @ [POD_HALF + 2.0, y, 0.0, 1.0])[0]) for y in (COVER_Y, YB)) - 0.25
+    # the pod's tail ends at a plane |x| = x_cut (planes of constant x survive the warp), high in the corner where
+    # the cut face is small; past it the fading tail would leave thin slivers
+    x_cut = min(float((pod_tf(1) @ [POD_HALF + 2.0, y, 0.0, 1.0])[0]) for y in (YBACK, YB)) - 0.25
     for side in (1, -1):                            # the pod's bottom follows the round corner up (pod_section)
         pl = S.pod_loft(side, cs) - hole
         keep = box(*sorted((-side * 100.0, side * x_cut)), -50, 50, -50, 50)
@@ -501,9 +497,8 @@ def build(stl):
     caps = {}
     for side, kind in ((1, "mic"), (-1, "speaker")):
         tf = pod_tf(side)
-        cover = f ^ cover_region(side).transform(tf)                       # the pod's back slice becomes the cover
-        caps[kind] = cover + cover_extra(kind, side).transform(tf) - cover_cut(kind, side).transform(tf)
-        f = f - cover_region(side, FIT).transform(tf) - pod_cuts(kind, side).transform(tf)
+        caps[kind] = clips(kind, side).transform(tf) ^ S.prism(solid, -50.0, 80.0)   # trimmed to the corner round
+        f = f - pod_cuts(kind, side).transform(tf)
     d = edge - EDGE0
     global DY, LUG_Y1, LUG_SCREW_Y                  # the lugs and arm joints move with the frame's end
     DY = y0 - Y00

@@ -19,10 +19,10 @@ COL = dict(front=(0.22, 0.22, 0.25), cap_mic=(0.85, 0.45, 0.20), cap_speaker=(0.
            temple_left=(0.33, 0.33, 0.37), housing_lid=(0.55, 0.58, 0.62), temple_right=(0.33, 0.33, 0.37),
            board_mic=(0.15, 0.55, 0.30), board_speaker=(0.15, 0.55, 0.30), board_main=(0.12, 0.45, 0.25),
            plug_mic=(0.93, 0.90, 0.80), plug_speaker=(0.93, 0.90, 0.80))
-NAME = dict(front="front.stl\nframe front", cap_mic="cap_mic.stl\nmic pod back cover", cap_speaker="cap_speaker.stl\nspeaker pod back cover",
+NAME = dict(front="front.stl\nframe front", cap_mic="cap_mic.stl\n2 clips, mic pod", cap_speaker="cap_speaker.stl\n2 clips, speaker pod",
             temple_left="temple_left.stl\nleft arm + housing base", housing_lid="housing_lid.stl\nhousing lid",
             temple_right="temple_right.stl\nright arm")
-PRINT = dict(front="front face down", cap_mic="cheek side down", cap_speaker="cheek side down",
+PRINT = dict(front="front face down", cap_mic="flat, head side down", cap_speaker="flat, head side down",
              temple_left="head side down", housing_lid="open side down", temple_right="head side down")
 
 
@@ -79,8 +79,8 @@ def exploded():
         draw(ax, items, Rm); ax.set_title(title, fontsize=14)
         c = lambda k: M[k].bounds.mean(0) + EXP[k]
         note(ax, Rm, c("front") + (0, 0, 22), "front.stl: frame front", (0, 14))
-        note(ax, Rm, c("cap_mic"), "cap_mic.stl\n(back cover, 2 × M1.2)", (30, -16), color="#b45309")
-        note(ax, Rm, c("cap_speaker"), "cap_speaker.stl\n(back cover, 2 × M1.2)", (-12, -26), color="#1d4ed8")
+        note(ax, Rm, c("cap_mic"), "cap_mic.stl\n(2 clips, 1 × M1.2 each)", (-6, -30), color="#b45309")
+        note(ax, Rm, c("cap_speaker"), "cap_speaker.stl\n(2 clips, 1 × M1.2 each)", (-12, -26), color="#1d4ed8")
         note(ax, Rm, c("board_mic"), "mic board\n+ plug", (24, -4), color="#166534")
         note(ax, Rm, c("board_speaker"), "speaker board\n+ plug", (-24, -4), color="#166534")
         if el > 0:
@@ -182,30 +182,28 @@ def pods():
         section(ax, keys, side_T, 7.5, f"{kind} pod, cut through a {'mic hole' if kind == 'mic' else 'speaker'}"
                 " (front of the glasses on the left)", (-8, 9), (-27, -15))
         if kind == "mic":
-            ax.annotate("3–4.4 mm opening: the mic hears through\nits own board hole, as on the bare board", xy=(B + 1.95, z0 + 0.3), xytext=(2.5, -26.3), **k)
+            ax.annotate("3 mm hole (back side flat): the mic hears\nthrough its own board hole, as on the bare board", xy=(B + 1.95, z0 + 0.3), xytext=(1.0, -26.3), **k)
             ax.annotate("1.0 mm bottom wall under the board", xy=(B - 3, z0 + 0.3), xytext=(3.5, -16.0), **k)
         else:
-            ax.annotate("speaker face over a plain\nround 6.0 mm hole", xy=(B, PV.SPK["seat"] - 0.5), xytext=(3.0, -26.3), **k)
+            ax.annotate("speaker face 1.57 mm up, over\na plain round 6.0 mm hole", xy=(B, PV.SPK["seat"] - 0.5), xytext=(3.0, -26.3), **k)
             ax.annotate("air over the\nspeaker vent holes", xy=(B, PV.SPK["board"] + 1.3), xytext=(3.5, -16.0), **k)
         # 2) through J1
         ax = axs[row, 1]
         section(ax, keys, side_T, 0.0, f"{kind} pod, cut through J1 and the plug (front on the left)", (-8, 9), (-27, -15))
         if kind == "mic":
-            ax.annotate("J1 + plug on top\nof the board", xy=(B + 2.5, -21.2), xytext=(-5.5, -16.0), **k)
-            ax.annotate("bay: wires turn toward\nthe outer end", xy=(B + 6.2, -21.2), xytext=(4.5, -16.0), **k)
-            ax.annotate("back cover (2 × M1.2 screws)", xy=(PV.YBACK - 0.7, -18.5), xytext=(1.5, -26.3), **k)
+            ax.annotate("J1 + plug on top of the board,\nplug pokes out of the open back", xy=(B + 4.5, -18.3), xytext=(-7.5, -16.0), **k)
+            ax.annotate("cable: up behind the pod into\nthe open groove on its top-back edge", xy=(PV.YBACK - 0.7, PV.Z1 - 0.6), xytext=(0.5, -26.3), **k)
         else:
-            ax.annotate("board flipped: J1 + plug\nhang under it", xy=(B + 2.5, -19.6), xytext=(-4.0, -16.0), **k)
-            ax.annotate("back cover (2 × M1.2 screws)", xy=(PV.YBACK - 0.7, -18.5), xytext=(1.5, -26.3), **k)
+            ax.annotate("board flipped: J1 + plug hang under it,\nin a window (visible from below)", xy=(B + 2.5, PV.ZB + 1.0), xytext=(-7.5, -26.3), **k)
+            ax.annotate("cable: up behind the pod\ninto the top-back groove", xy=(PV.YBACK - 0.7, PV.Z1 - 1.0), xytext=(1.0, -16.0), **k)
         # 3) plan cut at the plug's height, seen from above (front of the glasses at the bottom)
         ax = axs[row, 2]
         zc = (PV.MIC["board"] + 0.8 + 1.45) if kind == "mic" else (PV.SPK["board"] - 1.45)
         section(ax, keys, inv, zc, f"{kind} pod from above, cut at the plug (front at the bottom)", (-16.5, 19.5) if side > 0 else (-19.5, 16.5), (-11, 11))
-        ex = side * (PV.BW + 1.5)
-        ax.annotate("cable goes up a slot open\ntoward the cheek (lay it in)", xy=(side * (PV.BW - 1.6), B + 6.0), xytext=(side * 4.0, 9.4), **k)
-        ax.annotate("board slides in from behind;\nthe cover's fingers hold it", xy=(side * -8, B - 1.5), xytext=(side * 1.0, -9.6), ha="center", **k)
-        ax.annotate("plug", xy=(0, B + 4.0), xytext=(side * -9.0, 8.0), **k)
-        ax.annotate("M1.2 screw", xy=(-side * PV.SCR["sx"], B + 5.0), xytext=(-side * 12.0, -9.6), ha="center", **k)
+        ax.annotate("open back: board slides in from behind", xy=(side * -5.5, PV.YBACK), xytext=(side * 1.0, 9.4), ha="center", **k)
+        ax.annotate("board", xy=(side * -8, B - 1.5), xytext=(side * 1.0, -9.6), ha="center", **k)
+        ax.annotate("plug", xy=(0, B + 4.5), xytext=(side * -9.0, 7.0), **k)
+        ax.annotate("clip + M1.2 screw\nover each bare end", xy=(side * PV.SCR["sx"], PV.YBACK + 0.6), xytext=(side * 11.0, 7.0), ha="center", **k)
     fig.tight_layout(); fig.savefig(os.path.join(HERE, "parts_v21_pods.png"), facecolor=BG); plt.close(fig)
 
 

@@ -30,13 +30,13 @@ def rz(deg):
 
 
 META = json.load(open(os.path.join(SRC, "meta.json")))
-TOE, TH = META["toe"], META["pod_deg"]          # arms toed in; pods (and their covers) turned with the frame's curve
+TOE, TH = META["toe"], META["pod_deg"]          # arms toed in; pods (and their clips) turned with the frame's curve
 # part -> (rotation taking its print "up" to +Z, how it lies, numbered file name); the arms are first turned back by
-# their toe-in and the covers by their pod angle, so the flat faces lie flat on the bed
+# their toe-in and the clips by their pod angle, so the flat faces lie flat on the bed
 PARTS = {
     "front": (rx(90), "front face down", "1_front"),
-    "cap_mic": (rx(-90) @ rz(-TH), "cheek side down", "2_cover_mic"),
-    "cap_speaker": (rx(-90) @ rz(TH), "cheek side down", "3_cover_speaker"),
+    "cap_mic": (rx(-90) @ rz(-TH), "flat, screw-head side down", "2_clips_mic"),
+    "cap_speaker": (rx(-90) @ rz(TH), "flat, screw-head side down", "3_clips_speaker"),
     "temple_left": (ry(-90) @ rz(-TOE), "head side down", "4_temple_left"),
     "housing_lid": (ry(-90) @ rz(-TOE), "open side down", "5_housing_lid"),
     "temple_right": (ry(90) @ rz(TOE), "head side down", "6_temple_right"),
