@@ -11,9 +11,9 @@ behind the pod into an open groove along its top-back edge and goes up the corne
 with a plug on each end is laid in, never threaded. The housing's cable windows are open to the lid joint.
   temple_left.stl  left arm + housing base (flat wall against the head, rails for the main board)
   housing_lid.stl  housing lid: thin over the main board, wide over the Teensy; USB opening, vents, button pinhole
-  temple_right.stl right arm: a fork (knuckle outside, cheek inside) that slides forward over the frame's lug
+  temple_right.stl right arm: ends in one U that slides forward over the frame's lug and lofts smoothly into the arm
 Screws: 2 x M2x5 countersunk (left arm into the frame lug, from the head side), 2 x M2x6 countersunk (right arm,
-from outside through the knuckle into the lug), 3 x M2x8 countersunk (lid), 4 x M1.2x4 round-head laptop screws
+from outside through the U into the lug), 3 x M2x8 countersunk (lid), 4 x M1.2x4 round-head laptop screws
 (pod clips; they cut their own thread in the printed pilots, no drilling).
 
 Run: parts_v21.py <reference-frame.stl>   -> parts_v21/*.stl, parts_v21_*.png
@@ -25,7 +25,7 @@ import numpy as np, trimesh
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.collections import PolyCollection
-from manifold3d import Manifold, CrossSection, OpType
+from manifold3d import Manifold, CrossSection, OpType, JoinType
 import shell_v21 as S
 
 # rev B (first test print, 19 Dec 2026): 127 mm wide (was 50-22, 133 mm: it slid off), pods 4.5 mm further out
@@ -308,14 +308,15 @@ def nose_pads(cs, lenses):
 DY = 0.0
 Y00 = 14.892                                # housing front (y0) the lug/arm y numbers were drawn at (50-22)
 LUG_Y1 = 23.8                               # set from y0 in build()
-LUG_SCREW_Y = (18.2, 21.6)                  # first screw clear of the housing front wall (no sliver beside its hole)
+LUG_SCREW_Y = (17.8, 22.0)                  # first screw clear of the housing front wall (no sliver beside its hole)
+CSK_R = 2.0                                 # M2 countersunk head (3.8 mm) + FDM play
 
 
 def lug(side, d):
     """d: how far the frame edge moved from EDGE0 (all x below were drawn at EDGE0)."""
     if side > 0:                                   # left: inside the housing front bay, screws from the head side
         z0, z1, xa, xb = 6.0, 12.0, 63.0 + d, 66.5 + d
-    else:                                          # right: at arm height, screws from outside through the knuckle
+    else:                                          # right: at arm height, screws from outside through the arm's U
         z0, z1, xa, xb = 8.4, 16.6, -66.5 - d, -63.0 - d
     xe = (65.4 + d) * side                         # stay inside the frame edge in front of the housing
     # root widened toward the lens (1 mm off the lens edge; on the left up to the housing's head-side wall)
@@ -379,7 +380,7 @@ def housing(edge, y0, zh):
     tray += box(xi + WALL - 0.01, 63.0 + d - 0.05, y0 + WALL - 0.01, LUG_Y1 + 0.3, 5.0, 13.0)
     screws = []
     for y in LUG_SCREW_Y:                                           # arm -> frame lug (from the head side)
-        screws += [cyl("x", xi - 1, 63.2 + d, 1.2, y, 9.0), Manifold.cylinder(1.2, 2.1, 1.0, 40).rotate((0, 90, 0)).translate((xi - 0.01, y, 9.0))]
+        screws += [cyl("x", xi - 1, 63.2 + d, 1.2, y, 9.0), Manifold.cylinder(1.2, CSK_R, 1.0, 40).rotate((0, 90, 0)).translate((xi - 0.01, y, 9.0))]
     FY, FZ = y0 + 5.0, zlo + WALL + 2.4                             # lid front screw, low in the front bay
     tray += cyl("x", xi + WALL - 0.01, split, 2.1, FY, FZ) + box(xi + WALL - 0.01, split, FY - 2.0, FY + 2.0, zlo + WALL - 0.01, FZ)
     tray_taps = [cyl("x", xi + WALL + 0.5, split + 0.1, 0.85, FY, FZ)]
@@ -405,6 +406,12 @@ def housing(edge, y0, zh):
         lid -= rbox(xi + H_THICK - WALL - 0.5, xi + H_THICK + 1, y - 0.6, y + 0.6, zc - 5, zc + 5, 0.5)
     lid -= cyl("x", xi + H_THICK - WALL - 1, xi + H_THICK + 1, 1.0, ty0 + 3.0, zc)        # program button pinhole
     return tray, lid, info, cut
+
+
+def rslab(x0, x1, y, z0, z1, r):
+    """A 0.02 mm thin rounded-rectangle slice at y (for lofting; rbox would squash r to the slice's thickness)."""
+    cs = CrossSection.square((x1 - x0 - 2 * r, z1 - z0 - 2 * r)).offset(r, JoinType.Round, quality=40)
+    return Manifold.extrude(cs, 0.02).rotate((90, 0, 0)).translate((x0 + r, y + 0.01, z0 + r))
 
 
 def arm(side, x_mid, y0, zh, y_from):
@@ -502,21 +509,35 @@ def build(stl):
     d = edge - EDGE0
     global DY, LUG_Y1, LUG_SCREW_Y                  # the lugs and arm joints move with the frame's end
     DY = y0 - Y00
-    LUG_Y1, LUG_SCREW_Y = 23.8 + DY, (18.2 + DY, 21.6 + DY)
+    LUG_Y1, LUG_SCREW_Y = 23.8 + DY, (17.8 + DY, 22.0 + DY)       # 4.2 mm apart: the countersinks don't touch
     lugL, lgL = lug(1, d)
     lugR, lgR = lug(-1, d)
 
     tray, lid, hi, screw_cut = housing(edge, y0, zh)
     temple_left = tray + arm(1, edge - 2.5, y0, zh, y0 + H_LEN - 3) - screw_cut   # re-cut: the arm root reaches the back screw
-    # right arm: a fork that slides forward over the lug (knuckle outside, cheek inside, plate behind), then the arm
+    # right arm: one rounded U that slides forward over the lug (0.15 mm play each side), its outer leg carrying the
+    # 2 screws into the lug's 2 holes; the U tapers smoothly into the arm
     z0, z1, xa, xb, zcR = lgR
-    knuckle = rbox(xa - 2.5, xa - 0.15, 15.4 + DY, LUG_Y1 + 1.2, z0, z1, 1.0)   # runs into the plate: one piece
-    cheek = rbox(xb + 0.15, -(edge - 4.5), 17.0 + DY, LUG_Y1 + 0.5, z0, z1, 0.6)
-    plate = rbox(xa - 2.5, -(edge - 4.5), LUG_Y1 + 0.2, LUG_Y1 + 3.2, z0, z1, 1.0)
-    temple_right = knuckle + cheek + plate + arm(-1, -(edge - 2.5), y0, zh, LUG_Y1 + 2.0)
+    xi = -(edge - 4.5)                                                  # the U's inner (head-side) face
+    # one lofted solid: the U's section held to just behind the slot, then eased (smoothstep) into the arm's
+    # section, so there is no crease anywhere between the U and the arm
+    a_m = arm(-1, -(edge - 2.5), y0, zh, LUG_Y1 + 2.0)
+    ya, yb = LUG_Y1 + 1.2, LUG_Y1 + 14.0
+    ax0, _, az0, ax1, _, az1 = (a_m ^ box(-100, 0, yb - 0.01, yb + 0.01, -50, 50)).bounding_box()
+    secs = []
+    for t in np.linspace(0, 1, 15):
+        k = t * t * (3 - 2 * t)
+        l = lambda u0, u1: u0 + (u1 - u0) * k
+        y = l(ya, yb)
+        secs.append(rslab(l(xa - 2.5, ax0), l(xi, ax1), y, l(z0, az0), l(z1, az1), 0.99))   # = the arm's corners
+    secs = [rslab(xa - 2.5, xi, 15.4 + DY, z0, z1, 0.99)] + secs      # straight U part: same slices, so no seam
+    u = U(Manifold.batch_hull([p, q]) for p, q in zip(secs, secs[1:]))
+    u -= box(xa - 0.15, xb + 0.15, 0.0, LUG_Y1 + 0.2, z0 - 1, z1 + 1)   # the slot the lug slides into
+    u -= box(xb, xi + 1, 0.0, 17.0 + DY, z0 - 1, z1 + 1)               # inner leg starts behind the lug's root
+    temple_right = u + (a_m - box(-100, 0, 0, yb - 0.3, -50, 50))
     for y in LUG_SCREW_Y:
         temple_right -= cyl("x", xa - 4, xa + 0.5, 1.2, y, zcR)
-        temple_right -= Manifold.cylinder(1.2, 2.1, 1.0, 40).rotate((0, 90, 0)).translate((xa - 2.51, y, zcR))
+        temple_right -= Manifold.cylinder(1.2, CSK_R, 1.0, 40).rotate((0, 90, 0)).translate((xa - 2.51, y, zcR))
 
     # toe-in: each arm with its lug turns about the housing's / arm's front inner corner
     def toe(m, side):

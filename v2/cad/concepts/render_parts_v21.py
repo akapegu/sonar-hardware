@@ -89,7 +89,7 @@ def exploded():
             note(ax, Rm, M["temple_left"].bounds.mean(0) + (0, 40, 0), "temple_left.stl\n(arm + housing base)", (10, 16))
             note(ax, Rm, c("temple_right") + (0, 30, 0), "temple_right.stl", (-10, 14))
             note(ax, Rm, (64.7 + D_EDGE, 19.0 + D_Y, 9.0), "lug: 2 screws\nfrom the head side", (34, -14), color=BLUE)
-            note(ax, Rm, (-67.8 - D_EDGE - 22, 19.0 + D_Y, 12.5), "fork slides over the lug:\n2 screws from outside", (-22, 12), color=BLUE)
+            note(ax, Rm, (-67.8 - D_EDGE - 22, 19.0 + D_Y, 12.5), "U slides over the lug:\n2 screws from outside", (-22, 12), color=BLUE)
     fig.tight_layout(); fig.savefig(os.path.join(HERE, "parts_v21_exploded.png"), facecolor=BG); plt.close(fig)
 
 
@@ -228,7 +228,7 @@ def back_view(stl):
                 arrowprops=dict(arrowstyle="->", color="#1d4ed8"), **kw)
     ax.annotate("mic cable leaves\nthe pod's outer end", xy=(-Xs, -15), xytext=(-14, -36), color="#b45309",
                 arrowprops=dict(arrowstyle="->", color="#b45309"), **kw)
-    ax.annotate("lug for the right arm\n(its fork slides over it)", xy=(E + 1.0, 12.5), xytext=(82, 30), color=BLUE,
+    ax.annotate("lug for the right arm\n(its U slides over it)", xy=(E + 1.0, 12.5), xytext=(82, 30), color=BLUE,
                 arrowprops=dict(arrowstyle="->", color=BLUE), **kw)
     for sx in (1, -1):
         ax.annotate("nose pads\n(3 mm proud)" if sx == 1 else "", xy=(sx * 11.5, -3), xytext=(0, -16), color=RED,

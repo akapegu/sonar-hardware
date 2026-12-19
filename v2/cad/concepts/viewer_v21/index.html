@@ -118,7 +118,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <div class="part"><h3><i style="background:#3a3c40"></i>Nose pads</h3><p>Two pads are moulded into the back of the rim on each side of the nose, as on the reference Wayfarer frame. Each is a rounded ridge about 1.3 cm tall that stands 3 mm proud of the frame, so the frame sits on the nose and the rims stay off the cheeks.</p></div>
     <div class="part"><h3><i style="background:#3a3c40"></i>Cables</h3><p>From the plug, the cable goes up behind the pod and is pressed into an open groove along the pod's top-back edge, runs to the pod's outer end and goes up a slot open toward the cheek into the channels on the back of the frame: the mic cable up the left corner, the speaker cable up the right corner and across the top. Tape over the channels. Both cables enter the housing at the left corner through windows that are open up to the lid joint, so the plugs drop in from the side and the lid closes over them. Nothing is threaded: both cables have a plug on each end. Use the DigiKey cables as bought: the extra length folds flat above the main board.</p></div>
     <div class="part"><h3><i style="background:#1d6a33"></i>Main board + Teensy, left housing</h3><p>The base is printed with the left arm: a flat wall against the head with two rails for the board. The lid is thin over the board and wide only over the Teensy, held by 3 screws. It has the USB opening at the back, vents over the processor and a pinhole for the Teensy's button.</p></div>
-    <div class="part"><h3><i style="background:#2a2c30"></i>Arms</h3><p>The frame has a small lug behind each corner. The left arm's housing fits over its lug, with 2 screws from the head side. The right arm has a hinge knuckle that sits outside its lug, with 2 screws from outside. The arms don't fold, so no wire crosses a hinge.</p></div>
+    <div class="part"><h3><i style="background:#2a2c30"></i>Arms</h3><p>The frame has a small lug behind each corner. The left arm's housing fits over its lug, with 2 screws from the head side. The right arm ends in a U that slides over its lug, with 2 screws from outside; the U runs smoothly into the arm. The arms don't fold, so no wire crosses a hinge.</p></div>
   </div>
 </div></section>
 
@@ -151,7 +151,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <li>Screw a clip over each bare end of each board (1 × M1.2×4 each), or just put a strip of tape over each board end (not over the plug). Look from below: each mic's board hole and each speaker should sit inside its hole.</li>
       <li>Lay the cables in the channels on the back of the frame and tape over them. Feed both plugs into the housing at the left corner.</li>
       <li>Screw the left arm to its lug (2 × M2×5 from the head side). Plug both cables into the main board, fold the extra cable flat over the board, slide the board with the Teensy onto the rails and screw on the lid (3 × M2×8).</li>
-      <li>Slide the right arm's fork over its lug and screw it on (2 × M2×6 from outside).</li>
+      <li>Slide the right arm's U over its lug and screw it on (2 × M2×6 from outside).</li>
     </ol>
   </div>
   <div>
@@ -177,7 +177,7 @@ const prints=[
   ["Speaker pod clips (2)","cap_speaker.stl","0.49 × 0.32 × 0.12 cm each","0.02 cm³","Flat, screw-head side down"],
   ["Left arm + housing base","temple_left.stl","0.6 × 13.8 × 3.0 cm","4.6 cm³","Head side down"],
   ["Housing lid","housing_lid.stl","1.9 × 8.2 × 2.6 cm","6.0 cm³","Open side down: the inside roof bridges, the outside stays clean"],
-  ["Right arm","temple_right.stl","1.0 × 13.7 × 2.8 cm","3.7 cm³","Head side down, small support under the fork"],
+  ["Right arm","temple_right.stl","1.0 × 13.7 × 2.8 cm","3.9 cm³","Head side down, no support"],
 ];
 document.getElementById('prints').innerHTML=prints.map(r=>`<tr><td>${r[0]}</td><td><code>${r[1]}</code></td><td class="n">${r[2]}</td><td class="n">${r[3]}</td><td>${r[4]}</td></tr>`).join('');
 }
@@ -237,7 +237,7 @@ const fail=err=>{status.textContent='The 3D model could not be loaded: '+String(
   const res=await fetch('glasses_v21.txt');if(!res.ok)throw new Error('HTTP '+res.status);
   const reader=res.body.getReader();const parts=[];let got=0;
   for(;;){const{done,value}=await reader.read();if(done)break;parts.push(value);got+=value.length;
-    status.textContent=`Loading the 3D model… ${Math.round(got/1024)} of 2666 KB`;}
+    status.textContent=`Loading the 3D model… ${Math.round(got/1024)} of 2633 KB`;}
   const txt=new TextDecoder().decode(await new Blob(parts).arrayBuffer()).replace(/\s+/g,'');
   const bin=atob(txt);const buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);
   new GLTFLoader().parse(buf.buffer,'',onModel,fail);
