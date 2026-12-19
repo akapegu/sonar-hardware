@@ -148,7 +148,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <li>Plug the 6-wire cable into the mic board's J1 and the 4-wire cable into the speaker board's J1.</li>
       <li>Mic pod: slide the board in from behind, bare side down. Lead the cable up behind the pod, press it into the groove along the pod's top-back edge and up the open slot at the pod's outer end.</li>
       <li>Speaker pod: slide the board in upside down (speakers and plug facing down) and lay its cable the same way.</li>
-      <li>Screw a clip over each bare end of each board (1 × M1.2×4 each). Look from below: each mic's board hole and each speaker should sit inside its hole.</li>
+      <li>Screw a clip over each bare end of each board (1 × M1.2×4 each), or just put a strip of tape over each board end (not over the plug). Look from below: each mic's board hole and each speaker should sit inside its hole.</li>
       <li>Lay the cables in the channels on the back of the frame and tape over them. Feed both plugs into the housing at the left corner.</li>
       <li>Screw the left arm to its lug (2 × M2×5 from the head side). Plug both cables into the main board, fold the extra cable flat over the board, slide the board with the Teensy onto the rails and screw on the lid (3 × M2×8).</li>
       <li>Slide the right arm's fork over its lug and screw it on (2 × M2×6 from outside).</li>
@@ -237,7 +237,7 @@ const fail=err=>{status.textContent='The 3D model could not be loaded: '+String(
   const res=await fetch('glasses_v21.txt');if(!res.ok)throw new Error('HTTP '+res.status);
   const reader=res.body.getReader();const parts=[];let got=0;
   for(;;){const{done,value}=await reader.read();if(done)break;parts.push(value);got+=value.length;
-    status.textContent=`Loading the 3D model… ${Math.round(got/1024)} of 2673 KB`;}
+    status.textContent=`Loading the 3D model… ${Math.round(got/1024)} of 2666 KB`;}
   const txt=new TextDecoder().decode(await new Blob(parts).arrayBuffer()).replace(/\s+/g,'');
   const bin=atob(txt);const buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);
   new GLTFLoader().parse(buf.buffer,'',onModel,fail);

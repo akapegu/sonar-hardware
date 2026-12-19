@@ -19,7 +19,8 @@ All 6 fit on one 220 × 220 mm bed. On a smaller printer (180 mm), use two plate
 - **Pods open toward the cheek, not downward.** Every inside face of a pod now prints facing up, with no support, so the insides come out clean. **Don't put supports inside the pods.**
 - **Pods are shallower and open at the back:** they stick out 2.8 mm behind the frame (was 6.9). The connector and its plug sit at the open back, and the plug pokes out about 1 mm. The speaker pod has a window under its connector, so the speakers sit 1.57 mm from the outside (was 2.37).
 - **The pods sit 4.5 mm further from the nose,** as in the EchoSpeech paper (the mic nearest the nose did worst there).
-- **The small pieces are now 4 clips** (2 per pod, in `2_clips_mic` and `3_clips_speaker`): each one holds a bare end of the board, with one M1.2 screw.
+- **The small pieces are now 4 clips** (2 per pod, in `2_clips_mic` and `3_clips_speaker`): each one holds a bare end of the board, with one M1.2 screw. **They're optional:** the slot already holds the board up and down, so a strip of tape over each board end (not over the plug) does the same job.
+- **Right arm fixed:** its outer prong (with the 2 screw holes) was a separate loose piece in the last files. It's now joined to the arm.
 - **The lower outer corners are rounded** (6 mm round), and each pod's bottom follows that round.
 - **Every cable path is open end to end:** from the plug the cable goes up behind the pod into an open groove along the pod's top-back edge, then up the corner slot, along the channels on the back of the frame, and into the left housing through windows that open up to the lid joint. The cables have a plug on each end, so they are pressed in from the side, never threaded.
 - **Right arm:** a fork that slides forward over the frame's lug, 2 screws from outside. No hinge piece any more.

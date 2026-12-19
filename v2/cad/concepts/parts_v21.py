@@ -510,7 +510,7 @@ def build(stl):
     temple_left = tray + arm(1, edge - 2.5, y0, zh, y0 + H_LEN - 3) - screw_cut   # re-cut: the arm root reaches the back screw
     # right arm: a fork that slides forward over the lug (knuckle outside, cheek inside, plate behind), then the arm
     z0, z1, xa, xb, zcR = lgR
-    knuckle = rbox(xa - 2.5, xa - 0.15, 15.4 + DY, LUG_Y1, z0, z1, 1.0)
+    knuckle = rbox(xa - 2.5, xa - 0.15, 15.4 + DY, LUG_Y1 + 1.2, z0, z1, 1.0)   # runs into the plate: one piece
     cheek = rbox(xb + 0.15, -(edge - 4.5), 17.0 + DY, LUG_Y1 + 0.5, z0, z1, 0.6)
     plate = rbox(xa - 2.5, -(edge - 4.5), LUG_Y1 + 0.2, LUG_Y1 + 3.2, z0, z1, 1.0)
     temple_right = knuckle + cheek + plate + arm(-1, -(edge - 2.5), y0, zh, LUG_Y1 + 2.0)
@@ -548,7 +548,9 @@ if __name__ == "__main__":
         t.export(os.path.join(OUT, k + ".stl"))
         back = trimesh.load(os.path.join(OUT, k + ".stl"))      # as a slicer sees it: STL float32, touching points merged
         report[k] = dict(watertight=bool(t.is_watertight and back.is_watertight), size_mm=[round(float(v), 1) for v in t.extents],
-                         cm3=round(m.volume() / 1000, 2), genus=m.genus())
+                         cm3=round(m.volume() / 1000, 2), genus=m.genus(), bodies=len(m.decompose()))
+        want = 2 if k.startswith("cap_") else 1                  # each part one solid piece (the clip files: 2 clips)
+        assert report[k]["bodies"] == want, f"{k}: {report[k]['bodies']} separate bodies, expected {want}"
     names = list(parts)
     clash = {}
     for i, a in enumerate(names):
