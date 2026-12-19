@@ -2,19 +2,19 @@
 
 A wearable test rig for ultrasonic silent-speech sensing: 3D-printed glasses with 2 MEMS speakers and 2 MEMS mics built into the lower rims. A Teensy 4.0 sits in the temple housing and streams over USB. Every circuit comes assembled from JLCPCB; you plug in the Teensy and two cables.
 
-**Status (2026-12-11):** boards laid out (2026-12-09) and ordered (2026-12-10); mics and speakers bought separately and fitted by hand. Frame: first test print on 2026-12-18; the v2.1 frame (section 10) fixes what it showed and is waiting for a re-print. Changes from the first draft are listed in [section 15](#15-review-changes-2026-12-08).
+**Status (2026-12-11):** boards laid out (2026-12-09) and ordered (2026-12-10); mics and speakers bought separately and fitted by hand. Frame: first test print on 2026-12-18; the v2.1 frame ([cad/README.md](cad/README.md)) fixes what it showed and is waiting for a re-print. Changes from the first draft are listed in [section 14](#14-review-changes-2026-12-08).
 
 ![v2 glasses, see-through: boards and cables inside the printed frame](../docs/media/glasses_xray.png)
 
 | Section | |
 |---|---|
 | [1. System overview](#1-system-overview) | [9. Design checks and simulation](#9-design-checks-and-simulation) |
-| [2. Key decisions](#2-key-decisions-and-why) | [10. Frame (3D print)](#10-frame-3d-print) |
-| [3. Ordering](#3-ordering) | [11. Bring-up tests](#11-bring-up-tests-in-order) |
-| [4. Board schematics](#4-board-schematics) | [12. Plan](#12-plan) |
-| [5. Cables](#5-cables-and-connector-pinouts) | [13. Fallbacks and v3](#13-fallbacks-and-v3) |
-| [6. Teensy pin map](#6-teensy-40-pin-map) | [14. Files and datasheets](#14-files-and-datasheets) |
-| [7. Firmware changes](#7-firmware-changes) | [15. Review changes](#15-review-changes-2026-12-08) |
+| [2. Key decisions](#2-key-decisions-and-why) | [10. Bring-up tests](#10-bring-up-tests-in-order) |
+| [3. Ordering](#3-ordering) | [11. Plan](#11-plan) |
+| [4. Board schematics](#4-board-schematics) | [12. Fallbacks and v3](#12-fallbacks-and-v3) |
+| [5. Cables](#5-cables-and-connector-pinouts) | [13. Files and datasheets](#13-files-and-datasheets) |
+| [6. Teensy pin map](#6-teensy-40-pin-map) | [14. Review changes](#14-review-changes-2026-12-08) |
+| [7. Firmware changes](#7-firmware-changes) | [15. PCB layout changes](#15-pcb-layout-changes-2026-12-09) |
 | [8. Mounting rules](#8-mounting-rules-from-the-datasheets) | |
 
 ---
@@ -387,7 +387,7 @@ This model approximates TI's chip, so it's strong evidence but not proof. TI giv
   2. **Step response** (`sim2.py`): 20 mV, 1 ns step into the buffer. A stable circuit settles; an unstable one rings.
   3. **Frequency response** (`sim2.py`): 1 kHz–100 MHz from input to speaker. A peak means low stability margin.
   - Tests 2 and 3 were repeated for isolation resistors of 0 / 10 / 22 / 47 / 100 Ω at each output resistance.
-- **Not covered:** the real silicon, PCB parasitics, the DAC and Teensy (digital), and the acoustics. These are covered by the bring-up tests (section 11).
+- **Not covered:** the real silicon, PCB parasitics, the DAC and Teensy (digital), and the acoustics. These are covered by the bring-up tests (section 10).
 - **Re-running** (needs ngspice, numpy, matplotlib; last re-run 2026-12-09 on ngspice 47, all numbers above reproduced). `gen.py` sets `.option rshunt=1e12` and a `.nodeset`: without them ngspice 47 fails the DC solve and gives wrong results (e.g. 3.7 Vp and 44 mA in the chirp test).
   ```sh
   brew install ngspice
@@ -398,19 +398,7 @@ This model approximates TI's chip, so it's strong evidence but not proof. TI giv
 
 ---
 
-## 10. Frame (3D print)
-
-| Assembled | Exploded |
-|:---:|:---:|
-| ![v2 glasses, assembled](../docs/media/glasses_hero.png) | ![v2 glasses, exploded](../docs/media/glasses_exploded.png) |
-
-A Wayfarer-style open frame (no lenses), 127 mm wide, printed in PETG as 4 parts: the front with the two pods, the left arm with the housing base, the housing lid, and the right arm. The pod boards slide in from behind and are held by tape; the arms screw onto lugs on the frame and don't fold. Redone as v2.1 after the first test print (2026-12-18).
-
-**Design, drawings and print files: [cad/README.md](cad/README.md).**
-
----
-
-## 11. Bring-up tests (in order)
+## 10. Bring-up tests (in order)
 
 | # | Test | Pass if |
 |---|---|---|
@@ -429,7 +417,7 @@ A Wayfarer-style open frame (no lenses), 127 mm wide, printed in PETG as 4 parts
 
 ---
 
-## 12. Plan
+## 11. Plan
 
 | Step | Work |
 |---|---|
@@ -442,7 +430,7 @@ A Wayfarer-style open frame (no lenses), 127 mm wide, printed in PETG as 4 parts
 
 ---
 
-## 13. Fallbacks and v3
+## 12. Fallbacks and v3
 
 | Risk | Fallback |
 |---|---|
@@ -455,7 +443,7 @@ A Wayfarer-style open frame (no lenses), 127 mm wide, printed in PETG as 4 parts
 
 ---
 
-## 14. Files and datasheets
+## 13. Files and datasheets
 
 | Path | What |
 |---|---|
@@ -486,7 +474,7 @@ A Wayfarer-style open frame (no lenses), 127 mm wide, printed in PETG as 4 parts
 
 ---
 
-## 15. Review changes (2026-12-08)
+## 14. Review changes (2026-12-08)
 
 Changes from the first draft, after checking it against the datasheets and the v1 firmware:
 
@@ -512,7 +500,7 @@ Changes from the first draft, after checking it against the datasheets and the v
 | **C16 is X7R, speaker outline Ø4.85 mm, mic load ≤ 140 pF noted, Tarvos wording, tariff wording, sim output-impedance note** | Datasheet details |
 | **Fallback: hand-soldered wire speakers** | The speaker datasheet documents hand soldering to its pads |
 
-## 16. PCB layout changes (2026-12-09)
+## 15. PCB layout changes (2026-12-09)
 
 - Boards built in KiCad 10 from one netlist file, `pcb/design.py`; autorouted with Freerouting; DRC clean; every pad checked against the netlist (`pcb/check.py`). Review: [pcb/review.md](pcb/review.md).
 - Main board is 66 × 20 mm (not ~36 × 18): the parts didn't fit under the Teensy on one side.

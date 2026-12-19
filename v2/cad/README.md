@@ -1,4 +1,4 @@
-# v2 frame (3D print)
+# v2 frame
 
 | Assembled | Exploded |
 |:---:|:---:|
