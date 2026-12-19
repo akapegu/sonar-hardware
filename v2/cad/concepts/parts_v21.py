@@ -2,8 +2,6 @@
 
 Parts (all PETG):
   front.stl        frame front: pod pockets open toward the cheek, open cable grooves on the back face, rear lugs
-  cap_mic.stl      2 clips for the mic pod: they hold the board's bare ends          - 1 x M1.2x4 screw each
-  cap_speaker.stl  2 clips for the speaker pod, same shape                          - 1 x M1.2x4 screw each
 Pods are open at the back (toward the cheek): each board slides in from behind with J1 and its plug on, and J1 +
 plug sit at the open back (the plug pokes out ~1.2 mm). The 3 mm mic holes are in the pod's 1 mm bottom wall; the
 speaker pod has a window under J1 so the speakers sit 1.57 mm from the outside, over 6 mm holes. The cable rises
@@ -13,8 +11,8 @@ with a plug on each end is laid in, never threaded. The housing's cable windows 
   housing_lid.stl  housing lid: thin over the main board, wide over the Teensy; USB opening, vents, button pinhole
   temple_right.stl right arm: ends in one U that slides forward over the frame's lug and lofts smoothly into the arm
 Screws: 2 x M2x5 countersunk (left arm into the frame lug, from the head side), 2 x M2x6 countersunk (right arm,
-from outside through the U into the lug), 3 x M2x8 countersunk (lid), 4 x M1.2x4 round-head laptop screws
-(pod clips; they cut their own thread in the printed pilots, no drilling).
+from outside through the U into the lug), 3 x M2x8 countersunk (lid).
+Each pod board is held in by a strip of tape over each bare board end (on the pod's solid end walls), not over the plug.
 
 Run: parts_v21.py <reference-frame.stl>   -> parts_v21/*.stl, parts_v21_*.png
 Axes as shell_v21: X across (+X = wearer's left), Y toward the ears, Z up.
@@ -52,7 +50,7 @@ Y1_NOSE = S.POD["y1"]                       # full depth all along: the board sl
 S.POD["z0"] = S.POD["z1"] - 5.5             # 5.5 mm: the floors follow the real underside, so 0.5 mm came free
 LENS_C = S.C.DBL / 2 + S.C.LENS_W / 2       # lens centre (34)
 XM = LENS_C + 7.5                           # pod centre: inner mic/speaker under the lens centre, outer one 15 mm out
-POD_HALF = 14.8                             # 29.6 mm: 22.3 mm board + 3.65 mm end walls with the clip screws
+POD_HALF = 14.8                             # 29.6 mm: 22.3 mm board + 3.65 mm end walls (where the tape sticks)
 S.POD["x0"], S.POD["x1"] = XM - POD_HALF, XM + POD_HALF
 CORNER_R, CORNER_X = 6.0, 52.0              # lower outer corner: a 6 mm round centred at |x| 52, blended up the side
 X_END = S.POD["x1"] - 0.3                   # the pod's outer end: a plane |x| = X_END (the frame's bend leaves it be)
@@ -78,7 +76,7 @@ def depth(ax):
 def pod_section(x, k, zb, top=None):
     """As shell_v21, but the back face follows the straight board, not the frame's curve (keeps the back wall),
     and the depth steps down on the nose side."""
-    extra = chord(abs(x)) - float(wrap(abs(x)))     # back face: one flat plane (the clips sit on it)
+    extra = chord(abs(x)) - float(wrap(abs(x)))     # back face: one flat plane (the tape lies flat on it)
     y1, z0 = P["y1"], P["z0"]
     P["y1"] = depth(abs(x)) + extra
     if abs(x) > CORNER_X - 1.0:                    # under the round corner the bottom rides 0.22 mm above the frame's
@@ -122,14 +120,10 @@ SPK = dict(jfloor=ZB, jw=3.7)                               # window under J1 (p
 SPK["board"] = SPK["jfloor"] + 0.1 + JST["h"]               # board bottom: J1/plug under it, 0.1 inside the outside
 SPK["seat"] = SPK["board"] - 1.48                           # speaker faces (1.48 tall)
 SPK_AIR = 0.5                                               # air over the speakers' back vents
-# board retention: a small clip over each bare board end, one M1.2x4 round-head (laptop) screw through it into the
-# end wall, along the board. The 1.0 mm pilot prints a little small, so the screw cuts its own thread (no drilling).
+# board retention: a strip of tape over each bare board end, stuck to the pod's back face (no clips, no screws)
 YBACK = P["y1"] / 2                         # pod back face (pod-local y)
 GROOVE_W = 1.4                              # open cable groove along the pod's top-back edge (pod-local y width)
-CLIP_T = 1.2                                # clip plate thickness
 SLOT_C = 0.25                               # board slot taller than the 0.8 mm board, so it slides in
-SCR = dict(sx=12.9, pilot=0.5, clear=0.75, head_r=1.2, head_h=0.8, depth=4.0)
-SCR["z"] = (ZB + Z1) / 2                    # mid-height of the end walls
 FIT = 0.2                                   # FDM fit per side
 
 
@@ -172,7 +166,7 @@ def pod_cuts(kind, side):
     so with the front printed face down every inside face is a vertical wall or a floor (no supports, no ceilings).
     The board slides in from behind with its plug on; J1 + plug sit at the open back. The cable rises behind the pod
     into an open groove along its top-back edge, runs to the outer end and goes up the open slot (ramps) to its
-    channel. Two clips over the bare board ends hold the board (clips())."""
+    channel. Tape over the bare board ends holds the board."""
     yf = BYC - BH                                                       # front wall's inner face (0.8 mm wall)
     jw = (MIC if kind == "mic" else SPK)["jw"]
     ga, gb = outer(side, -jw, BW + 0.4)                                 # groove: from the plug to the outer end
@@ -195,22 +189,7 @@ def pod_cuts(kind, side):
         for x in (-7.5, 7.5):                                           # 6.0 mm sound holes under the speaker faces
             hole = teardrop("z", -40, SPK["seat"] + 0.01, 3.0, x, BYC)
             cav += hole ^ box(-40, 40, -40, BYC + 3.0, -40, 40)
-    for sx in (-1, 1):                                                  # clip screw pilots into the end walls
-        cav += cyl("y", YBACK - SCR["depth"], YBACK + 0.1, SCR["pilot"], sx * SCR["sx"], SCR["z"])
     return cav
-
-
-def clips(kind, side):
-    """Two small plates screwed to the pod's back face over the board's bare ends (pod-local): they stop the board
-    sliding out and leave the middle (J1, plug, cable) open. Printed flat, screw-head side down."""
-    b = (MIC if kind == "mic" else SPK)["board"]
-    z0, z1 = min(b - 0.2, SCR["z"] - 1.6), max(b + 1.0, SCR["z"] + 1.6)
-    out = []
-    for sx in (-1, 1):
-        x0, x1 = sorted((sx * 9.7, sx * (SCR["sx"] + 1.7)))
-        out.append(S.rbox(x0, x1, YBACK, YBACK + CLIP_T, z0, z1, 0.5)
-                   - cyl("y", YBACK - 1, YBACK + CLIP_T + 1, SCR["clear"], sx * SCR["sx"], SCR["z"]))
-    return U(out)
 
 
 # ------------------------------------------------------------------ cable grooves (front view XZ, pre-warp)
@@ -501,11 +480,8 @@ def build(stl):
     f = f - S.prism(g_all, T - GROOVE_D, 20.0) - (ramps(g_mic, g_spk) - S.prism(lens_u.offset(0.8, R, 2, 48), -30, 40))
     f = f.refine_to_length(0.8).warp_batch(lambda v: np.c_[v[:, 0], v[:, 1] + wrap(v[:, 0]), v[:, 2]])
 
-    caps = {}
     for side, kind in ((1, "mic"), (-1, "speaker")):
-        tf = pod_tf(side)
-        caps[kind] = clips(kind, side).transform(tf) ^ S.prism(solid, -50.0, 80.0)   # trimmed to the corner round
-        f = f - pod_cuts(kind, side).transform(tf)
+        f = f - pod_cuts(kind, side).transform(pod_tf(side))
     d = edge - EDGE0
     global DY, LUG_Y1, LUG_SCREW_Y                  # the lugs and arm joints move with the frame's end
     DY = y0 - Y00
@@ -547,8 +523,7 @@ def build(stl):
     temple_right, lugR = toe(temple_right, -1), toe(lugR, -1)
     front = f + lugL + lugR + nose_pads(cs, lenses)
     temple_left, lid = temple_left - front, lid - front    # trim where the flat housing front meets the curved frame
-    parts = dict(front=front, cap_mic=caps["mic"], cap_speaker=caps["speaker"], temple_left=temple_left,
-                 housing_lid=lid, temple_right=temple_right)
+    parts = dict(front=front, temple_left=temple_left, housing_lid=lid, temple_right=temple_right)
     meta = dict(edge=edge, y0=y0, zh=zh, housing=hi, toe=TOE, grooves=dict(mic=g_mic, spk=g_spk))
     brd = boards(edge, y0, zh, hi)
     brd["board_main"] = toe(brd["board_main"], 1)
@@ -570,8 +545,7 @@ if __name__ == "__main__":
         back = trimesh.load(os.path.join(OUT, k + ".stl"))      # as a slicer sees it: STL float32, touching points merged
         report[k] = dict(watertight=bool(t.is_watertight and back.is_watertight), size_mm=[round(float(v), 1) for v in t.extents],
                          cm3=round(m.volume() / 1000, 2), genus=m.genus(), bodies=len(m.decompose()))
-        want = 2 if k.startswith("cap_") else 1                  # each part one solid piece (the clip files: 2 clips)
-        assert report[k]["bodies"] == want, f"{k}: {report[k]['bodies']} separate bodies, expected {want}"
+        assert report[k]["bodies"] == 1, f"{k}: {report[k]['bodies']} separate bodies, expected 1"   # each part one piece
     names = list(parts)
     clash = {}
     for i, a in enumerate(names):

@@ -30,16 +30,14 @@ def rz(deg):
 
 
 META = json.load(open(os.path.join(SRC, "meta.json")))
-TOE, TH = META["toe"], META["pod_deg"]          # arms toed in; pods (and their clips) turned with the frame's curve
+TOE = META["toe"]                               # arms toed in
 # part -> (rotation taking its print "up" to +Z, how it lies, numbered file name); the arms are first turned back by
-# their toe-in and the clips by their pod angle, so the flat faces lie flat on the bed
+# their toe-in, so their flat faces lie flat on the bed
 PARTS = {
     "front": (rx(90), "front face down", "1_front"),
-    "cap_mic": (rx(-90) @ rz(-TH), "flat, screw-head side down", "2_clips_mic"),
-    "cap_speaker": (rx(-90) @ rz(TH), "flat, screw-head side down", "3_clips_speaker"),
-    "temple_left": (ry(-90) @ rz(-TOE), "head side down", "4_temple_left"),
-    "housing_lid": (ry(-90) @ rz(-TOE), "open side down", "5_housing_lid"),
-    "temple_right": (ry(90) @ rz(TOE), "head side down", "6_temple_right"),
+    "temple_left": (ry(-90) @ rz(-TOE), "head side down", "2_temple_left"),
+    "housing_lid": (ry(-90) @ rz(-TOE), "open side down", "3_housing_lid"),
+    "temple_right": (ry(90) @ rz(TOE), "head side down", "4_temple_right"),
 }
 SUPPORT_DEG, LIFT = 45.0, 1.0        # faces past 45 deg from vertical, above the first layers (bed-edge rounding prints fine)
 FLAT = 0.98                          # near-flat ceilings: the slicer bridges them, no support

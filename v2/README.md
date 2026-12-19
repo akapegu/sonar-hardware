@@ -2,7 +2,7 @@
 
 A wearable test rig for ultrasonic silent-speech sensing: 3D-printed glasses with 2 MEMS speakers and 2 MEMS mics built into the lower rims. A Teensy 4.0 sits in the temple housing and streams over USB. Every circuit comes assembled from JLCPCB; you plug in the Teensy and two cables.
 
-**Status (2026-12-11):** boards laid out (2026-12-09) and ordered (2026-12-10); mics and speakers bought separately and fitted by hand. Frame CAD done, not test-printed. Changes from the first draft are listed in [section 15](#15-review-changes-2026-12-08).
+**Status (2026-12-11):** boards laid out (2026-12-09) and ordered (2026-12-10); mics and speakers bought separately and fitted by hand. Frame: first test print on 2026-12-18; the v2.1 frame (section 10) fixes what it showed and is waiting for a re-print. Changes from the first draft are listed in [section 15](#15-review-changes-2026-12-08).
 
 ![v2 glasses, see-through: boards and cables inside the printed frame](../docs/media/glasses_xray.png)
 
@@ -36,7 +36,7 @@ A wearable test rig for ultrasonic silent-speech sensing: 3D-printed glasses wit
 | Speaker board (2 × UA-C0503-3T) | right lower rim | JLC, **separate PCBA with low-temp paste** |
 | Teensy 4.0 | plugs into the main board | existing |
 | JST-SH cables: 6-pin (mics), 4-pin (speakers) | through the frame grooves | buy ready-made |
-| Frame (front, 2 temples, housing cover, 2 pod caps) | — | 3D-printed, PETG |
+| Frame (front, 2 arms, housing lid) | — | 3D-printed, PETG |
 
 **Signal settings**
 - Chirps **22–55 kHz** from the DAC at 192 kHz.
@@ -85,7 +85,7 @@ For US delivery to an individual, JLC ships DDP: it pre-collects the import duty
 | JST-SH **6-pin** cable, 1.0 mm, 152 mm, **pin 1 to pin 1**: JST **A06SR06SR30K152B** | 2 (1 spare) | Mic cable. DigiKey / Mouser. **Not the …152A version**: DigiKey lists the A versions as "Reversed" |
 | JST-SH **4-pin** cable, 1.0 mm, 305 mm, **pin 1 to pin 1**: JST **A04SR04SR30K305B** | 2 (1 spare) | Speaker cable. **Not …305A** ("Reversed"). Check every cable with a meter before first use (section 5) |
 | Long micro-USB cable | 1 | Teensy to laptop |
-| M2×6 self-tapping screws | 7 | Temple joints (4) and housing cover (3) |
+| M2 countersunk self-tapping screws | 7 | 2 × M2×5 (left arm), 2 × M2×6 (right arm), 3 × M2×8 (housing lid) |
 | PETG filament | — | Frame |
 | Fine-tip soldering iron, solder, flux | 1 | Only for rework |
 | USB current meter | 1 | Bring-up checks |
@@ -404,44 +404,36 @@ This model approximates TI's chip, so it's strong evidence but not proof. TI giv
 |:---:|:---:|
 | ![v2 glasses, assembled](../docs/media/glasses_hero.png) | ![v2 glasses, exploded](../docs/media/glasses_exploded.png) |
 
-Images are made by [render/render.sh](../render/render.sh) from `cad/glasses_v2.glb`.
+| Printed parts | Pods cut open |
+|:---:|:---:|
+| ![The four printed parts with their sizes](cad/concepts/parts_v21_sheet.png) | ![Mic and speaker pods cut through a hole, through the connector, and from above](cad/concepts/parts_v21_pods.png) |
+| ![Frame from the wearer's side with the two cable channels coloured](cad/concepts/parts_v21_back.png) | ![Exploded drawings from above and below](cad/concepts/parts_v21_exploded.png) |
 
-- **Source:** [cad/glasses_v2.py](cad/glasses_v2.py) (Python + manifold3d). Run `python glasses_v2.py`. It writes the STLs to [cad/stl/](cad/stl/) (GitHub previews them in 3D) and a coloured assembly to `cad/glasses_v2.glb`.
-- **Board models come from `pcb/design.py`,** so the boards in the CAD match the ordered PCBs. The script checks that no board touches a printed part and that the sound holes and speaker windows are clear.
-- **Frame size:** Wayfarer-style **50-22-149**, 129 mm total, 41 mm opening height. **Open frame, no lenses.** Front 5 mm thick, brow 5 mm above the openings, slim bridge. Change `LENS_W`, `LENS_H`, `DBL` and `TEMPLE_LEN` to fit other glasses.
-- **Mic pod (left lower rim):**
-  - The board lies bare side down on a 1 mm floor.
-  - Two 1.0 mm sound holes sit under the PCB port holes.
-  - J1 points back and a solid glued cap closes the pod. Behind the plug the wires turn sideways and leave through a slot in the pod's outer end, straight into the corner groove (same in the speaker pod), so no cable is exposed.
-- **Speaker pod (right lower rim):**
-  - The board is flipped so the speakers face down through 3.8 mm windows in a 0.6 mm floor.
-  - A sealed 1.6 mm air space behind the board covers the vent holes.
-  - A small chin between the windows makes room for J1, which stands 2.9 mm tall.
-- **Cheek pieces:** the frame is filled in between each pod and the lower-outer rim, so the pods read as part of the frame. The corner grooves run inside the 3.5 mm rim band (1.9 mm outside the lens edge), so from the front no cable shows past the frame.
-- **No tilt.** The pods are flat under the lenses. A 5 mm source at 30–40 kHz loses only 0.4–0.8 dB at the ~27° angle to the mouth, and a 15° tilt would make the pods hang 9 mm below the rim instead of 3.6 mm.
-- **Spacing:** mic pod to speaker pod centres 72 mm. Nearest mic–speaker 57 mm, farthest 87 mm.
-- **Cables:** run in open grooves on the back face.
-  - The 6-pin mic cable goes up a rib behind the left corner.
-  - The 4-pin speaker cable goes up the right corner and across a groove in the brow.
-  - Both pass through an 8 × 4.6 mm hole in the left end block into the temple housing. The spare speaker cable (about 75 mm) coils in the housing's front bay.
-- **Left temple housing:** two printed parts split at the main board's top face.
-  - **Tray** (printed with the arm): a flat inner wall against the head, with rails under the board edges. It screws to the end block.
-  - **Cover:** curved, **10 mm thick over the front half**, where the board carries only low parts. It swells to **20.7 mm only over the Teensy**, which sits on 8.5 mm sockets. Vents sit over the processor.
-  - Held by 3 × M2: one from the outside at the front, two from the head side behind the board.
-  - Trim the socket pins under the main board to 1 mm before fitting.
-- **Temples** screw onto 4 mm end blocks (2 × M2 each) and don't fold, so no cable crosses a hinge.
-- **Hardware:** 7 × M2×6 self-tapping screws (4 temples, 3 housing cover), foam tape, glue.
-- **Print:** PETG, 0.2 mm layers. Print the front first (face down) and check on your face that the pods clear your cheeks. They stick out 4.5 mm in front of the frame and reach 7 mm behind it (moved forward for cheek clearance, `POD_FWD`). Not test-printed yet.
+The renders are made by [render/render.sh](../render/render.sh); the drawings by `cad/concepts/render_parts_v21.py`.
+
+This is the v2.1 frame, redone after the first test print (2026-12-18). That print slid off the head, its pods came out rough inside (their ceilings printed over supports), the right arm's hinge piece could not be fitted, and the cable exits were closed in.
+
+- **Source:** [cad/concepts/parts_v21.py](cad/concepts/parts_v21.py) (Python + manifold3d). It takes a reference Wayfarer frame STL as its argument (not in the repo) and writes the parts to `cad/concepts/parts_v21/`. Then `export_print_v21.py` writes the print files to [cad/concepts/print_v21/](cad/concepts/print_v21/), turned to sit on the bed. The script checks that every part is one watertight piece and that no part touches a board or another part.
+- **Frame size:** Wayfarer style, 48-20 lenses, **127 mm wide**. **Open frame, no lenses.** The arms don't fold, so no cable crosses a hinge, and both turn in by 1° for a light grip.
+- **Pods (lower rims):** each pod is open at the back (the cheek side) and sticks out only 2.8 mm behind the frame. The board slides in from behind with its cable already plugged in; J1 and the plug sit at the open back, and the plug pokes out about 1 mm. **A strip of tape over each bare end of the board** (on the pod's solid end walls, not over the plug) holds it in. No covers, clips or small screws.
+  - **Mic pod (left):** the board lies bare side down. Under each mic port is a 3 mm hole in the 1 mm bottom wall.
+  - **Speaker pod (right):** the board is flipped, so the speakers and J1 hang under it. J1 sits in a window in the bottom wall, so each speaker face is only 1.57 mm from the outside, over a plain 6 mm hole. There is air over the speakers' back vents.
+  - The pods sit 4.5 mm further from the nose than in the first draft, as in EchoSpeech, where the mic nearest the nose did worst.
+  - Every inside face of a pod prints facing up, so no supports go inside the pods.
+- **Corners:** the lower outer corners are a 6 mm round, and each pod's bottom follows it.
+- **Cables:** every path is open end to end, because the JST cables have a plug on each end and can't be threaded. From the plug a cable rises behind its pod into an open groove along the pod's top-back edge, goes up the corner slot, along the channels on the back of the frame, and into the left housing through windows that open up to the lid joint.
+- **Left arm and housing:** the arm is printed with the housing base (flat wall against the head, rails for the main board). The lid is thin over the main board and swells only over the Teensy; it has the USB opening, vents and a pinhole for the Teensy's button. 3 × M2×8 hold it.
+- **Arms to frame:** the frame has a small lug behind each corner. The left housing fits over its lug with 2 × M2×5 from the head side. The right arm ends in one U that slides forward over its lug, with 2 × M2×6 from outside; the U runs smoothly into the arm.
+- **Print:** PETG, 0.12 mm layers, 100% infill, 4 walls. Only the front needs supports (under its two curved-back ends). Settings and the order of steps are in [PRINT.md](cad/concepts/print_v21/PRINT.md).
 
 | Part | File | Volume |
 |---|---|---|
-| Front frame with pods, ribs, end blocks | `stl/front.stl` | 11.5 cm³ |
-| Left temple + housing tray | `stl/temple_left.stl` | 4.9 cm³ |
-| Housing cover | `stl/cover_left.stl` | 7.9 cm³ |
-| Right temple | `stl/temple_right.stl` | 5.9 cm³ |
-| Pod back caps | `stl/cap_mic.stl`, `stl/cap_speaker.stl` | 0.1 cm³ each |
+| Front with pods, cable channels, lugs, nose pads | `print_v21/1_front.stl` | 8.5 cm³ |
+| Left arm + housing base | `print_v21/2_temple_left.stl` | 4.6 cm³ |
+| Housing lid | `print_v21/3_housing_lid.stl` | 6.0 cm³ |
+| Right arm | `print_v21/4_temple_right.stl` | 3.9 cm³ |
 
-About 39 g of PETG if printed solid.
+About 29 g of PETG printed solid, plus supports.
 
 ---
 
@@ -471,7 +463,7 @@ About 39 g of PETG if printed solid.
 | 1 | ~~Ask JLC support about low-temp paste~~ Done 2026-12-08: JLC offers it (180 ± 5 °C, Standard PCBA, ENIG OK, ≈ USD 80, via PCBA Remark). Optional: confirm in chat that the oven peak stays ≤ 200 °C |
 | 2 | ~~Lay out the 3 boards~~ Done 2026-12-09 in KiCad, see `pcb/review.md` |
 | 3 | Firmware changes (section 7); the mic half can be tested on the v1 rig |
-| 4 | ~~Update the frame for the final board sizes~~ Done 2026-12-10 (`cad/glasses_v2.py`). Next: print and test-fit the front frame |
+| 4 | ~~Update the frame for the final board sizes~~ Done 2026-12-10. First test print 2026-12-18; v2.1 frame (`cad/concepts/parts_v21.py`) done 2026-12-19. Next: re-print and test-fit |
 | 5 | ~~Place JLC orders A and B; order cables~~ Done 2026-12-10 |
 | 6 | Bring-up tests 1–4, then assemble into the frame, tests 5–6, then data collection |
 
@@ -509,9 +501,10 @@ About 39 g of PETG if printed solid.
 | `pcb/fab.py`, `pcb/fab/` | JLC files: Gerber zip, BOM, CPL, assembly PDF, renders |
 | `pcb/ORDER.md` | How to place the JLC order |
 | `pcb/review.md` | Board review against this document |
-| `cad/glasses_v2.py` | Frame generator (frame, pods, housing, cable grooves) with the boards placed from `pcb/design.py` |
-| `cad/stl/*.stl` | Printable parts: front, left temple + housing tray, housing cover, right temple, 2 pod caps |
-| `cad/glasses_v2.glb` | Coloured assembly (frame, boards, cables) for any glTF viewer |
+| `cad/concepts/parts_v21.py` | **Current frame generator** (v2.1): front, both arms, housing lid, with the boards placed for the checks |
+| `cad/concepts/print_v21/` | Print-ready STLs (turned to sit on the bed), `print_bed.png` and `PRINT.md` with the settings |
+| `cad/concepts/parts_v21_*.png` | Drawings: printed parts, pods cut open, cable channels, exploded, sections |
+| `cad/glasses_v2.py`, `cad/stl/`, `cad/glasses_v2.glb` | The first v2 frame (before the test print), kept for reference |
 | `local/` | Git-ignored: vendor datasheet PDFs and private notes |
 
 **Datasheets** (not stored in the repo):

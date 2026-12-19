@@ -1,8 +1,10 @@
 #!/bin/bash
 # Regenerates the README images in docs/media/.
-#   glasses_*.png : v2/cad/glasses_v2.glb rendered by render/glasses.html in headless Chrome (three.js)
+#   glasses_*.png : the v2.1 frame (v2/cad/concepts/viewer_v21/glasses_v21.glb) rendered by render/glasses.html
+#                   in headless Chrome (three.js)
 #   board_*.png   : KiCad 3D renders of the three v2 boards (kicad-cli pcb render)
-# usage: render/render.sh   (needs Google Chrome, KiCad 8+ and Pillow; run v2/cad/glasses_v2.py first)
+# usage: render/render.sh   (needs Google Chrome, KiCad 8+ and Pillow; run v2/cad/concepts/parts_v21.py <ref STL>
+#          and glb_parts_v21.py first)
 set -e
 cd "$(dirname "$0")/.."
 OUT=docs/media

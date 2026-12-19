@@ -15,14 +15,14 @@ M = pickle.load(open(os.path.join(D, "meshes.pkl"), "rb"))
 META = json.load(open(os.path.join(D, "meta.json")))
 BG, BLUE, RED = "#F3F1EC", "#2f5fd0", "#c0392b"
 D_EDGE, D_Y = META["edge"] - PV.EDGE0, META["y0"] - PV.Y00     # where the arm joints moved (rev B is narrower)
-COL = dict(front=(0.22, 0.22, 0.25), cap_mic=(0.85, 0.45, 0.20), cap_speaker=(0.20, 0.55, 0.85),
+COL = dict(front=(0.22, 0.22, 0.25),
            temple_left=(0.33, 0.33, 0.37), housing_lid=(0.55, 0.58, 0.62), temple_right=(0.33, 0.33, 0.37),
            board_mic=(0.15, 0.55, 0.30), board_speaker=(0.15, 0.55, 0.30), board_main=(0.12, 0.45, 0.25),
            plug_mic=(0.93, 0.90, 0.80), plug_speaker=(0.93, 0.90, 0.80))
-NAME = dict(front="front.stl\nframe front", cap_mic="cap_mic.stl\n2 clips, mic pod", cap_speaker="cap_speaker.stl\n2 clips, speaker pod",
+NAME = dict(front="front.stl\nframe front",
             temple_left="temple_left.stl\nleft arm + housing base", housing_lid="housing_lid.stl\nhousing lid",
             temple_right="temple_right.stl\nright arm")
-PRINT = dict(front="front face down", cap_mic="flat, head side down", cap_speaker="flat, head side down",
+PRINT = dict(front="front face down",
              temple_left="head side down", housing_lid="open side down", temple_right="head side down")
 
 
@@ -66,7 +66,7 @@ def note(ax, Rm, p, text, dxy, color=RED, fs=10):
                 bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="none", alpha=0.92))
 
 
-EXP = dict(front=(0, 0, 0), cap_mic=(0, 22, 0), cap_speaker=(0, 22, 0), board_mic=(0, 12, 0), board_speaker=(0, 12, 0),
+EXP = dict(front=(0, 0, 0), board_mic=(0, 12, 0), board_speaker=(0, 12, 0),
            plug_mic=(0, 12, 0), plug_speaker=(0, 12, 0), temple_left=(0, 0, 0), housing_lid=(30, 0, 0), board_main=(14, 0, 0), temple_right=(-22, 0, 0))
 
 
@@ -79,8 +79,6 @@ def exploded():
         draw(ax, items, Rm); ax.set_title(title, fontsize=14)
         c = lambda k: M[k].bounds.mean(0) + EXP[k]
         note(ax, Rm, c("front") + (0, 0, 22), "front.stl: frame front", (0, 14))
-        note(ax, Rm, c("cap_mic"), "cap_mic.stl\n(2 clips, 1 × M1.2 each)", (-6, -30), color="#b45309")
-        note(ax, Rm, c("cap_speaker"), "cap_speaker.stl\n(2 clips, 1 × M1.2 each)", (-12, -26), color="#1d4ed8")
         note(ax, Rm, c("board_mic"), "mic board\n+ plug", (24, -4), color="#166534")
         note(ax, Rm, c("board_speaker"), "speaker board\n+ plug", (-24, -4), color="#166534")
         if el > 0:
@@ -94,10 +92,9 @@ def exploded():
 
 
 def sheet():
-    keys = ["front", "cap_mic", "cap_speaker", "temple_left", "housing_lid", "temple_right"]
-    views = dict(front=(200, 12), cap_mic=(-30, -40), cap_speaker=(-30, -40), temple_left=(-60, 18),
-                 housing_lid=(-120, 20), temple_right=(60, 18))
-    fig, axs = plt.subplots(2, 3, figsize=(18, 10), dpi=130); fig.patch.set_facecolor(BG)
+    keys = ["front", "temple_left", "housing_lid", "temple_right"]
+    views = dict(front=(200, 12), temple_left=(-60, 18), housing_lid=(-120, 20), temple_right=(60, 18))
+    fig, axs = plt.subplots(2, 2, figsize=(16, 10), dpi=130); fig.patch.set_facecolor(BG)
     for ax, k in zip(axs.flat, keys):
         m = M[k]
         draw(ax, [(m, COL[k], -m.bounds.mean(0))], rot(*views[k]))
@@ -132,7 +129,7 @@ def sections():
     sub = gs[0, :].subgridspec(1, 2)
     for j, (xc, kind) in enumerate(((PV.XM, "mic"), (-PV.XM, "speaker"))):
         ax = fig.add_subplot(sub[j])
-        draw(ax, [(M[k], COL[k], np.zeros(3)) for k in ("front", f"cap_{kind}", f"board_{kind}")], rot(0, -90))
+        draw(ax, [(M[k], COL[k], np.zeros(3)) for k in ("front", f"board_{kind}")], rot(0, -90))
         ax.set_xlim(xc - 17, xc + 17); ax.set_ylim(-13, 3)
         ax.set_title(f"{kind} pod from below ({'left' if kind == 'mic' else 'right'} lens): "
                      + ("3 mm holes under the mic ports" if kind == "mic" else "6 mm holes under the speakers") + "\n(1 mm bottom wall; the board shows green through them)", fontsize=11)
@@ -174,7 +171,7 @@ def pods():
         inv = np.c_[Rw.T, -Rw.T @ t]                              # world -> pod-local
         perm = np.array([[0, 1, 0], [0, 0, 1], [1, 0, 0]], float)
         side_T = np.c_[perm @ inv[:, :3], perm @ inv[:, 3]]      # plane local x = c, plot (local y, z)
-        keys = ["front", f"cap_{kind}", f"board_{kind}", f"plug_{kind}"]
+        keys = ["front", f"board_{kind}", f"plug_{kind}"]
         k = dict(color=RED, fontsize=9, arrowprops=dict(arrowstyle="->", color=RED))
         z0 = PV.Z0
         # 1) through a mic hole / speaker
@@ -203,7 +200,7 @@ def pods():
         ax.annotate("open back: board slides in from behind", xy=(side * -5.5, PV.YBACK), xytext=(side * 1.0, 9.4), ha="center", **k)
         ax.annotate("board", xy=(side * -8, B - 1.5), xytext=(side * 1.0, -9.6), ha="center", **k)
         ax.annotate("plug", xy=(0, B + 4.5), xytext=(side * -9.0, 7.0), **k)
-        ax.annotate("clip + M1.2 screw\nover each bare end", xy=(side * PV.SCR["sx"], PV.YBACK + 0.6), xytext=(side * 11.0, 7.0), ha="center", **k)
+        ax.annotate("tape over each\nbare board end", xy=(side * (PV.BW + PV.POD_HALF) / 2, PV.YBACK), xytext=(side * 11.0, 7.0), ha="center", **k)
     fig.tight_layout(); fig.savefig(os.path.join(HERE, "parts_v21_pods.png"), facecolor=BG); plt.close(fig)
 
 

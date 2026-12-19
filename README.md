@@ -14,15 +14,15 @@ Decoding software (a SoniSpeech reproduction): [akapegu/sonar-glasses](https://g
 
 ![v2 glasses, see-through: boards and cables inside the printed frame](docs/media/glasses_xray.png)
 
-<sub>v2 CAD, frame made see-through. The mic board and speaker board sit in pods in the lower rims, toward the outer corners. The main board
+<sub>v2.1 CAD, frame made see-through. The mic board and speaker board sit in pods in the lower rims, toward the outer corners. The main board
 and Teensy sit in the left temple. Cables run in grooves on the back of the frame, so none show from the front.</sub>
 
 ## v2: the glasses
 
 | | |
 |:---:|:---:|
-| ![v2 glasses, assembled](docs/media/glasses_hero.png) | ![v2 glasses, exploded: housing cover off, boards out of the pods](docs/media/glasses_exploded.png) |
-| Assembled. Open frame (no lenses), temples screw on, no hinges | Exploded: housing cover, main board with Teensy, the two rim boards |
+| ![v2 glasses, assembled](docs/media/glasses_hero.png) | ![v2 glasses, exploded: housing lid off, boards out of the pods, right arm off its lug](docs/media/glasses_exploded.png) |
+| Assembled. Open frame (no lenses), arms screw on, no hinges | Exploded: housing lid, main board with Teensy, the two rim boards, right arm |
 | ![v2 glasses from the front](docs/media/glasses_front.png) | |
 | From the front: pods under each lens, no cables visible | |
 
@@ -35,7 +35,18 @@ and Teensy sit in the left temple. Cables run in grooves on the back of the fram
 | Signal | FMCW chirps 22–55 kHz, 4 speaker-to-mic paths, raw PDM streamed over USB |
 | Power | USB from the laptop, about 155 mA |
 | Boards | Main 66 × 20 mm, mic and speaker boards 22 × 7 mm each. JLCPCB assembles them; the mics and speakers are fitted by hand afterwards |
-| Frame | Wayfarer style, 48-20 lenses, 127 mm wide, about 31 g of PETG, 7 × M2 and 4 × M1.2 screws |
+| Frame | Wayfarer style, 48-20 lenses, 127 mm wide, 4 printed parts, about 29 g of PETG, 7 × M2 screws |
+
+### Frame (3D print)
+
+| Printed parts | Pods cut open |
+|:---:|:---:|
+| ![The four printed parts with their sizes](v2/cad/concepts/parts_v21_sheet.png) | ![Mic and speaker pods cut through a hole, through the connector, and from above](v2/cad/concepts/parts_v21_pods.png) |
+| Front, left arm with the housing base, housing lid, right arm | Each board slides in from behind with its plug on; tape over the board ends holds it |
+| ![Frame from the wearer's side with the two cable channels coloured](v2/cad/concepts/parts_v21_back.png) | ![Exploded drawings from above and below](v2/cad/concepts/parts_v21_exploded.png) |
+| Cable channels on the back of the frame: mic (orange), speaker (blue) | How the parts come apart |
+
+Print-ready files and settings: [v2/cad/concepts/print_v21/](v2/cad/concepts/print_v21/) ([PRINT.md](v2/cad/concepts/print_v21/PRINT.md)).
 
 ### Boards
 
@@ -93,7 +104,7 @@ MEMS speakers rated to 80 kHz and a 22–55 kHz band. More figures, the measurem
 | Path | What it is |
 |---|---|
 | [v2/](v2/) | **Current build.** Build document, schematics, PCBs (KiCad), driver simulation, frame CAD and STLs |
-| [v2/cad/](v2/cad/) | Frame generator (Python + manifold3d), STLs to print, coloured assembly `glasses_v2.glb` |
+| [v2/cad/](v2/cad/) | Frame generator (Python + manifold3d). Current frame: [v2/cad/concepts/parts_v21.py](v2/cad/concepts/parts_v21.py), print files in [print_v21/](v2/cad/concepts/print_v21/) |
 | [v2/pcb/](v2/pcb/) | The three boards: KiCad projects, fabrication files, layout review |
 | [v1/](v1/) | Breadboard rig: firmware, capture tools, experiments, recognition demo, wiring and measurements |
 | [v1/experiments/echospeech/](v1/experiments/echospeech/) | Silent command recognition: data collection, training, results, live demo |

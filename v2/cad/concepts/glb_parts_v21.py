@@ -5,8 +5,8 @@ import numpy as np, trimesh
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GL = np.array([[1, 0, 0, 0], [0, 0, 1, 0], [0, -1, 0, 0], [0, 0, 0, 1.0]])   # CAD (X left, Y back, Z up) -> glTF (Y up)
-NODES = {"front": ("frame__front", (42, 44, 48)), "cap_mic": ("cap__mic", (214, 110, 40)),
-         "cap_speaker": ("cap__speaker", (47, 114, 217)), "temple_left": ("frame__temple_left", (42, 44, 48)),
+NODES = {"front": ("frame__front", (42, 44, 48)),
+         "temple_left": ("frame__temple_left", (42, 44, 48)),
          "housing_lid": ("frame__lid", (70, 74, 80)), "temple_right": ("frame__temple_right", (42, 44, 48)),
          "board_mic": ("board_mic", (40, 110, 60)), "board_speaker": ("board_speaker", (40, 110, 60)),
          "board_main": ("board_main", (29, 106, 51)),

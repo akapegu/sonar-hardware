@@ -62,7 +62,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <body>
 <section class="band"><div class="wrap">
   <h1>Sonar glasses v2.1 rev B: six printed parts, every board inside</h1>
-  <p class="lede">Rev B, after the first test print: a 127 mm Wayfarer-style frame split into the parts you print. Each pod is open at the back: the board slides in from behind, J1 and its plug sit at the open back, and two small clips hold the board's ends. The sound holes are in the pod's bottom wall. Every cable path is open end to end, so cables with plugs on both ends are laid in, never threaded. The left arm's housing opens with a screwed lid. Try Exploded to see how it comes apart.</p>
+  <p class="lede">Rev B, after the first test print: a 127 mm Wayfarer-style frame split into the parts you print. Each pod is open at the back: the board slides in from behind, J1 and its plug sit at the open back, and a strip of tape over each end of the board holds it in. The sound holes are in the pod's bottom wall. Every cable path is open end to end, so cables with plugs on both ends are laid in, never threaded. The left arm's housing opens with a screwed lid. Try Exploded to see how it comes apart.</p>
 
   <div class="sheet">
     <div class="stage" id="stage">
@@ -101,7 +101,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
         <tr><td>Width: main board / Teensy part</td><td class="n">1.0 / 2.3 cm</td></tr>
         <tr><th>To build</th><th></th></tr>
         <tr><td>Printed parts</td><td class="n">6</td></tr>
-        <tr><td>Screws: M2 / M1.2</td><td class="n">7 / 4</td></tr>
+        <tr><td>Screws: M2</td><td class="n">7</td></tr>
         <tr><td>Soldering at the pods</td><td class="n">none</td></tr>
         <tr><td>Arms angled in</td><td class="n">1° each</td></tr>
       </table>
@@ -113,8 +113,8 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <section class="band alt"><div class="wrap">
   <h2>What goes where</h2>
   <div class="cols">
-    <div class="part"><h3><i style="background:#d66e28"></i>Mic pod, under the left eye</h3><p>J1 and its plug stay on. The board slides into its slot from behind (the cheek side), bare side down, with the plug already on. The pod is open at the back, so J1 sits at the back edge and the plug pokes out about 1 mm; the pod sticks out only 2.8 mm behind the frame. Under each mic port is a 3 mm hole in the pod's 1 mm bottom wall, so each mic hears through its own board hole, as on the bare board. Two small clips, one over each bare end of the board with one M1.2 screw each, stop it sliding out. The pod sits 4.5 mm further out than in the first print, following EchoSpeech, where the mic nearest the nose did worst.</p></div>
-    <div class="part"><h3><i style="background:#2f72d9"></i>Speaker pod, under the right eye</h3><p>The board slides in upside down, so the speakers and J1 with its plug hang under it. J1 sits in a window through the bottom wall (you can see it from below), so the board sits low and each speaker face is only 1.57 mm from the outside, over a plain round 6.0 mm hole. The same two clips hold it, and there is air over the speakers' back vents.</p></div>
+    <div class="part"><h3><i style="background:#d66e28"></i>Mic pod, under the left eye</h3><p>J1 and its plug stay on. The board slides into its slot from behind (the cheek side), bare side down, with the plug already on. The pod is open at the back, so J1 sits at the back edge and the plug pokes out about 1 mm; the pod sticks out only 2.8 mm behind the frame. Under each mic port is a 3 mm hole in the pod's 1 mm bottom wall, so each mic hears through its own board hole, as on the bare board. A strip of tape over each bare end of the board (not over the plug) stops it sliding out. The pod sits 4.5 mm further out than in the first print, following EchoSpeech, where the mic nearest the nose did worst.</p></div>
+    <div class="part"><h3><i style="background:#2f72d9"></i>Speaker pod, under the right eye</h3><p>The board slides in upside down, so the speakers and J1 with its plug hang under it. J1 sits in a window through the bottom wall (you can see it from below), so the board sits low and each speaker face is only 1.57 mm from the outside, over a plain round 6.0 mm hole. Tape over its ends holds it the same way, and there is air over the speakers' back vents.</p></div>
     <div class="part"><h3><i style="background:#3a3c40"></i>Nose pads</h3><p>Two pads are moulded into the back of the rim on each side of the nose, as on the reference Wayfarer frame. Each is a rounded ridge about 1.3 cm tall that stands 3 mm proud of the frame, so the frame sits on the nose and the rims stay off the cheeks.</p></div>
     <div class="part"><h3><i style="background:#3a3c40"></i>Cables</h3><p>From the plug, the cable goes up behind the pod and is pressed into an open groove along the pod's top-back edge, runs to the pod's outer end and goes up a slot open toward the cheek into the channels on the back of the frame: the mic cable up the left corner, the speaker cable up the right corner and across the top. Tape over the channels. Both cables enter the housing at the left corner through windows that are open up to the lid joint, so the plugs drop in from the side and the lid closes over them. Nothing is threaded: both cables have a plug on each end. Use the DigiKey cables as bought: the extra length folds flat above the main board.</p></div>
     <div class="part"><h3><i style="background:#1d6a33"></i>Main board + Teensy, left housing</h3><p>The base is printed with the left arm: a flat wall against the head with two rails for the board. The lid is thin over the board and wide only over the Teensy, held by 3 screws. It has the USB opening at the back, vents over the processor and a pinhole for the Teensy's button.</p></div>
@@ -124,10 +124,10 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 
 <section class="band"><div class="wrap">
   <h2>The parts, drawn out</h2>
-  <figure class="shot"><img src="parts_v21_exploded.png" alt="Exploded views from above and below showing the frame front, the pod clips behind the pod boards, the housing lid pulled off the left arm, and the right arm"><figcaption>Exploded: each pod board slides in from behind and two small clips hold its ends; the lid comes off the left arm's housing.</figcaption></figure>
+  <figure class="shot"><img src="parts_v21_exploded.png" alt="Exploded views from above and below showing the frame front, the pod boards behind their pods, the housing lid pulled off the left arm, and the right arm"><figcaption>Exploded: each pod board slides in from behind and is taped in at its ends; the lid comes off the left arm's housing.</figcaption></figure>
   <figure class="shot"><img src="parts_v21_sheet.png" alt="The six printed parts one by one with their sizes in centimetres"><figcaption>The six printed parts with sizes and print orientation.</figcaption></figure>
   <figure class="shot"><img src="parts_v21_back.png" alt="The frame front seen from the wearer's side with the mic cable channel in orange and the speaker cable channel in blue"><figcaption>From the wearer's side: the mic cable channel (orange) and the speaker cable channel (blue).</figcaption></figure>
-  <figure class="shot"><img src="parts_v21_pods.png" alt="Each pod cut three ways: through a mic or speaker, through J1 and its plug, and seen from above at the plug's height, showing the open back and the clips"><figcaption>The pods cut open: J1 and the plug at each board's open back, the cable rising into the top-back groove, the holes under the mics and speakers, and the clips.</figcaption></figure>
+  <figure class="shot"><img src="parts_v21_pods.png" alt="Each pod cut three ways: through a mic or speaker, through J1 and its plug, and seen from above at the plug's height, showing the open back"><figcaption>The pods cut open: J1 and the plug at each board's open back, the cable rising into the top-back groove, and the holes under the mics and speakers.</figcaption></figure>
   <figure class="shot"><img src="parts_v21_sections.png" alt="The pods from below, and cut-through views of the left housing"><figcaption>The pods from below, the housing cut through the Teensy, and the front bay with the arm lug and the lid screw.</figcaption></figure>
 </div></section>
 
@@ -137,7 +137,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <thead><tr><th>Part</th><th>File</th><th>Size</th><th>Volume</th><th>Print</th></tr></thead>
     <tbody id="prints"></tbody>
   </table>
-  <p class="note">Hardware: 2 × M2×5 (left arm), 2 × M2×6 (right arm) and 3 × M2×8 (lid), all countersunk self-tapping. Plus 4 × M1.2×4 round-head laptop screws for the pod clips (they cut their own thread in the printed pilot holes, no drilling), and thin black tape for the cables. Nothing is glued.</p>
+  <p class="note">Hardware: 2 × M2×5 (left arm), 2 × M2×6 (right arm) and 3 × M2×8 (lid), all countersunk self-tapping. Plus thin tape for the pod boards and the cables. Nothing is glued.</p>
   <p class="note">Print every part solid (100% infill, 4 walls): the parts are small, and every screw then bites into solid plastic. Rules built into the files: no wall or ridge under 0.8 mm, the pods open toward the cheek so their insides print face up with no support, front-face edges start with a 45° chamfer so the first layers don't droop, sideways screw holes have a pointed 45° roof (teardrop) so they need no support, holes are 0.1 mm oversize for FDM shrink, and the boards have 0.25 mm play in their slots.</p>
 </div></section>
 
@@ -148,7 +148,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <li>Plug the 6-wire cable into the mic board's J1 and the 4-wire cable into the speaker board's J1.</li>
       <li>Mic pod: slide the board in from behind, bare side down. Lead the cable up behind the pod, press it into the groove along the pod's top-back edge and up the open slot at the pod's outer end.</li>
       <li>Speaker pod: slide the board in upside down (speakers and plug facing down) and lay its cable the same way.</li>
-      <li>Screw a clip over each bare end of each board (1 × M1.2×4 each), or just put a strip of tape over each board end (not over the plug). Look from below: each mic's board hole and each speaker should sit inside its hole.</li>
+      <li>Put a strip of tape over each bare end of each board (not over the plug). Look from below: each mic's board hole and each speaker should sit inside its hole.</li>
       <li>Lay the cables in the channels on the back of the frame and tape over them. Feed both plugs into the housing at the left corner.</li>
       <li>Screw the left arm to its lug (2 × M2×5 from the head side). Plug both cables into the main board, fold the extra cable flat over the board, slide the board with the Teensy onto the rails and screw on the lid (3 × M2×8).</li>
       <li>Slide the right arm's U over its lug and screw it on (2 × M2×6 from outside).</li>
@@ -158,12 +158,11 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <h2>Check before printing</h2>
     <div class="risk">
       <div><b>Rounded lower corners</b><span>To keep the pods (now 4.5 mm further out) inside the frame, the lower outer corners are a 6 mm round blended up the side, and each pod's bottom follows that round. Check the look and the cheek clearance.</span></div>
-      <div><b>Tiny screws</b><span>The pod clips use M1.2 screws in 1.0 mm pilot holes that print a little small, so the screws cut their own thread. If a hole prints closed, open it with a hot needle. Drive the screws gently and stop when snug: PETG strips if over-tightened.</span></div>
       <div><b>Teensy button pinhole</b><span>It's placed 3 mm from the Teensy's end opposite the USB. Check it against your Teensy before printing the lid.</span></div>
       <div><b>Narrow cable channels</b><span>To keep 0.8 mm ridges beside them, the channels are 1.2 mm wide on the top rim and 1.4 mm on the side rims, 2 mm deep. The wires lie two abreast. Check that your cables fit in the first test print.</span></div>
       <div><b>Weight</b><span>The main board and Teensy make the left side about 17 g heavier. If the glasses tip, tape coins near the right ear tip to find the mass needed; a counterweight pocket can then go in the right arm.</span></div>
       <div><b>Plug sticks out</b><span>The plugs poke about 1 mm out of the pods' open backs, toward the cheeks, and the speaker plug shows from below. Check that they don't touch your cheeks.</span></div>
-      <div><b>Rev B not test-printed yet</b><span>Print the front and the clips first and check that the boards, with plugs on, fit before printing the rest.</span></div>
+      <div><b>Rev B not test-printed yet</b><span>Print the front first and check that the boards, with plugs on, fit before printing the rest.</span></div>
     </div>
   </div>
 </div></section>
@@ -173,9 +172,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 {
 const prints=[
   ["Frame front","front.stl","12.7 × 2.2 × 4.3 cm","8.4 cm³","Front face down. The frame curves back toward the arms, so its ends lift off the bed: tree supports there only, none in the pods, then sand lightly"],
-  ["Mic pod clips (2)","cap_mic.stl","0.49 × 0.38 × 0.12 cm each","0.03 cm³","Flat, screw-head side down"],
-  ["Speaker pod clips (2)","cap_speaker.stl","0.49 × 0.32 × 0.12 cm each","0.02 cm³","Flat, screw-head side down"],
-  ["Left arm + housing base","temple_left.stl","0.6 × 13.8 × 3.0 cm","4.6 cm³","Head side down"],
+    ["Left arm + housing base","temple_left.stl","0.6 × 13.8 × 3.0 cm","4.6 cm³","Head side down"],
   ["Housing lid","housing_lid.stl","1.9 × 8.2 × 2.6 cm","6.0 cm³","Open side down: the inside roof bridges, the outside stays clean"],
   ["Right arm","temple_right.stl","1.0 × 13.7 × 2.8 cm","3.9 cm³","Head side down, no support"],
 ];
@@ -218,7 +215,7 @@ function setCam(k,instant){const d=new THREE.Vector3(...CAMS[k]).normalize().mul
 const items=[];
 const frameMat=new THREE.MeshPhysicalMaterial({color:0x2a2c30,roughness:0.5,metalness:0,clearcoat:0.25,clearcoatRoughness:0.6});
 const xrayMat=new THREE.MeshPhysicalMaterial({color:0x7d9ba0,roughness:0.3,transparent:true,opacity:0.16,depthWrite:false,side:THREE.DoubleSide});
-const EXP={frame__temple_right:[-22,0,0],frame__lid:[30,0,0],board_main:[14,0,0],board_mic:[0,0,-12],board_speaker:[0,0,-12],plug_:[0,0,-12],cap__:[0,0,-22]};
+const EXP={frame__temple_right:[-22,0,0],frame__lid:[30,0,0],board_main:[14,0,0],board_mic:[0,0,-12],board_speaker:[0,0,-12],plug_:[0,0,-12]};
 
 function onModel(g){
   status.remove();
@@ -237,13 +234,13 @@ const fail=err=>{status.textContent='The 3D model could not be loaded: '+String(
   const res=await fetch('glasses_v21.txt');if(!res.ok)throw new Error('HTTP '+res.status);
   const reader=res.body.getReader();const parts=[];let got=0;
   for(;;){const{done,value}=await reader.read();if(done)break;parts.push(value);got+=value.length;
-    status.textContent=`Loading the 3D model… ${Math.round(got/1024)} of 2633 KB`;}
+    status.textContent=`Loading the 3D model… ${Math.round(got/1024)} of 2500 KB`;}
   const txt=new TextDecoder().decode(await new Blob(parts).arrayBuffer()).replace(/\s+/g,'');
   const bin=atob(txt);const buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);
   new GLTFLoader().parse(buf.buffer,'',onModel,fail);
 })().catch(fail);
 
-const LABELS=[["Mic pod · open back, 2 clips",[41.5,-21.6,-4]],["Speaker pod · open back, 2 clips",[-41.5,-21.6,-4]],["Cable channel (back)",[0,13.5,-5.5]],["Nose pads",[-11,-4,-9]],["Housing lid · 3 × M2",[80.7,19.1,-67.9]],["USB to computer",[76,-6,-93.9]],["Right arm fork · 2 × M2",[-65,12.5,-17]]];
+const LABELS=[["Mic pod · open back, taped",[41.5,-21.6,-4]],["Speaker pod · open back, taped",[-41.5,-21.6,-4]],["Cable channel (back)",[0,13.5,-5.5]],["Nose pads",[-11,-4,-9]],["Housing lid · 3 × M2",[80.7,19.1,-67.9]],["USB to computer",[76,-6,-93.9]],["Right arm U · 2 × M2",[-65,12.5,-17]]];
 function addLabels(){for(const[t,p]of LABELS){const d=document.createElement('div');d.className='lab';d.textContent=t;const o=new CSS2DObject(d);o.position.set(...p);scene.add(o);}}
 
 let explode=0,explodeTo=0;
