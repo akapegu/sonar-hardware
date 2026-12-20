@@ -74,15 +74,21 @@ If the rows are swapped, stop: the board would be wired to the wrong Teensy pins
 Take the assembled mic and speaker boards, the parts and the paste to the shop with these rules:
 
 **Mics (M1, M2 on the first mic board; SPH0641LU4H-1):**
-- LGA part, pads underneath, sound hole in the middle of its bottom. Hot air (or preheater + hot air), normal solder (rated for a 260 °C reflow).
-- Pin-1 dot at the **lower-right** of each mic, with the board's connector at the top. The mic's sound hole sits over the 0.5 mm hole in the board.
+- LGA part, pads underneath, bottom port offset 0.71 mm from the body centre. Hot air (or preheater + hot air), normal solder (rated for a 260 °C reflow).
+- Align the PCB pin-1 dot with the **lower-right** pin of each mic, with the board's connector at the top. The mic's sound hole sits over the 0.5 mm hole in the board.
 - Keep solder and flux out of the sound hole. **No washing, no ultrasonic cleaning.**
+- From the datasheet (sections 12–13): peak 260 °C on the package, 20–40 s near the peak, 60–150 s above 217 °C, ramp up ≤ 3 °C/s. **At most 3 heat cycles per mic**, so at most 2 re-tries. No brushing, with or without solvent. Never poke anything into the sound hole (not even through the board's hole to clear flux), no compressed air over 30 psi into it, and no hot air or vacuum aimed at it from below. Pick the mic up by the middle of its lid only, at least 0.25 mm in from the edges. MSL 1: no baking needed.
+- The same 138 °C low-temp paste as the speakers is fine here too, if the shop prefers one paste for both.
 
 **Speakers (SP1, SP2 on the first speaker board; UA-C0503-3T):**
 - **Low-temp paste only** (Chip Quik SMDLTLFP, Bi-Sn-Ag, melts at 138 °C). Board **below 200 °C**; datasheet limits: peak ≤ 200 °C for ≤ 20 s, ≤ 120 s above 157 °C.
 - **Narrow pad (+) on the left, wide rounded pad (−) on the right**, connector at the top. The silkscreen dot and the mark on the speaker's lid are the (−) side.
 - Keep paste and flux off the 1.5 mm vent hole. No washing. No leaded solder on these joints (lead + bismuth melts near 96 °C).
 - Afterwards, a thin bead of glue around each speaker's edge (airtight seal; the back vents only through the hole).
+- From the datasheet (handling and reflow pages): preheat 110–145 °C for at most 60 s, ramp up ≤ 3 °C/s, at most 240 s from room temperature to the peak. Low-temp paste melts at 138 °C, so a bottom preheater plus gentle, low-flow hot air from above is enough; the speaker never needs to get near 200 °C.
+- Hold the speaker **from the sides with blunt, curved tweezers**: no sharp tweezers, don't bend it, never touch the MEMS chip through its back opening.
+- The pads sit fully under the speaker (inside its 4.85 mm outline), so the datasheet's soldering-iron method (340 °C, 1–2 s on the pads) doesn't apply to this board: use paste and heat.
+- Keep the glue off the speaker's top cover: the sound comes out there. The seal only has to close the gap between the speaker's underside and the board.
 
 **Checks (multimeter):** mic board J1: no short from pin 1 (VDD), 3 (CLK), 5, 6 (DATA) to GND (pins 2, 4) or to each other. Speaker board J1: each speaker ≈ 7–11 nF across its pins (1–2, 3–4), no short.
 
