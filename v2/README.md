@@ -4,7 +4,7 @@ A wearable test rig for ultrasonic silent-speech sensing: 3D-printed glasses wit
 
 **Status (2026-12-21)** — Boards ordered on December 10. The [v2.5 slim frame](cad/README.md) passed digital fit checks and is being printed. [Download the four STLs, assembly guide and offline viewer](https://github.com/akapegu/sonar-hardware/raw/main/v2/cad/Sonar-v2.5-slim-frame.zip). The 33 Ω mic clock circuit needs a scope check before regular use. See [bench checkout](#10-bring-up-tests-in-order).
 
-![v2 glasses, see-through: boards and cables inside the printed frame](../docs/media/glasses_xray.png)
+![V2.5 X-ray view of the boards, fasteners and cable channels](../docs/media/glasses_xray.png)
 
 | Section | |
 |---|---|
@@ -423,7 +423,7 @@ Use an off-head fixture. Remove USB power before changing cables or parts. The t
 | 1 | ~~Ask JLC support about low-temp paste~~ Done 2026-12-08: JLC offers it (180 ± 5 °C, Standard PCBA, ENIG OK, ≈ USD 80, via PCBA Remark). Optional: confirm in chat that the oven peak stays ≤ 200 °C |
 | 2 | ~~Lay out the 3 boards~~ Done 2026-12-09 in KiCad, see `pcb/review.md` |
 | 3 | Firmware changes (section 7); the mic half can be tested on the v1 rig |
-| 4 | ~~Update the frame for the final board sizes~~ Done 2026-12-10. First test print 2026-12-18; v2.1 frame (`cad/concepts/parts_v21.py`) done 2026-12-19. Next: re-print and test-fit |
+| 4 | [V2.5 frame](cad/README.md) in print. Check the board seats, tape retention, wiring and wearable fit on the physical assembly. |
 | 5 | ~~Place JLC orders A and B; order cables~~ Done 2026-12-10 |
 | 6 | Bench steps 1–5, then acoustic checks before and after installation, then data collection |
 

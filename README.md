@@ -15,19 +15,19 @@ Extract the ZIP and open `Sonar-v2.5.html` locally for the 3D inspector, X-ray, 
 
 V1 recognised 94.0% of digits and 98.8% of music commands on held-out sessions for one wearer using keypress boundaries. Hands-free results are reported [separately](v1/experiments/echospeech/README.md).
 
-![v2 glasses, see-through: boards and cables inside the printed frame](docs/media/glasses_xray.png)
+![V2.5 X-ray view of the boards, fasteners and cable channels](docs/media/glasses_xray.png)
 
-<sub>v2.1 CAD, frame made see-through. The mic board and speaker board sit in pods in the lower rims, toward the outer corners. The main board
+<sub>V2.5 CAD with the frame shown in X-ray. The mic board and speaker board sit in pods in the lower rims, toward the outer corners. The main board
 and Teensy sit in the left temple. Cables run in grooves on the back of the frame, so none show from the front.</sub>
 
-## V2 hardware overview (v2.1 renders)
+## V2.5 assembly
 
 | | |
 |:---:|:---:|
 | ![v2 glasses, assembled](docs/media/glasses_hero.png) | ![v2 glasses, exploded: housing lid off, boards out of the pods, right arm off its lug](docs/media/glasses_exploded.png) |
-| Assembled. Open frame (no lenses), arms screw on, no hinges | Exploded: housing lid, main board with Teensy, the two rim boards, right arm |
-| ![v2 glasses from the front](docs/media/glasses_front.png) | |
-| From the front: pods under each lens, no cables visible | |
+| Assembled. Open frame (no lenses), arms screw on, no hinges | Exploded view with both arms, lid, boards and seven screws |
+
+![V2.5 from the front with rounded lower corners and recessed boards](docs/media/glasses_front.png)
 
 | Part | v2 |
 |---|---|

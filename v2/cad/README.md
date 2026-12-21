@@ -37,18 +37,22 @@ The 127 mm frame has rounded lower corners, cheek-side plugs, and front-flared m
 
 [check_fit.py](concepts/check_fit.py) loads the assembly STLs and the board placements from [design.py](../pcb/design.py). The 298 checks include sampled insertion paths, pocket offsets, acoustic clearance, rear vent space, arm and lid travel, and a 10.5 × 7 mm USB overmould gauge. These are rigid-body checks with nominal PCBs. Print shrinkage, manual placement, wiring, button location, solder fillets, optional underside parts and fit on the wearer still need physical checks.
 
-## V2.1 assembly reference
+## V2.5 assembly
 
 | Assembled | Exploded |
 |:---:|:---:|
 | ![v2 glasses, assembled](../../docs/media/glasses_hero.png) | ![v2 glasses, exploded](../../docs/media/glasses_exploded.png) |
+
+Rebuild these views from the v2.5 offline inspector using `render/render.sh --glasses-only` in the repository root. The renderer uses Chrome, Three.js from jsDelivr and Pillow.
+
+## V2.1 assembly reference
 
 | Printed parts | Pods cut open |
 |:---:|:---:|
 | ![The four printed parts with their sizes](concepts/parts_v21_sheet.png) | ![Mic and speaker pods cut through a hole, through the connector, and from above](concepts/parts_v21_pods.png) |
 | ![Frame from the wearer's side with the two cable channels coloured](concepts/parts_v21_back.png) | ![Exploded drawings from above and below](concepts/parts_v21_exploded.png) |
 
-The renders are made by [render/render.sh](../../render/render.sh); the drawings by `concepts/render_parts_v21.py`.
+The drawings use `concepts/render_parts_v21.py`.
 
 This is the v2.1 frame, redone after the first test print (2026-12-18). That print slid off the head, its pods came out rough inside (their ceilings printed over supports), the right arm's hinge piece could not be fitted, and the cable exits were closed in.
 
@@ -82,5 +86,5 @@ About 29 g of PETG printed solid, plus supports.
 | [concepts/parts_v21.py](concepts/parts_v21.py) | Base frame and arm generator (v2.1). Run with a reference Wayfarer STL as its argument |
 | [concepts/export_print_v21.py](concepts/export_print_v21.py) | Writes [concepts/print_v21/](concepts/print_v21/): STLs turned to sit on the bed, `print_bed.png`, `PRINT.md` |
 | [concepts/render_parts_v21.py](concepts/render_parts_v21.py) | The drawings `concepts/parts_v21_*.png` |
-| [concepts/glb_parts_v21.py](concepts/glb_parts_v21.py) | The 3D model for the viewer and for `render/render.sh` |
+| [concepts/glb_parts_v21.py](concepts/glb_parts_v21.py) | The original v2.1 viewer model |
 | `glasses_v2.py`, `stl/`, `glasses_v2.glb` | The first v2 frame (before the test print), kept for reference |

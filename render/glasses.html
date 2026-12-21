@@ -3,13 +3,12 @@
 <head>
 <meta charset="utf-8">
 <title>Sonar glasses render</title>
-<!-- Studio renders of the v2.1 frame (v2/cad/concepts/viewer_v21/glasses_v21.glb, made by glb_parts_v21.py) for the README. Driven by render/render.sh (headless Chrome).
+<!-- Studio renders of the v2.5 frame from the standalone inspector for the README. Driven by render/render.sh (headless Chrome).
      Query: ?view=hero|xray|exploded|front|side|under  &w=1600&h=900 -->
 <style>
 html,body{margin:0;background:#fff;overflow:hidden}
 #labels{position:absolute;inset:0;pointer-events:none}
-.lab{font:600 15px/1.2 -apple-system,Helvetica,Arial,sans-serif;color:#14161a;background:#fff;border:1px solid #c9ced2;padding:5px 9px;border-radius:5px;white-space:nowrap;transform:translateY(-22px);box-shadow:0 1px 4px #0002}
-.lab::after{content:"";position:absolute;left:50%;bottom:-8px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:#0b5d63}
+.lab{font:600 15px/1.2 -apple-system,Helvetica,Arial,sans-serif;color:#14161a;background:#fff;border:1px solid #c9ced2;padding:5px 9px;border-radius:5px;white-space:nowrap;position:absolute;transform:translate(-50%,-50%);box-shadow:0 1px 4px #0002}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
@@ -17,9 +16,8 @@ html,body{margin:0;background:#fff;overflow:hidden}
 <div id="labels"></div>
 <script type="module">
 import * as THREE from 'three';
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {CSS2DRenderer,CSS2DObject} from 'three/addons/renderers/CSS2DRenderer.js';
+
 import {toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
 
 const q=new URLSearchParams(location.search);
@@ -30,7 +28,7 @@ renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.setClearColor(0xffffff,1);
 document.body.prepend(renderer.domElement);
-const css=new CSS2DRenderer({element:document.getElementById('labels')});css.setSize(W,H);
+
 
 const scene=new THREE.Scene();
 scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),0.04).texture;
@@ -39,32 +37,75 @@ key.shadow.mapSize.set(4096,4096);Object.assign(key.shadow.camera,{left:-170,rig
 key.shadow.radius=8;key.shadow.bias=-0.0004;scene.add(key);
 const rim=new THREE.DirectionalLight(0xffffff,0.6);rim.position.set(-200,80,-160);scene.add(rim);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(2000,2000),new THREE.ShadowMaterial({opacity:0.13}));
-ground.rotation.x=-Math.PI/2;ground.position.y=-26;ground.receiveShadow=true;scene.add(ground);
+ground.rotation.x=-Math.PI/2;ground.position.y=view==='exploded'?-45:-26;ground.receiveShadow=true;scene.add(ground);
 
 const frameMat=new THREE.MeshPhysicalMaterial({color:0x3a3e44,roughness:0.55,clearcoat:0.25,clearcoatRoughness:0.5});
 const ghostMat=new THREE.MeshPhysicalMaterial({color:0x9fb4bb,roughness:0.25,transparent:true,opacity:0.14,depthWrite:false,side:THREE.DoubleSide});
-const EXP={frame__lid:[48,0,0],frame__temple_right:[-35,0,0],board_main:[22,0,0],board_mic:[0,0,-19],board_speaker:[0,0,-19],plug_:[0,0,-19]};
-
-const CAMS={hero:[1.05,0.55,1.0,265],xray:[1.05,0.55,1.0,265],exploded:[1.05,0.55,1.0,330],front:[0,0.06,1,280],side:[1,0.1,0.02,290],under:[0.3,-0.9,0.6,300]};
-const TGT={exploded:[22,-2,-62],front:[0,-2,-10]};
+const CAMS={hero:[1.05,0.55,1.0,265],xray:[1.05,0.55,1.0,300],exploded:[1.05,0.65,1.0,370],front:[0,0.06,1,280],side:[1,0.1,0.02,290],under:[0.3,-0.9,0.6,300]};
+const TGT={exploded:[28,-3,-73],front:[0,-2,-10]};
 const target=new THREE.Vector3(...(TGT[view]||[9,-2,-62]));
 const camera=new THREE.PerspectiveCamera(28,W/H,1,4000);
 const c=CAMS[view]||CAMS.hero;camera.position.copy(target).add(new THREE.Vector3(c[0],c[1],c[2]).normalize().multiplyScalar(c[3]));camera.lookAt(target);
 
-const LABELS={xray:[["Mic board · 2 PDM mics",[41.5,-19.7,-5.8]],["Speaker board · 2 MEMS speakers",[-41.5,-18.9,-5.8]],
-  ["Main board: DAC + bridge driver",[64,10,-45]],["Teensy 4.0",[68,10,-80]],["USB",[76,-6,-93.9]],["Cable channels (back of the frame)",[-20,14,-6]]]};
+// Offsets in screen pixels keep labels off the components they identify.
+const labels=[
+  ['Mic board · 2 PDM mics',[43.5,-19.7,-7.5],204,4],
+  ['Speaker board · 2 MEMS speakers',[-43.5,-18.9,-7.5],20,103],
+  ['Main board · DAC + bridge driver',[64,8,-41],-65,-142],
+  ['Teensy 4.0',[73,10,-80],-26,-141],
+  ['USB',[77,6,-94],45,115],
+  ['Cable channels',[-20,14,-6],160,-83]
+];
 
-new GLTFLoader().load('../v2/cad/concepts/viewer_v21/glasses_v21.glb',g=>{
-  g.scene.traverse(o=>{if(!o.isMesh)return;const n=o.name;o.castShadow=true;
-    if(!o.geometry.attributes.normal)o.geometry=toCreasedNormals(o.geometry,Math.PI/6); // GLB from trimesh has no normals
-    if(n.startsWith('frame'))o.material=view==='xray'?ghostMat:frameMat;
-    if(view==='xray'&&n.startsWith('frame'))o.castShadow=false;
-    if(view==='exploded'){const k=Object.keys(EXP).find(k=>n.startsWith(k));if(k)o.position.add(new THREE.Vector3(...EXP[k]));if(n.startsWith('cable'))o.visible=false;}
-  });
-  scene.add(g.scene);
-  for(const[t,p]of LABELS[view]||[]){const d=document.createElement('div');d.className='lab';d.textContent=t;const o=new CSS2DObject(d);o.position.set(...p);scene.add(o);}
-  renderer.render(scene,camera);css.render(scene,camera);document.title='done';
-},undefined,e=>{document.title='error '+e});
+// Read only the embedded geometry, without executing the viewer's JavaScript.
+// The viewer stores 5 µm delta-coded coordinates and triangle indices.
+const source=await (await fetch('../v2/cad/concepts/viewer_v25/index.html')).text();
+const meta=JSON.parse(source.match(/^const meta=(.*)$/m)[1]);
+const raw=Uint8Array.from(atob(source.match(/atob\('([^']+)'\)/)[1]),c=>c.charCodeAt(0));
+const data=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+const colors={pcb:0x197659,teensy:0x16726a,sensor:0xb1bdc7,metal:0xbcc5cd,chip:0x30383e,gold:0xd8a550,plug:0xf0dfbf};
+let offset=0;
+for(const [name,mat,travel,n,m] of meta){
+  const v=new Int16Array(data,offset,3*n), f=new Uint16Array(data,offset+6*n,m);
+  offset+=6*n+2*m;
+  // Omit section cuts and virtual tape markers from the physical assembly.
+  if(/^(corner|port|flared)|Shell$|Tape$/.test(name))continue;
+  for(let i=3;i<v.length;i++)v[i]+=v[i-3];
+  for(let i=1;i<f.length;i++)f[i]+=f[i-1];
+  const geom=new THREE.BufferGeometry();
+  geom.setAttribute('position',new THREE.BufferAttribute(Float32Array.from(v,x=>x/200),3));
+  geom.setIndex(new THREE.BufferAttribute(f,1));
+  geom.rotateX(-Math.PI/2);
+  const shell=mat==='frame'||mat==='lid';
+  const material=shell?(view==='xray'?ghostMat:frameMat):
+    new THREE.MeshStandardMaterial({color:colors[mat],metalness:mat==='metal'?0.55:0.04,roughness:0.5});
+  const mesh=new THREE.Mesh(toCreasedNormals(geom,Math.PI/6),material);
+  mesh.castShadow=!(shell&&view==='xray');
+  if(view==='exploded'){
+    const [x,y,z]=travel;
+    mesh.position.set(x,z-(/^(mic|speaker)/.test(name)?15:0),-y);
+  }
+  scene.add(mesh);
+}
+if(offset!==data.byteLength)throw Error('Viewer geometry size mismatch');
+renderer.render(scene,camera);
+if(view==='xray'){
+  const layer=document.getElementById('labels');
+  const lines=document.createElement('canvas');
+  lines.width=W*devicePixelRatio;lines.height=H*devicePixelRatio;
+  lines.style.width=W+'px';lines.style.height=H+'px';layer.append(lines);
+  const ctx=lines.getContext('2d');ctx.scale(devicePixelRatio,devicePixelRatio);
+  ctx.strokeStyle='#31666b';ctx.fillStyle='#0b5d63';ctx.lineWidth=1.2;
+  for(const [text,point,dx,dy] of labels){
+    const p=new THREE.Vector3(...point).project(camera);
+    const x=(1+p.x)*W/2,y=(1-p.y)*H/2;
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+dx,y+dy);ctx.stroke();
+    ctx.beginPath();ctx.arc(x,y,3.8,0,2*Math.PI);ctx.fill();
+    const d=document.createElement('div');d.className='lab';d.textContent=text;
+    d.style.left=(x+dx)+'px';d.style.top=(y+dy)+'px';layer.append(d);
+  }
+}
+document.title='done';
 </script>
 </body>
 </html>
