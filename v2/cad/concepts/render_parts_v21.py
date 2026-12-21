@@ -38,12 +38,12 @@ def draw(ax, items, Rm, light=(0.35, -0.6, 0.72)):
     L = np.array(light, float); L /= np.linalg.norm(L)
     P, C, Dp = [], [], []
     for m, base, off in items:
-        v = (m.vertices + off) @ Rm.T
+        v = np.einsum("ij,kj->ik", m.vertices + off, Rm)
         tri = v[m.faces]
         n = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
         n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12
         vis = n[:, 1] < 0
-        sh = 0.38 + 0.62 * np.clip(n[vis] @ L, 0, 1)
+        sh = 0.38 + 0.62 * np.clip(np.einsum("ij,j->i", n[vis], L), 0, 1)
         P.append(tri[vis][:, :, [0, 2]]); C.append(np.c_[np.outer(sh, base), np.ones(vis.sum())]); Dp.append(tri[vis][:, :, 1].mean(1))
     P, C, Dp = np.concatenate(P), np.clip(np.concatenate(C), 0, 1), np.concatenate(Dp)
     o = np.argsort(-Dp)
@@ -132,7 +132,7 @@ def sections():
         draw(ax, [(M[k], COL[k], np.zeros(3)) for k in ("front", f"board_{kind}")], rot(0, -90))
         ax.set_xlim(xc - 17, xc + 17); ax.set_ylim(-13, 3)
         ax.set_title(f"{kind} pod from below ({'left' if kind == 'mic' else 'right'} lens): "
-                     + ("3 mm holes under the mic ports" if kind == "mic" else "6 mm holes under the speakers") + "\n(1 mm bottom wall; the board shows green through them)", fontsize=11)
+                     + ("3 mm holes under the mic ports" if kind == "mic" else "6 mm holes under the speakers") + "\n(populated board shown in green)", fontsize=11)
     # housing: plane through the Teensy (y = y0 + 58), seen from behind: (x, z)
     h = META["housing"]; y0 = META["y0"]
     T = np.array([[1, 0, 0, 0], [0, 0, 1, 0], [0, 1, 0, 0]], float)     # world (x,y,z) -> (x, z, y): plane y = c
@@ -147,7 +147,7 @@ def sections():
     ax = fig.add_subplot(gs[1, 1])
     section(ax, ["temple_left", "housing_lid", "board_main", "front"], T, y0 + 4.0,
             "Housing front bay: frame lug + lid screw", (h["xi"] - 3, h["xi"] + 14), (h["zlo"] - 2, h["zhi"] + 2))
-    ax.annotate("frame lug\n(2 M2 from the head side)", xy=(64.5 + D_EDGE, 9.0), xytext=(h["xi"] + 7, h["zhi"] + 0.3), color=RED, fontsize=9,
+    ax.annotate("frame lug\n(2 M2 from the head side)", xy=(64.5 + D_EDGE, 9.0), xytext=(h["xi"] + 4.5, h["zhi"] + 0.3), color=RED, fontsize=9,
                 arrowprops=dict(arrowstyle="->", color=RED))
     ax.annotate("lid screw boss", xy=(h["xi"] + 4.5, h["zlo"] + 3.6), xytext=(h["xi"] + 6, h["zlo"] - 1.4), color=RED, fontsize=9,
                 arrowprops=dict(arrowstyle="->", color=RED))
@@ -172,33 +172,34 @@ def pods():
         perm = np.array([[0, 1, 0], [0, 0, 1], [1, 0, 0]], float)
         side_T = np.c_[perm @ inv[:, :3], perm @ inv[:, 3]]      # plane local x = c, plot (local y, z)
         keys = ["front", f"board_{kind}", f"plug_{kind}"]
-        k = dict(color=RED, fontsize=9, arrowprops=dict(arrowstyle="->", color=RED))
+        k = dict(color=RED, fontsize=9, bbox=dict(fc="white", ec="none", alpha=0.9, pad=1.5),
+                 arrowprops=dict(arrowstyle="->", color=RED))
         z0 = PV.Z0
         # 1) through a mic hole / speaker
         ax = axs[row, 0]
         section(ax, keys, side_T, 7.5, f"{kind} pod, cut through a {'mic hole' if kind == 'mic' else 'speaker'}"
                 " (front of the glasses on the left)", (-8, 9), (-27, -15))
         if kind == "mic":
-            ax.annotate("3 mm hole (back side flat): the mic hears\nthrough its own board hole, as on the bare board", xy=(B + 1.95, z0 + 0.3), xytext=(1.0, -26.3), **k)
-            ax.annotate("1.0 mm bottom wall under the board", xy=(B - 3, z0 + 0.3), xytext=(3.5, -16.0), **k)
+            ax.annotate("3 mm opening under\nthe PCB port", xy=(B + 1.95, z0 + 0.3), xytext=(1.0, -26.3), **k)
+            ax.annotate("1 mm floor", xy=(B - 3, z0 + 0.3), xytext=(1.0, -16.0), **k)
         else:
-            ax.annotate("speaker face 1.57 mm up, over\na plain round 6.0 mm hole", xy=(B, PV.SPK["seat"] - 0.5), xytext=(3.0, -26.3), **k)
-            ax.annotate("air over the\nspeaker vent holes", xy=(B, PV.SPK["board"] + 1.3), xytext=(3.5, -16.0), **k)
+            ax.annotate("6 mm opening\n1.57 mm nominal recess", xy=(B, PV.SPK["seat"] - 0.5), xytext=(0.0, -26.3), **k)
+            ax.annotate("air over the\nspeaker vent holes", xy=(B, PV.SPK["board"] + 1.3), xytext=(1.0, -16.0), **k)
         # 2) through J1
         ax = axs[row, 1]
         section(ax, keys, side_T, 0.0, f"{kind} pod, cut through J1 and the plug (front on the left)", (-8, 9), (-27, -15))
         if kind == "mic":
             ax.annotate("J1 + plug on top of the board,\nplug pokes out of the open back", xy=(B + 4.5, -18.3), xytext=(-7.5, -16.0), **k)
-            ax.annotate("cable: up behind the pod into\nthe open groove on its top-back edge", xy=(PV.YBACK - 0.7, PV.Z1 - 0.6), xytext=(0.5, -26.3), **k)
+            ax.annotate("cable: up behind the pod into\nthe open groove on its top-back edge", xy=(PV.YBACK - 0.7, PV.Z1 - 0.6), xytext=(-1.5, -26.3), **k)
         else:
             ax.annotate("board flipped: J1 + plug hang under it,\nin a window (visible from below)", xy=(B + 2.5, PV.ZB + 1.0), xytext=(-7.5, -26.3), **k)
-            ax.annotate("cable: up behind the pod\ninto the top-back groove", xy=(PV.YBACK - 0.7, PV.Z1 - 1.0), xytext=(1.0, -16.0), **k)
+            ax.annotate("cable: up behind the pod\ninto the top-back groove", xy=(PV.YBACK - 0.7, PV.Z1 - 1.0), xytext=(0.0, -16.0), **k)
         # 3) plan cut at the plug's height, seen from above (front of the glasses at the bottom)
         ax = axs[row, 2]
         zc = (PV.MIC["board"] + 0.8 + 1.45) if kind == "mic" else (PV.SPK["board"] - 1.45)
         section(ax, keys, inv, zc, f"{kind} pod from above, cut at the plug (front at the bottom)", (-16.5, 19.5) if side > 0 else (-19.5, 16.5), (-11, 11))
         ax.annotate("open back: board slides in from behind", xy=(side * -5.5, PV.YBACK), xytext=(side * 1.0, 9.4), ha="center", **k)
-        ax.annotate("board", xy=(side * -8, B - 1.5), xytext=(side * 1.0, -9.6), ha="center", **k)
+        ax.annotate("C1 / C2" if side > 0 else "speaker", xy=(side * -7.5, B - (2.1 if side > 0 else 0)), xytext=(side * 1.0, -9.6), ha="center", **k)
         ax.annotate("plug", xy=(0, B + 4.5), xytext=(side * -9.0, 7.0), **k)
         ax.annotate("tape over each\nbare board end", xy=(side * (PV.BW + PV.POD_HALF) / 2, PV.YBACK), xytext=(side * 11.0, 7.0), ha="center", **k)
     fig.tight_layout(); fig.savefig(os.path.join(HERE, "parts_v21_pods.png"), facecolor=BG); plt.close(fig)
@@ -206,8 +207,8 @@ def pods():
 
 def back_view(stl):
     """Frame front seen from the wearer's side, cable channels coloured."""
-    cs, lenses, _, _ = PV.S.C.outline(stl, **PV.S.LIP)
-    _, g_mic, g_spk = PV.grooves(cs, lenses)
+    _, _, model = PV.build(stl)
+    g_mic, g_spk = model["grooves"]["mic"], model["grooves"]["spk"]
     E, Xs = META["edge"], PV.XM + PV.BW - 1.6                     # frame half-width; where each cable leaves its pod
     fig, ax = plt.subplots(figsize=(16, 7.5), dpi=130); fig.patch.set_facecolor(BG)
     draw(ax, [(M["front"], (0.55, 0.56, 0.6), np.zeros(3))], rot(180, 0), light=(0.3, 0.8, 0.5))
@@ -215,9 +216,9 @@ def back_view(stl):
         for p in g.to_polygons():
             p = np.asarray(p); ax.fill(-p[:, 0], p[:, 1], color=col, alpha=0.9, lw=0)
     kw = dict(fontsize=11, fontweight="bold", ha="center", bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="none", alpha=0.92))
-    ax.annotate("speaker cable channel\n(1.6 mm wide, 2 mm deep)", xy=(0, 13.0), xytext=(0, 27), color="#1d4ed8",
+    ax.annotate("speaker cable channel\n(1.6 mm nominal, 2.5 mm deep)", xy=(0, 13.0), xytext=(0, 27), color="#1d4ed8",
                 arrowprops=dict(arrowstyle="->", color="#1d4ed8"), **kw)
-    ax.annotate("mic cable channel\n(2.2 mm wide)", xy=(-(E - 5.5), -5), xytext=(-40, -35), color="#b45309",
+    ax.annotate("mic cable channel\n(up to 2.2 mm wide)", xy=(-(E - 5.5), -5), xytext=(-40, -35), color="#b45309",
                 arrowprops=dict(arrowstyle="->", color="#b45309"), **kw)
     ax.annotate("both cables enter the\nhousing here (left arm)", xy=(-(E - 2.5), 8), xytext=(-82, 30), color=RED,
                 arrowprops=dict(arrowstyle="->", color=RED), **kw)

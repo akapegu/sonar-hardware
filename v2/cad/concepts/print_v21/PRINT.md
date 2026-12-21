@@ -1,15 +1,22 @@
-# Printing the sonar glasses frame (rev B)
+# Printing the sonar glasses frame (v2.1 fit revision, 2026-12-19)
 
-A glasses frame in 4 parts. The STL files are **already turned the right way up and sit on the bed**: import them as they are, without auto-orienting or scaling. `print_bed.png` shows how each part sits on the bed. Red means it needs support. Yellow means a bridge that prints without support.
+A glasses frame in 4 parts. The STL files are **already turned the right way up and sit on the bed**: import them as they are, without auto-orienting or scaling. `print_bed.png` shows how each part sits on the bed. Red marks steep overhangs. Yellow marks bridges to inspect in the slicer.
 
 | File | Lies on the bed | Footprint × height | Supports |
 |---|---|---|---|
 | `1_front.stl` | front face down | 127 × 43 mm, 22 mm tall | **Yes**, under the two curved-back ends only |
-| `2_temple_left.stl` | head side down | 30 × 138 mm, 4 mm tall | No |
-| `3_housing_lid.stl` | open side down | 26 × 82 mm, 19 mm tall | No (the inside roof bridges) |
-| `4_temple_right.stl` | head side down | 28 × 137 mm, 8 mm tall | No |
+| `2_temple_left.stl` | head side down | 30 × 138 mm, 4.9 mm tall | No |
+| `3_housing_lid.stl` | open side down | 26 × 87 mm, 17.8 mm tall | Check the roof spans and inside fillets in the slicer |
+| `4_temple_right.stl` | head side down | 28 × 138 mm, 8 mm tall | No |
 
 All 4 fit on one 220 × 220 mm bed. On a smaller printer (180 mm), use two plates: the front, then the arms and lid.
+
+## Test the fit first
+
+1. Print [mic_pod.stl](fit_tests/mic_pod.stl) and [speaker_pod.stl](fit_tests/speaker_pod.stl) at 100% in the supplied orientation. These two sections of the actual front total 2.74 cm³ before supports. Use the same material and settings as the final frame, with a brim and supports under the rising outer ends. Keep support out of the pockets.
+2. Remove panel-tab remnants from the PCB edges before mounting the transducers. Try a spare bare board first. Then try each populated board with the cable attached. Slide it straight in from the cheek side. The mic components face up and the speakers face down. Stop if anything binds. Keep tape, adhesive and print debris away from the sound paths and rear vents.
+3. Check the actual wires at the corner exits, then print the front and check the entire run. Use the new left arm **and** its matching lid. The housing is now 87 mm long. With the lid off, attach the left arm to the front, plug in the unpowered carrier, and lower it onto its rails from outside. Check all 28 solder tails clear the wall, the board sits flat and the USB plug seats fully. Leave slack at the connectors and keep wires clear of screw posts, vents and the lid seam. Never draw the housing closed with screws against resistance.
+4. Confirm button alignment and check the fit on the face with power disconnected. Test the electronics off the head using the [bench procedure](../../../README.md#10-bring-up-tests-in-order).
 
 ## What changed since the first test print
 
@@ -29,8 +36,8 @@ All 4 fit on one 220 × 220 mm bed. On a smaller printer (180 mm), use two plate
 - **Nozzle:** 0.4 mm. **Layer height:** 0.12 mm for everything.
 - **Walls:** 4. **Infill:** 100%. The parts are small, and the screws cut their own threads, so they need solid plastic.
 - **Wall generator:** Arachne / variable line width ON, because there are many 0.8 mm walls.
-- **Elephant foot compensation:** about 0.15 mm. The boards slide into slots with 0.25 mm of play.
-- **Supports:** tree/organic, **build plate only**, threshold 45°, for `1_front` only. Keep supports out of the channels and pods.
+- **Elephant foot compensation:** about 0.15 mm. The 0.8 mm rim boards have 0.25 mm of vertical play in their slots.
+- **Supports:** start with tree/organic, build plate only, threshold 45° for the curved ends. Keep supports out of the channels and pods. Check the lid roof in preview and use local support if the printer cannot bridge it cleanly.
 - **Brim:** 3–5 mm on `1_front`, `2_temple_left` and `4_temple_right` (long, thin parts).
 - **Seam:** aligned or rear.
 
@@ -41,7 +48,3 @@ Material needed: about 23 cm³ of parts, so roughly 33 g of PETG including suppo
 - Remove the supports and lightly sand the two ends of the front where they sat on supports.
 - **No drilling needed. Leave every hole as printed.** They are sized for M2 self-tapping screws.
 - **Fitting the arms:** if the glasses are still loose (or too tight), warm the middle of an arm with a hair dryer or dip it in hot (not boiling) water for 20 s, bend it gently, and hold it until it cools.
-
-## Order, if you want to test first
-
-Print `1_front` first. If you have the circuit boards, check that the mic and speaker boards, with their cables plugged in, slide into the two pods from behind and sit flat. Then print the rest.

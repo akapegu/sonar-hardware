@@ -1,32 +1,69 @@
-# v2.1 frame (Wayfarer-style concept)
+# v2.5 slim frame with taped boards
 
-Printable parts for the v2 sonar glasses, built with manifold3d (venv: `v2/local/venv-cad`).
-The front's outline is remapped from a Wayfarer-style reference frame STL to our size (50-22, 131 mm wide).
-That reference model is **not included** here: the scripts take its path as an argument.
+[Open the current 3D inspector](viewer_v25/index.html) or see [the full-frame build](print_v25/PRINT.md). Select Lower corner for the new cheek-side tape guides. Use [the v2.5 front](print_v25/1_front.stl) with parts 2–4 from [the v2.1 fit revision](print_v21/). There are four printed parts and seven screws.
 
-## Parts (`parts_v21/*.stl`, all PETG)
+[Download the complete v2.5 ZIP](https://github.com/akapegu/sonar-hardware/raw/main/v2/cad/Sonar-v2.5-slim-frame.zip). To check it without rebuilding the geometry, run `python3 v2/cad/concepts/verify_v25.py` from the repository root in a CAD environment with NumPy, trimesh, manifold3d and Matplotlib. This compares all six archive members with their sources and checks the exported geometry.
 
-| File | What it is |
-|---|---|
-| `front.stl` | Frame front, 13.3 × 2.3 × 4.3 cm. Pod pockets open at the bottom, cable channels on the back, nose pads, arm lugs |
-| `cap_mic.stl` | Mic pod floor: 0.6 mm open frame, the mics hear through their own PCB holes |
-| `cap_speaker.stl` | Speaker pod floor: round 6.0 mm holes, trench for J1 + plug |
-| `temple_left.stl`, `housing_lid.stl` | Left arm with the electronics housing, and its lid |
-| `temple_right.stl` | Right arm |
-
-The pod boards keep J1 and the cable plug. Each board drops in from below with the plug on. The cable is laid
-into a bay and leaves through a notch at the pod's outer end. Each floor piece is held by 2 × M1.2×4 screws.
-
-Key numbers: the frame is 42.8 mm tall (lens bottom raised 2.5 mm, pods 5.5 mm tall). The speaker faces sit
-1.95 mm up from the outside surface, because J1 + plug (2.95 mm) are taller than the speakers (1.48 mm).
-
-## Build
+Rebuild from the repository root. Only the first command needs the reference frame.
 
 ```sh
-PY=../../local/venv-cad/bin/python
-$PY parts_v21.py        <reference-frame.stl>   # parts_v21/*.stl + clash/watertight report
-$PY render_parts_v21.py <reference-frame.stl>   # parts_v21_*.png
-$PY glb_parts_v21.py                            # viewer_v21/glasses_v21.glb (+ base64 .txt)
+v2/local/venv-cad/bin/python v2/cad/concepts/prototype_v25.py "$REF"
+v2/local/venv-cad/bin/python v2/cad/concepts/viewer_v23.py --tape
 ```
 
-Not test-printed yet.
+# v2.4 slim frame
+
+[Compare the rounded and original profiles](viewer_v24/index.html). The [full-frame build](print_v24/PRINT.md) keeps both v2.3 board orientations, the rear plugs and the original front depth. The only replacement print is [the front](print_v24/1_front.stl).
+
+To rebuild from the repository root, supply the same reference frame used for v2.3. The viewer alone can be rebuilt without it.
+
+```sh
+v2/local/venv-cad/bin/python v2/cad/concepts/prototype_v24.py "$REF"
+v2/local/venv-cad/bin/python v2/cad/concepts/viewer_v23.py --round
+```
+
+# v2.3 full rig and 3D inspector
+
+Open [the offline 3D viewer](viewer_v23/index.html) to inspect the complete assembly or a single part. The [full-frame instructions](print_v23/PRINT.md) describe the 2 mm outward board shift, 0.65 mm mic aperture adjustment and fasteners. The [new front](print_v23/1_front.stl) fits the v2.1 arms and lid and the v2.2 buttons.
+
+Run these commands from the repository root. Only the first requires the original reference frame. The second rebuilds the self-contained viewer from the exported geometry.
+
+```sh
+v2/local/venv-cad/bin/python v2/cad/concepts/prototype_v23.py "$REF"
+v2/local/venv-cad/bin/python v2/cad/concepts/viewer_v23.py
+```
+
+# v2.2 retention prototype
+
+The [print guide](print_v22/PRINT.md) covers both mic openings, the screw-on buttons and test sections. Rebuild from the checked-in v2.1 assembly meshes at the repository root with the following commands.
+
+```sh
+v2/local/venv-cad/bin/python v2/cad/concepts/prototype_v22.py
+v2/local/venv-cad/bin/python v2/cad/concepts/render_v22.py
+```
+
+The generator reloads both new fronts from their print STLs and runs the assembly and retention checks. For the full build, reuse parts 2–4 from [print_v21](print_v21/).
+
+# v2.1 frame build
+
+The v2.1 frame has four printed pieces and rear-loading pods retained with tape. See the [fit review](../README.md) and [print instructions](print_v21/PRINT.md). Earlier shell concepts are retained for reference.
+
+Run these commands from the repository root. The assembly check uses the committed STLs and works without the external reference model.
+
+```sh
+PY=v2/local/venv-cad/bin/python
+C=v2/cad/concepts
+"$PY" "$C/check_fit.py"
+```
+
+To regenerate, set `REF` to the original reference front STL. The CAD environment uses numpy, manifold3d, trimesh and matplotlib.
+
+```sh
+"$PY" "$C/parts_v21.py" "$REF" &&
+"$PY" "$C/check_fit.py" &&
+"$PY" "$C/export_print_v21.py" &&
+"$PY" "$C/render_parts_v21.py" "$REF" &&
+"$PY" "$C/glb_parts_v21.py"
+```
+
+Use the numbered files in [print_v21](print_v21/) for slicing. The files under `parts_v21` share the assembly coordinate system. The two optional fit tests come from the same front mesh.

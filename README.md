@@ -5,19 +5,22 @@ send ultrasonic chirps (inaudible, above 20 kHz) at the mouth and cheeks. Two mi
 them record the echoes. The echo pattern changes with lip and jaw movement, and a small model
 trained on the wearer turns those changes into words, with no sound and no camera.
 
-**Status (2026-12-11):** v1 worked: on sessions it never saw, it recognised the digits at 94.0%
-and 7 music commands at 98.8% for one wearer. v2 is ordered: custom boards built into a 3D-printed
-frame. The boards are with JLCPCB and the speakers and mics have shipped. Not built or tested yet.
+**Current build · 21 December 2026** — The v2.5 slim frame is being printed. The exported parts passed digital clearance checks. Assembly, fit, clock quality and acoustic performance still need physical testing.
 
-Decoding software (a SoniSpeech reproduction): [akapegu/sonar-glasses](https://github.com/akapegu/sonar-glasses).
-· v2 build document: [v2/](v2/) · v1 rig and results: [v1/](v1/)
+**[Download the v2.5 print kit](https://github.com/akapegu/sonar-hardware/raw/main/v2/cad/Sonar-v2.5-slim-frame.zip)** · [Assembly guide](v2/cad/concepts/print_v25/PRINT.md) · [CAD and revision history](v2/cad/README.md)
+
+Extract the ZIP and open `Sonar-v2.5.html` locally for the 3D inspector, X-ray, exploded view and mic section. Print one of each of the four STLs. The orange tape guides appear only in the inspector. The seven screws secure the arms and lid.
+
+[Electronics and bench checks](v2/README.md) · [AI experiments and tasks](https://github.com/akapegu/sonar-glasses) · [V1 rig and results](v1/)
+
+V1 recognised 94.0% of digits and 98.8% of music commands on held-out sessions for one wearer using keypress boundaries. Hands-free results are reported [separately](v1/experiments/echospeech/README.md).
 
 ![v2 glasses, see-through: boards and cables inside the printed frame](docs/media/glasses_xray.png)
 
 <sub>v2.1 CAD, frame made see-through. The mic board and speaker board sit in pods in the lower rims, toward the outer corners. The main board
 and Teensy sit in the left temple. Cables run in grooves on the back of the frame, so none show from the front.</sub>
 
-## v2: the glasses
+## V2 hardware overview (v2.1 renders)
 
 | | |
 |:---:|:---:|

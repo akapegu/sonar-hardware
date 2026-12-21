@@ -1,5 +1,44 @@
 # v2 frame
 
+## Print v2.5
+
+[Download the complete print kit](https://github.com/akapegu/sonar-hardware/raw/main/v2/cad/Sonar-v2.5-slim-frame.zip) and follow the [assembly guide](concepts/print_v25/PRINT.md). Open `Sonar-v2.5.html` from the extracted ZIP in a browser. The orange tape markers are visual guides only.
+
+The 127 mm frame has rounded lower corners, cheek-side plugs, and front-flared mic openings. Four tape strips retain the boards. The arms and lid use seven screws. The printed parts weigh about 29.5 g at a solid PETG density of 1.27 g/cm³. The left arm and lid account for about 14 g versus 5 g for the right arm, before electronics. Check balance with the USB cable supported.
+
+| Part | Source in this repository |
+|---|---|
+| Rounded front | [1_front.stl](concepts/print_v25/1_front.stl) |
+| Left arm and tray | [2_temple_left.stl](concepts/print_v21/2_temple_left.stl) |
+| Lid | [3_housing_lid.stl](concepts/print_v21/3_housing_lid.stl) |
+| Right arm | [4_temple_right.stl](concepts/print_v21/4_temple_right.stl) |
+
+[Build and verification instructions](concepts/README.md) · [Standalone viewer source file](concepts/viewer_v25/index.html)
+
+## Earlier revisions
+
+**v2.4 slim frame** — [Compare the rounded corners with v2.3](concepts/viewer_v24/index.html) or see the [full-frame build](concepts/print_v24/PRINT.md). The lower corners taper earlier. Both plugs remain on the cheek side and the front profile stays slim.
+
+**v2.3 full rig** — [Open the interactive assembly](concepts/viewer_v23/index.html) or see the [full-frame build](concepts/print_v23/PRINT.md). Both boards move 2 mm outward. The mic apertures move 0.65 mm away from the rear edge. Use the mic section to compare the opening shapes.
+
+**v2.2 retention prototype** — [Print a test section and two buttons](concepts/print_v22/PRINT.md) to try mechanical retention on the existing PCBs. [Assembly views](concepts/print_v22/assembly.png) show the four new fasteners. Both the forward-flared and straight mic versions reuse the v2.1 arms and lid. The v2.1 build below remains available for comparison.
+
+**2026-12-19 fit revision** — Start with the [two small pod prints](concepts/print_v21/fit_tests/) and [fit procedure](concepts/print_v21/PRINT.md). The main board and the ordered PCB files are unchanged. Use the revised tray and lid together.
+
+## Fit checks
+
+| Area | What changed |
+|---|---|
+| Mic pod | The original slot allowed 1.65 mm over the nominal board, enough for the mic but marginal for the [Murata 1206 capacitors](https://www.marutsu.co.jp/contents/shop/marutsu/datasheet/GRM31C5C1H104JA01L.pdf). It now gives 2.40 mm at the bottom of the slot. The model includes the offset mic body and 1.80 mm maximum capacitor height plus a 0.10 mm solder allowance. |
+| Speaker pod | The land-pattern diameter had been used for the package. The new insertion path accommodates a 5.10 mm diameter, 1.63 mm thick speaker plus 0.10 mm solder. The nominal sound opening stays 6 mm. Check the seal bead separately. |
+| Carrier | The [HCTL sockets](https://www.lcsc.com/product-detail/female-headers_hctl-pm254-1-14-z-8-5_C2897377.html) have a catalogued 3.2 mm pin length. The 1.6 mm PCB leaves about 1.6 mm of pin below it. Clearance grew from 1.2 to 2.1 mm. Guides locate the board and the lid allows 0.2 mm for thickness variation. |
+| Main mic plug | The old mated plug envelope intersected the lug. The carrier, rear screw posts and USB opening moved back 5 mm. The housing is 87 mm long and retains its 22.7 mm maximum thickness. |
+| Wiring | Reinforced the narrow sections of the rim and deepened the main grooves to 2.5 mm. A 1.5 mm disc can follow each main channel in the flat outline. Check the actual six-wire and four-wire bundles, bends and slack on the print. |
+
+[check_fit.py](concepts/check_fit.py) loads the assembly STLs and the board placements from [design.py](../pcb/design.py). The 298 checks include sampled insertion paths, pocket offsets, acoustic clearance, rear vent space, arm and lid travel, and a 10.5 × 7 mm USB overmould gauge. These are rigid-body checks with nominal PCBs. Print shrinkage, manual placement, wiring, button location, solder fillets, optional underside parts and fit on the wearer still need physical checks.
+
+## V2.1 assembly reference
+
 | Assembled | Exploded |
 |:---:|:---:|
 | ![v2 glasses, assembled](../../docs/media/glasses_hero.png) | ![v2 glasses, exploded](../../docs/media/glasses_exploded.png) |
@@ -28,9 +67,9 @@ This is the v2.1 frame, redone after the first test print (2026-12-18). That pri
 
 | Part | File | Volume |
 |---|---|---|
-| Front with pods, cable channels, lugs, nose pads | `print_v21/1_front.stl` | 8.5 cm³ |
-| Left arm + housing base | `print_v21/2_temple_left.stl` | 4.6 cm³ |
-| Housing lid | `print_v21/3_housing_lid.stl` | 6.0 cm³ |
+| Front with pods, cable channels, lugs, nose pads | `print_v21/1_front.stl` | 8.3 cm³ |
+| Left arm + housing base | `print_v21/2_temple_left.stl` | 5.1 cm³ |
+| Housing lid | `print_v21/3_housing_lid.stl` | 5.9 cm³ |
 | Right arm | `print_v21/4_temple_right.stl` | 3.9 cm³ |
 
 About 29 g of PETG printed solid, plus supports.
@@ -39,7 +78,8 @@ About 29 g of PETG printed solid, plus supports.
 
 | Path | What it is |
 |---|---|
-| [concepts/parts_v21.py](concepts/parts_v21.py) | **Current frame generator** (v2.1). Run with a reference Wayfarer STL as its argument |
+| [concepts/prototype_v25.py](concepts/prototype_v25.py) | Current rounded front and tape clearance checks |
+| [concepts/parts_v21.py](concepts/parts_v21.py) | Base frame and arm generator (v2.1). Run with a reference Wayfarer STL as its argument |
 | [concepts/export_print_v21.py](concepts/export_print_v21.py) | Writes [concepts/print_v21/](concepts/print_v21/): STLs turned to sit on the bed, `print_bed.png`, `PRINT.md` |
 | [concepts/render_parts_v21.py](concepts/render_parts_v21.py) | The drawings `concepts/parts_v21_*.png` |
 | [concepts/glb_parts_v21.py](concepts/glb_parts_v21.py) | The 3D model for the viewer and for `render/render.sh` |

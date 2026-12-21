@@ -1,4 +1,4 @@
-"""Web-viewer model for parts_v21: the six printed parts and the three boards as one Y-up GLB, also as base64 text.
+"""Web-viewer model for parts_v21: the four printed parts and the three boards as one Y-up GLB, also as base64 text.
 Run after parts_v21.py. Output: viewer_v21/glasses_v21.glb and .txt"""
 import os, pickle, base64
 import numpy as np, trimesh

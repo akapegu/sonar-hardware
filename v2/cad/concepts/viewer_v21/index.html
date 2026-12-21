@@ -61,8 +61,8 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 </head>
 <body>
 <section class="band"><div class="wrap">
-  <h1>Sonar glasses v2.1 rev B: six printed parts, every board inside</h1>
-  <p class="lede">Rev B, after the first test print: a 127 mm Wayfarer-style frame split into the parts you print. Each pod is open at the back: the board slides in from behind, J1 and its plug sit at the open back, and a strip of tape over each end of the board holds it in. The sound holes are in the pod's bottom wall. Every cable path is open end to end, so cables with plugs on both ends are laid in, never threaded. The left arm's housing opens with a screwed lid. Try Exploded to see how it comes apart.</p>
+  <h1>Sonar glasses v2.1 · four printed parts</h1>
+  <p class="lede">The revised 127 mm frame has room for the populated boards and both main plugs. Each pod is open at the back: the board slides in from behind, J1 and its plug sit at the open back, and a strip of tape over each end of the board holds it in. The sound holes are in the pod's bottom wall. Every cable path is open end to end, so cables with plugs on both ends are laid in, never threaded. The left arm's housing opens with a screwed lid. Try Exploded to see how it comes apart.</p>
 
   <div class="sheet">
     <div class="stage" id="stage">
@@ -88,7 +88,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <table>
         <tr><th>Frame</th><th></th></tr>
         <tr><td>Width</td><td class="n">12.7 cm (was 13.3)</td></tr>
-        <tr><td>Height</td><td class="n">4.28 cm</td></tr>
+        <tr><td>Height</td><td class="n">4.31 cm</td></tr>
         <tr><td>Eye opening / bridge</td><td class="n">4.8 wide / 2.0 cm</td></tr>
         <tr><td>Front to temple tip</td><td class="n">15.1 cm</td></tr>
         <tr><th>Pods (in the lower rim)</th><th></th></tr>
@@ -97,12 +97,12 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
         <tr><td>Hole under each mic / speaker</td><td class="n">3.0 / 6.0 mm</td></tr>
         <tr><td>Speaker face to the outside</td><td class="n">1.57 mm</td></tr>
                 <tr><th>Left housing</th><th></th></tr>
-        <tr><td>Length × height</td><td class="n">8.2 × 2.6 cm</td></tr>
+        <tr><td>Length × height</td><td class="n">8.7 × 2.6 cm</td></tr>
         <tr><td>Width: main board / Teensy part</td><td class="n">1.0 / 2.3 cm</td></tr>
         <tr><th>To build</th><th></th></tr>
-        <tr><td>Printed parts</td><td class="n">6</td></tr>
+        <tr><td>Printed parts</td><td class="n">4</td></tr>
         <tr><td>Screws: M2</td><td class="n">7</td></tr>
-        <tr><td>Soldering at the pods</td><td class="n">none</td></tr>
+        <tr><td>Transducers</td><td class="n">fitted locally</td></tr>
         <tr><td>Arms angled in</td><td class="n">1° each</td></tr>
       </table>
       <p class="note">Drag to rotate, scroll or pinch to zoom. Back shows the cable channels.</p>
@@ -125,7 +125,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <section class="band"><div class="wrap">
   <h2>The parts, drawn out</h2>
   <figure class="shot"><img src="parts_v21_exploded.png" alt="Exploded views from above and below showing the frame front, the pod boards behind their pods, the housing lid pulled off the left arm, and the right arm"><figcaption>Exploded: each pod board slides in from behind and is taped in at its ends; the lid comes off the left arm's housing.</figcaption></figure>
-  <figure class="shot"><img src="parts_v21_sheet.png" alt="The six printed parts one by one with their sizes in centimetres"><figcaption>The six printed parts with sizes and print orientation.</figcaption></figure>
+  <figure class="shot"><img src="parts_v21_sheet.png" alt="The four printed parts one by one with their sizes in centimetres"><figcaption>The four printed parts with sizes and print orientation.</figcaption></figure>
   <figure class="shot"><img src="parts_v21_back.png" alt="The frame front seen from the wearer's side with the mic cable channel in orange and the speaker cable channel in blue"><figcaption>From the wearer's side: the mic cable channel (orange) and the speaker cable channel (blue).</figcaption></figure>
   <figure class="shot"><img src="parts_v21_pods.png" alt="Each pod cut three ways: through a mic or speaker, through J1 and its plug, and seen from above at the plug's height, showing the open back"><figcaption>The pods cut open: J1 and the plug at each board's open back, the cable rising into the top-back groove, and the holes under the mics and speakers.</figcaption></figure>
   <figure class="shot"><img src="parts_v21_sections.png" alt="The pods from below, and cut-through views of the left housing"><figcaption>The pods from below, the housing cut through the Teensy, and the front bay with the arm lug and the lid screw.</figcaption></figure>
@@ -137,8 +137,8 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <thead><tr><th>Part</th><th>File</th><th>Size</th><th>Volume</th><th>Print</th></tr></thead>
     <tbody id="prints"></tbody>
   </table>
-  <p class="note">Hardware: 2 × M2×5 (left arm), 2 × M2×6 (right arm) and 3 × M2×8 (lid), all countersunk self-tapping. Plus thin tape for the pod boards and the cables. Nothing is glued.</p>
-  <p class="note">Print every part solid (100% infill, 4 walls): the parts are small, and every screw then bites into solid plastic. Rules built into the files: no wall or ridge under 0.8 mm, the pods open toward the cheek so their insides print face up with no support, front-face edges start with a 45° chamfer so the first layers don't droop, sideways screw holes have a pointed 45° roof (teardrop) so they need no support, holes are 0.1 mm oversize for FDM shrink, and the boards have 0.25 mm play in their slots.</p>
+  <p class="note">Hardware: 2 × M2×5 (left arm), 2 × M2×6 (right arm) and 3 × M2×8 (lid), all countersunk self-tapping. Plus thin tape for the pod boards and the cables. Tape retains the boards. The speaker seals are separate.</p>
+  <p class="note">Print every part solid (100% infill, 4 walls): the parts are small, and every screw then bites into solid plastic. The pods open toward the cheek and print with their insides facing up. The board slots allow 0.25 mm of vertical play. Check the lid bridges in the slicer.</p>
 </div></section>
 
 <section class="band alt"><div class="wrap cols">
@@ -150,7 +150,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <li>Speaker pod: slide the board in upside down (speakers and plug facing down) and lay its cable the same way.</li>
       <li>Put a strip of tape over each bare end of each board (not over the plug). Look from below: each mic's board hole and each speaker should sit inside its hole.</li>
       <li>Lay the cables in the channels on the back of the frame and tape over them. Feed both plugs into the housing at the left corner.</li>
-      <li>Screw the left arm to its lug (2 × M2×5 from the head side). Plug both cables into the main board, fold the extra cable flat over the board, slide the board with the Teensy onto the rails and screw on the lid (3 × M2×8).</li>
+      <li>Screw the left arm to its lug (2 × M2×5 from the head side). Plug both cables into the main board, lay the slack clear of the screw posts, lower the board with the Teensy onto the rails and screw on the lid (3 × M2×8).</li>
       <li>Slide the right arm's U over its lug and screw it on (2 × M2×6 from outside).</li>
     </ol>
   </div>
@@ -159,10 +159,10 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <div class="risk">
       <div><b>Rounded lower corners</b><span>To keep the pods (now 4.5 mm further out) inside the frame, the lower outer corners are a 6 mm round blended up the side, and each pod's bottom follows that round. Check the look and the cheek clearance.</span></div>
       <div><b>Teensy button pinhole</b><span>It's placed 3 mm from the Teensy's end opposite the USB. Check it against your Teensy before printing the lid.</span></div>
-      <div><b>Narrow cable channels</b><span>To keep 0.8 mm ridges beside them, the channels are 1.2 mm wide on the top rim and 1.4 mm on the side rims, 2 mm deep. The wires lie two abreast. Check that your cables fit in the first test print.</span></div>
+      <div><b>Narrow cable channels</b><span>To keep 0.8 mm ridges beside them, the channels are 2.5 mm deep with at least 1.5 mm of width along the main path. Check that your cables fit in the first test print.</span></div>
       <div><b>Weight</b><span>The main board and Teensy make the left side about 17 g heavier. If the glasses tip, tape coins near the right ear tip to find the mass needed; a counterweight pocket can then go in the right arm.</span></div>
       <div><b>Plug sticks out</b><span>The plugs poke about 1 mm out of the pods' open backs, toward the cheeks, and the speaker plug shows from below. Check that they don't touch your cheeks.</span></div>
-      <div><b>Rev B not test-printed yet</b><span>Print the front first and check that the boards, with plugs on, fit before printing the rest.</span></div>
+      <div><b>Physical fit pending</b><span>Check the pod test pieces with populated boards and plugs before printing the entire frame.</span></div>
     </div>
   </div>
 </div></section>
@@ -171,9 +171,9 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <script type="module">
 {
 const prints=[
-  ["Frame front","front.stl","12.7 × 2.2 × 4.3 cm","8.4 cm³","Front face down. The frame curves back toward the arms, so its ends lift off the bed: tree supports there only, none in the pods, then sand lightly"],
-    ["Left arm + housing base","temple_left.stl","0.6 × 13.8 × 3.0 cm","4.6 cm³","Head side down"],
-  ["Housing lid","housing_lid.stl","1.9 × 8.2 × 2.6 cm","6.0 cm³","Open side down: the inside roof bridges, the outside stays clean"],
+  ["Frame front","front.stl","12.7 × 2.2 × 4.3 cm","8.3 cm³","Front face down. The frame curves back toward the arms, so its ends lift off the bed: tree supports there only, none in the pods, then sand lightly"],
+    ["Left arm + housing base","temple_left.stl","0.7 × 13.8 × 3.0 cm","5.1 cm³","Head side down"],
+  ["Housing lid","housing_lid.stl","1.8 × 8.7 × 2.6 cm","5.9 cm³","Open side down. Inspect roof bridges in the slicer."],
   ["Right arm","temple_right.stl","1.0 × 13.7 × 2.8 cm","3.9 cm³","Head side down, no support"],
 ];
 document.getElementById('prints').innerHTML=prints.map(r=>`<tr><td>${r[0]}</td><td><code>${r[1]}</code></td><td class="n">${r[2]}</td><td class="n">${r[3]}</td><td>${r[4]}</td></tr>`).join('');

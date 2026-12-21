@@ -11,11 +11,11 @@ os.chdir(os.path.dirname(os.path.abspath(__file__)))
 from gen import netlist, run  # noqa: E402
 
 T = 2e-3
-CHIRP = f"Bdac dac 0 V = 2.08*sin(2*3.14159265*(20e3*time + 0.5*(55e3-20e3)/{T}*time*time))"
+CHIRP = f"Bdac dac 0 V = 2.08*sin(2*3.14159265*(22e3*time + 0.5*(55e3-22e3)/{T}*time*time))"
 res = {}
 
 # ---------------------------------------------------------------- A. speaker capacitance 7 / 9 / 11 nF
-print("A. Speaker capacitance spread (chirp 20-55 kHz at 0.7 FS; step 20 mV)")
+print("A. Speaker capacitance spread (chirp 22-55 kHz at 0.7 FS; step 20 mV)")
 rowsA = []
 for c in (7e-9, 9e-9, 11e-9):
     run(netlist(cspk=c, extra=CHIRP), f"""tran 50n {T + 0.5e-3} 0 50n
@@ -116,7 +116,7 @@ quit
 """
     open("d.cir", "w").write(n)
     import subprocess
-    subprocess.run(["ngspice", "-b", "d.cir"], capture_output=True, text=True)
+    subprocess.run(["ngspice", "-b", "d.cir"], capture_output=True, text=True, check=True)
     d = np.loadtxt("d.txt"); t, v = d[:, 0], d[:, 1]
     m = t > 0.6e-6
     t, v = t[m], v[m]
@@ -125,35 +125,30 @@ quit
     w = (t > t[i50] - 30e-9) & (t < t[i50] + 120e-9)
     tw, vw = t[w], v[w]
     t10 = tw[np.where(vw >= 0.33)[0][0]]; t90 = tw[np.where(vw >= 2.97)[0][0]]
-    over = (vw.max() - 3.3) / 3.3 * 100
-    under = vw[tw > t90].min()
-    # re-crossings of the 0.3 / 0.7 VDD input thresholds after the edge -> double-clock risk
-    after = vw[tw > t[i50]]
-    recross = bool(np.any(after < 0.7 * 3.3) and np.any(np.diff((after > 0.7 * 3.3).astype(int)) == -1))
+    # The minimum AFTER a rising edge misses negative excursions at the falling edge.
+    # Check both half-cycles. Report full-waveform extremes separately from recrossings.
+    down = (t > t[i50] + per * 0.4) & (t < t[i50] + per * 0.9)
+    td, vd = t[down], v[down]
+    fall = td[np.flatnonzero(vd <= 0.33)[0]] - td[np.flatnonzero(vd <= 2.97)[0]]
+    recross = any(np.any(np.diff((vw > level).astype(int)) < 0) or
+                  np.any(np.diff((vd > level).astype(int)) > 0) for level in (0.99, 2.31))
     # duty cycle at VDD/2 over several periods
     up = t[np.where((v[:-1] < 1.65) & (v[1:] >= 1.65))[0]]; dn = t[np.where((v[:-1] > 1.65) & (v[1:] <= 1.65))[0]]
     dn = dn[dn > up[0]]
     duty = np.mean((dn[:len(up) - 1] - up[:len(up) - 1]) / np.diff(up)) * 100
-    return (t90 - t10) * 1e9, over, under, recross, duty, (tw, vw)
+    return (t90 - t10) * 1e9, fall * 1e9, v.min(), v.max(), duty, (tw, vw, td, vd), recross
 
 
 rowsD = []
 for rs in (0, 22, 33, 47):
-    worst = None
-    for rdrv in (25, 50):
-        for zc in (100, 150):
-            for cl in (8e-12, 20e-12):
-                r = clock(rs, rdrv, zc, cl)
-                key = (r[0], r[1])
-                if worst is None:
-                    worst = [r[0], r[0], r[1], r[2], r[3], r[4], r[4]]
-                worst[0] = min(worst[0], r[0]); worst[1] = max(worst[1], r[0]); worst[2] = max(worst[2], r[1])
-                worst[3] = min(worst[3], r[2]); worst[4] = worst[4] or r[3]
-                worst[5] = min(worst[5], r[4]); worst[6] = max(worst[6], r[4])
-    rowsD.append((rs, *worst))
-    print(f"  R20 = {rs:2d} R: rise 10-90 % {worst[0]:.1f}-{worst[1]:.1f} ns, overshoot <= {worst[2]:.0f} %, "
-          f"lowest after edge {worst[3]:.2f} V, threshold re-crossing: {'YES' if worst[4] else 'no'}, "
-          f"duty {worst[5]:.1f}-{worst[6]:.1f} %")
+    corners = [clock(rs, rd, z, c) for rd in (25, 50) for z in (100, 150) for c in (8e-12, 20e-12)]
+    rise, fall, vmin, vmax, duty, _, recross = zip(*corners)
+    ok = (min(vmin) >= -0.3 and max(vmax) <= 3.6 and max(rise + fall) <= 3 and
+          min(duty) >= 48 and max(duty) <= 52 and not any(recross))
+    rowsD.append((rs, min(rise), max(rise), min(fall), max(fall), min(vmin), max(vmax), ok))
+    print(f"  R20 = {rs:2d} R: rise {min(rise):.2f}-{max(rise):.2f} ns, fall {min(fall):.2f}-{max(fall):.2f} ns, "
+          f"range {min(vmin):+.2f} to {max(vmax):.2f} V, threshold re-crossing: {'YES' if any(recross) else 'no'}, "
+          f"duty {min(duty):.1f}-{max(duty):.1f} %, Knowles interface limits: {'PASS' if ok else 'REVIEW'}")
 res["D"] = rowsD
 
 # ---------------------------------------------------------------- plot
@@ -172,10 +167,12 @@ ax[1].set(title="DAC to speaker, with and without bias", xlabel="Hz", ylabel="dB
 ax[1].legend(fontsize=8); ax[1].grid(alpha=0.3)
 for rs, col in ((0, "#999999"), (33, "#2a6fdb"), (47, "#e07b00")):
     r = clock(rs, 25, 150, 8e-12)
-    tw, vw = r[5]
-    ax[2].plot((tw - tw[0]) * 1e9, vw, label=f"R20 = {rs} R", color=col, lw=1.5)
-ax[2].axhline(0.7 * 3.3, color="k", lw=0.6, ls=":"); ax[2].axhline(0.3 * 3.3, color="k", lw=0.6, ls=":")
-ax[2].set(title="Mic clock at the mics (fast driver, 150 R cable, 8 pF)", xlabel="ns", ylabel="V")
+    tw, vw, td, vd = r[5]
+    ax[2].plot((tw - tw[0]) * 1e9 - 30, vw, label=f"R20 = {rs} R", color=col, lw=1.5)
+    ax[2].plot((td - tw[0]) * 1e9 - 30 - 156.25, vd, color=col, lw=1.2, ls="--")
+for limit in (-0.3, 3.6):
+    ax[2].axhline(limit, color="k", lw=0.8, ls=":")
+ax[2].set(title="Mic clock · rise and fall (25 Ω, 150 Ω cable, 8 pF)", xlim=(-5, 30), xlabel="ns from rising edge or half-cycle later", ylabel="V")
 ax[2].legend(fontsize=8); ax[2].grid(alpha=0.3)
 fig.tight_layout()
 fig.savefig("sim3.png", dpi=120)

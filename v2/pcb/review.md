@@ -1,5 +1,7 @@
 # v2 PCB review (2026-12-09)
 
+**2026-12-19 follow-up** — KiCad 10.0.8 and the netlist check passed again. The original review below predates the [final assembly plan](ORDER.md), [revised frame](../cad/README.md) and [updated clock check](../README.md#10-bring-up-tests-in-order). The order uses lead-free HASL and local transducer fitting. Treat the simulated clock undershoot as unresolved until measured.
+
 What was built, how, what was checked, and what still needs a human look. The spec is `v2/README.md` section 4. Where the boards differ from it, the deviation is listed below and the README has been updated.
 
 ## How the boards are made
@@ -92,5 +94,5 @@ See README section 9 ("Extra checks"):
 4. **Teensy row orientation.** Resolved 2026-12-09: the user checked the USB end and pin labels against the PJRC card. Row spacing (15.24 mm, 2.54 mm pitch) is set by the design.
 5. **Standard PCBA size for the speaker panel.** JLC lists 70 × 70 mm as the Standard minimum but says it adds rails to smaller boards. Our panel has rails; confirm in the order form or their chat.
 6. **No KiCad schematic.** The netlist source is `design.py`. The human-readable schematic is the SVG set in `v2/schematics/`, and `check.py` replaces ERC for net integrity. If you want a real `.kicad_sch` (for editing in KiCad's schematic editor), it can be generated from `design.py` later; the PCB doesn't depend on it.
-7. **Frame CAD not updated.** The temple housing must fit 66 × 20 mm plus the Teensy on 8.5 mm sockets (≈ 15 mm total height). The rim pockets must fit 22 × 7 mm boards, and the frame must leave air behind the speaker vents and the mic holes.
-8. **Mic clock overshoot.** In the worst simulated corner (stiff 25 Ω driver, 150 Ω cable, light 8 pF load) the clock at the mic peaks at 4.6 V and dips to −1.3 V, within the 5.0 V maximum but beyond the −0.3 V minimum (clamped by the input diode). Look at it with a scope at bring-up; the fixes are R20 up to 47 Ω, or a weaker pad drive (DSE) in firmware.
+7. **Frame CAD (superseded by the fit revision).** The temple housing must fit 66 × 20 mm plus the Teensy on 8.5 mm sockets (≈ 15 mm total height). The rim pockets must fit 22 × 7 mm boards, and the frame must leave air behind the speaker vents and the mic holes.
+8. **Mic clock overshoot.** In the worst simulated corner (stiff 25 Ω driver, 150 Ω cable, light 8 pF load) the clock at the mic peaks at 4.6 V and dips to −1.3 V, within the 5.0 V maximum but beyond the −0.3 V minimum (the model does not establish safe clamping). Look at it with a scope at bring-up; the fixes are R20 up to 47 Ω, or a weaker pad drive (DSE) in firmware.

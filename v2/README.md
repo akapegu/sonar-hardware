@@ -1,8 +1,8 @@
 # Sonar Rig v2: build document
 
-A wearable test rig for ultrasonic silent-speech sensing: 3D-printed glasses with 2 MEMS speakers and 2 MEMS mics built into the lower rims. A Teensy 4.0 sits in the temple housing and streams over USB. Every circuit comes assembled from JLCPCB; you plug in the Teensy and two cables.
+A wearable test rig for ultrasonic silent-speech sensing: 3D-printed glasses with 2 MEMS speakers and 2 MEMS mics built into the lower rims. A Teensy 4.0 sits in the temple housing and streams over USB. JLCPCB assembles the carrier and the rim-board passives and connectors. The four transducers are fitted locally.
 
-**Status (2026-12-11):** boards laid out (2026-12-09) and ordered (2026-12-10); mics and speakers bought separately and fitted by hand. Frame: first test print on 2026-12-18; the v2.1 frame ([cad/README.md](cad/README.md)) fixes what it showed and is waiting for a re-print. Changes from the first draft are listed in [section 14](#14-review-changes-2026-12-08).
+**Status (2026-12-21)** — Boards ordered on December 10. The [v2.5 slim frame](cad/README.md) passed digital fit checks and is being printed. [Download the four STLs, assembly guide and offline viewer](https://github.com/akapegu/sonar-hardware/raw/main/v2/cad/Sonar-v2.5-slim-frame.zip). The 33 Ω mic clock circuit needs a scope check before regular use. See [bench checkout](#10-bring-up-tests-in-order).
 
 ![v2 glasses, see-through: boards and cables inside the printed frame](../docs/media/glasses_xray.png)
 
@@ -32,8 +32,8 @@ A wearable test rig for ultrasonic silent-speech sensing: 3D-printed glasses wit
 | Item | Location | Made by |
 |---|---|---|
 | Main board (DAC + driver + Teensy socket) | left temple housing | JLC, normal PCBA |
-| Mic board (2 × SPH0641LU4H-1) | left lower rim | JLC, normal PCBA |
-| Speaker board (2 × UA-C0503-3T) | right lower rim | JLC, **separate PCBA with low-temp paste** |
+| Mic board (2 × SPH0641LU4H-1) | left lower rim | JLC plus local mic fitting |
+| Speaker board (2 × UA-C0503-3T) | right lower rim | JLC fits J1, local shop fits speakers with low-temperature paste |
 | Teensy 4.0 | plugs into the main board | existing |
 | JST-SH cables: 6-pin (mics), 4-pin (speakers) | through the frame grooves | buy ready-made |
 | Frame (front, 2 arms, housing lid) | — | 3D-printed, PETG |
@@ -55,8 +55,8 @@ A wearable test rig for ultrasonic silent-speech sensing: 3D-printed glasses wit
 | Speaker amp | **OPA4350 op-amp bridge**, not the Tarvos chip | Tarvos is a 16-ball 2 × 2 mm WLCSP (ball-grid) with a built-in boost converter that needs an external inductor: too risky for a first board. The op-amp bridge is standard parts, simulated stable (section 9), ~4 Vp per speaker |
 | Speaker DC bias | **None fitted; footprints for adding it later** | The datasheet allows driving without bias. See [Speaker bias](#speaker-bias-not-fitted-footprints-for-later) |
 | Power | **USB from the laptop** via Teensy VIN | No battery for now. Draw is about 150 mA |
-| Assembly | **3 JLC-assembled boards** | No hand soldering of circuits |
-| Speaker soldering | **JLC low-temp paste, ≤ 200 °C peak** | Speakers are rated 200 °C max. JLC's normal oven runs hotter. The speaker's pads are underneath it, so it can't be hand-soldered onto a board |
+| Assembly | Economic PCBA | Only the first board on each rim panel gets parts. Fit the transducers separately. |
+| Speaker soldering | Local low-temperature reflow | Follow the [rework instructions](pcb/ORDER.md) and USound thermal profile. |
 
 ---
 
@@ -179,7 +179,7 @@ Pinout (out/−/+): A = 1/2/3, B = 7/6/5, C = 8/9/10, D = 14/13/12. V+ = pin 4, 
 
 **Channel R (amps C and D) → speaker 2:** same circuit, with C17, R11–R15, using pins 10/9/8 for C (buffer), and 13/14/12 for D (inverter, + input pin 12 to VMID). Outputs: **SPK2+** via R14 = 47 Ω → R14B, **SPK2−** via R15 = 47 Ω → R15B.
 
-The two outputs of each bridge sit at the same DC level (VMID), so there is 0 V DC across each speaker. On a 5 V rail each bridge can reach at most about 10 Vp, below the speaker's 13.5 Vp maximum, so no firmware setting can overdrive the speakers.
+At idle the outputs should settle near VMID, with nearly zero differential DC. On a 5 V rail the ideal bridge spans −5 V to +5 V differential, or **5 V peak / 10 V peak-to-peak**. Real swing is smaller. Keep the 0.7 FS firmware ceiling and check clipping, ringing and acoustic output separately.
 
 **Spare footprints (for tuning):**
 
@@ -208,7 +208,7 @@ With the bias fitted, speaker polarity matters ((+) must be the higher voltage),
 #### Mic clock and data
 - R20 = **33 Ω** from PDM_CLK_RAW → **PDM_CLK**, placed right at Teensy pin 21.
 - **No series resistors on the data lines** (R21/R22 in the first draft were dropped at layout, 2026-12-09). The mic drives DATA, so a series resistor belongs at the mic, not at the Teensy end, and at 15 cm and 3.2 MHz the line is short enough not to need one.
-- R20 = 33 Ω checked by simulation (section 9): with the Teensy pad's own ~25 Ω driver, edges at the mics stay under 3 ns, with no false clock edges.
+- R20 = 33 Ω is the fitted starting value. The [clock sweep](#9-design-checks-and-simulation) flags excursions outside the mic interface limits.
 
 #### Connectors (JST-SH 1.0 mm)
 
@@ -223,7 +223,7 @@ The ground between the clock and the data lines keeps the 3.2 MHz clock edges of
 +5V, +3V3, +3V3_A, GND (×2), VMID, VBIAS, DAC_L, DAC_R, A out, B out, C out, D out, I2S_BCK, PDM_CLK, PDM_DATA1, PDM_DATA2.
 
 **Layout rules:**
-- 2 layers with a solid GND pour on the bottom.
+- Ground pours on both layers. Signal traces interrupt the bottom return plane on the ordered board. Check DAC noise with the mic clock active.
 - DAC decoupling caps within 2 mm of their pins.
 - U2 next to J2, with R9/R10/R14/R15 right at the op-amp outputs.
 - Keep PDM_CLK away from DAC_L/DAC_R, and the (DNP) boost converter away from both.
@@ -250,25 +250,20 @@ The mic is in JLC's stock as **C2879853** (5248 pcs, Extended, checked 2026-12-0
 
 ---
 
-### Board 3: Speaker board (2 speakers, right rim). Separate order with low-temp paste.
-- **Size:** 22 × 7 mm, 0.8 mm thick, 2 layers, **ENIG** finish. Panel of 2, like the mic board.
+### Board 3: Speaker board (2 speakers, right rim)
+- **Size:** 22 × 7 mm, 0.8 mm thick, 2 layers, **lead-free HASL** per the order guide. Panel of 2, like the mic board.
 - **Layout:** SP1 (speaker 1, SPK1±) is on the right as seen from the top with the connector at the top edge, SP2 on the left. That way J1 pins 1–2 reach SP1 without crossing.
 - **Speaker spacing:** 15 mm, centre to centre.
 
 | Ref | Part | Notes |
 |---|---|---|
-| SP1, SP2 | USound UA-C0503-3T | Pads per datasheet Figure 10: two arc pads between R1.50 and R2.22 mm. The smaller arc (1.5 mm wide) is (+), the bigger one (2.0 mm wide) is (−). Courtyard/silkscreen outline Ø4.85 mm (Figure 10) |
+| SP1, SP2 | USound UA-C0503-3T | Pads per datasheet Figure 10: two arc pads between R1.50 and R2.22 mm. The smaller arc (1.5 mm wide) is (+), the bigger one (2.0 mm wide) is (−). Allow Ø5.10 mm for the physical body (Figure 2). The land-pattern outline is smaller. |
 | — | Back-vent hole | One through-hole **> 1.2 mm** fully inside the 2.4 mm back opening. Use 1.5 mm |
 | J1 | JST-SH 4-pin | 1 = SPK1+, 2 = SPK1−, 3 = SPK2+, 4 = SPK2−. Same order as the main board's J2 |
 
 Silkscreen an orientation mark for each speaker over its (−) pad. The datasheet's marking page puts the mark on the speaker's lid over the (−) pad.
 
-**JLC order:**
-- Standard PCBA, ENIG, solder paste left on default (not "Medium Temp.", which runs at 210 ± 5 °C).
-- PCBA remark: "**Please use LOW temperature solder paste (180 °C reflow). Do not use medium or high temperature paste. Parts are MEMS speakers: max 200 °C peak for ≤ 20 s, ≤ 120 s above 157 °C, ≤ 240 s from 25 °C to peak (USound datasheet). No washing, no ultrasonic cleaning, keep speaker openings clean.**"
-- Low-temp paste is a JLC service (checked 2026-12-08). When ordering, ask their chat to confirm the profile stays within the limits above.
-
-**After it arrives:** run a thin bead of glue around each speaker's outer edge. The datasheet requires an airtight seal between speaker and board, so the back vents only through the hole.
+**Assembly** — JLC fits J1 only on the first board of the panel. The local shop fits the speakers with low-temperature paste per [ORDER.md](pcb/ORDER.md). Seal the speaker-to-PCB interface around the rear opening without obstructing either port. Dry-fit again after sealing.
 
 ---
 
@@ -308,18 +303,19 @@ All are edge pins on the Teensy 4.0 headers. Pins 21, 8 and 6 are the same as v1
 1. **Clocks from one audio PLL at 1228.8 MHz** (24 MHz × 51.2): SAI2 root ÷25 = 49.152 MHz, bit-clock DIV 1 (÷4) = 12.288 MHz for the DAC (192 kHz × 64); SAI1 root ÷24 = 51.2 MHz, DIV 7 (÷16) = 3.2 MHz for the mics, DIV 11 = 2.133 MHz for start-up. Both come from the same PLL, so playback and recording stay phase-locked. (921.6 MHz, in the first review, does not work: 12.288 MHz needs an odd total divide of 75, and the SAI bit-clock divider only divides by even numbers.)
 2. **DAC on I2S2 at 192 kHz** (PCM5102A PLL mode, SCK grounded). The mics stay on SAI1, both data pins sampled on the same edge, as in v1.
 3. **Mic clock 3.2 MHz**, not 3.072 MHz. 3.072 MHz is the bottom edge of the mic's ultrasonic range; 3.2 MHz is what v1 runs on these mics.
-4. **Mic start-up:** run the clock at 2.4 MHz or below for at least 50 ms, then switch to 3.2 MHz. The datasheet says not to power up straight into ultrasonic mode (v1 uses 1.6 MHz).
+4. **Mic start-up and wake** — Start at 2.133 MHz for 50 ms, then switch to 3.2 MHz. Repeat after sleep. The Knowles state diagram prohibits direct entry into ultrasonic mode from power-down or sleep. With both SELECT pins low, latch both data lines on the rising clock edge.
 5. **Chirp:** 22–55 kHz (20 kHz is audible to many people), amplitude at or below **0.7 of full scale**.
 6. **Timing reference:** use the direct speaker-to-mic path in each frame as the reference.
 7. **Data:** keep v1's raw-PDM USB streaming (2 × 3.2 Mbit/s = 800 kB/s) and decimate offline. v1 decimates to 100 kHz, which is too low for a 55 kHz band: decimate by 16 to **200 kHz** instead. Frame lengths and band filters in the analysis code change accordingly.
-8. **Wake word + beep** (decided 2026-12-16): the glasses start idle with **no chirps**. The mics keep streaming, and the laptop low-passes them to 16 kHz audio and runs an ordinary voice keyword spotter for a spoken "activate" (the mics hear normal sound as well as ultrasound; they sit far closer to the wearer's mouth than to anyone else's, so a loudness threshold also rejects other people saying the word). On a hit the laptop sends a one-byte command over USB; the Teensy plays a short rising two-note chime at 4–8 kHz on both speakers, then starts the chirps. Going back to idle (a "stop" word or a timeout) stops the chirps and plays a falling chime. The Teensy only needs "start", "stop" and "play chime N" serial commands; all models live on the laptop. A silently mouthed wake word on the sonar itself can replace the spoken one later. These tweeters are rated 2–80 kHz. From the datasheet baffle curve (Figure 6: about 78 dB at 10 cm for 5–10 kHz at 13.5 Vp + 10 V bias), our ~4 Vp unbiased drive should give roughly 65 dB near the ear, which is clearly audible. Spoken words are not used: below 3 kHz the output falls about 12 dB per octave (1 kHz ≈ 30 dB here), so a voice would sound thin and quiet. Check the level at bring-up by playing 1, 3 and 6 kHz tones while wearing the glasses.
+8. **Wake word and chimes** — Start with playback muted. The laptop should filter and resample the mic stream to 16 kHz for a spoken “activate” detector, then request a rising 4–8 kHz two-note chime and start the chirps. Keep the models on the laptop and use one-byte USB commands for start, stop and chime selection. On stop or timeout, mute the chirps and play a falling chime. Test tones and chirps on a fixture first. Measure the actual audible and ultrasonic output at both ear positions and assess exposure before wear. The biased baffle response cannot establish the level on a head. See [Health Canada’s airborne ultrasound measurement guidance, Appendix 1](https://www.canada.ca/content/dam/hc-sc/documents/services/environmental-workplace-health/reports-publications/radiation/safety-code_24-securite-eng.pdf).
+9. **Keep the two transmitters separable.** First test each alone. For a simultaneous 5 ms starting configuration, try non-overlapping 22–37 and 39–55 kHz sweeps. That gives 960 DAC samples and 1,000 decimated mic samples per chirp. Generate each correlation reference at the receive rate. Recalibrate the direct-path alignment and range crop before reusing models. Identical simultaneous sweeps would mix the two transmitters at each mic.
 
 ---
 
 ## 8. Mounting rules from the datasheets
 
 **Speakers (UA-C0503-3T)**
-- Reflow max 200 °C peak, which is why JLC uses low-temp paste.
+- The local shop must use low-temperature paste and keep the speaker within its 200 °C peak reflow limit.
 - Back-vent hole > 1.2 mm fully inside the 2.4 mm back opening. The seal around it must be airtight: add a glue bead around each speaker's edge after delivery. The frame pocket must leave air behind the vent hole.
 - The smaller pad is (+). The lid's orientation mark sits over the (−) pad.
 - Handle with blunt curved tweezers from the sides only.
@@ -344,9 +340,9 @@ All are edge pins on the Teensy 4.0 headers. Pins 21, 8 and 6 are the same as v1
 | Slew needed | ≈ 0.8 V/µs (OPA4350: 22 V/µs) |
 | Op-amp output swing | 0.46–4.54 V on a 5 V rail, so no clipping at 0.7 FS |
 | Loss in the 47 Ω resistors | speaker gets 96–99% of the drive across 20–55 kHz |
-| USB power | ≈ 155 mA (Teensy ~100, DAC ~32 at 192 kHz per TI's table, driver ~21 typical / 30 max, mics ~2). A port gives 500 mA |
+| USB power | ≈ 155 mA (Teensy ~100, DAC ~32 at 192 kHz per TI's table, driver ~21 typical / 30 max, mics ~2). Confirm the available USB current and measure the loaded draw |
 | Data rate | 2 mics × 3.2 Mbit/s = 800 kB/s over USB, as in v1 |
-| Acoustic level | ≈ 10 dB below the datasheet's 13.5 Vp curve (plus an unknown loss from running without bias), recovered by working at 2–3 cm instead of 10 cm |
+| Acoustic level | Unknown until measured with the assembled frame and actual drive. Use instrumentation calibrated over the full band. |
 
 ### Simulation results (speaker driver, ngspice)
 
@@ -367,14 +363,16 @@ This model approximates TI's chip, so it's strong evidence but not proof. TI giv
 
 ![Driver simulation: step, frequency and chirp response](simulation/driver_sim.png)
 
-### Extra checks for the PCB order (2026-12-09, `sim3.py`, `sim4.py`)
+### Extra checks updated for the build (2026-12-19, `sim3.py`, `sim4.py`)
 
 | Check | Result | Verdict |
 |---|---|---|
-| Speaker capacitance 7 / 9 / 11 nF (part spread) | 4.07 / 4.05 / 4.03 Vp across the speaker, 9.2 / 11.6 / 13.9 mA peak, op-amp outputs 0.46–4.54 V, step overshoot ≤ 0.9 % | OK at every value |
-| Power-up (USB 0 → 5 V in 1 ms, DAC silent) | VMID rises slower at the buffer input than at the inverter, so the speaker sees a single slow pulse: peak 2.4 V at 70 ms, gone (< 50 mV) by 0.55 s | Harmless: sub-audio, far below the 13.5 Vp limit. Start chirping ≥ 1 s after power-up |
+| Speaker capacitance 7 / 9 / 11 nF (part spread) | 4.05 / 4.04 / 4.02 Vp at 22–55 kHz across the speaker, 9.2 / 11.6 / 13.9 mA peak, op-amp outputs 0.46–4.54 V, step overshoot ≤ 0.9 % | OK at every value |
+| Power-up (USB 0 → 5 V in 1 ms, DAC silent) | VMID rises slower at the buffer input than at the inverter, so the speaker sees a single slow pulse: peak 2.4 V at 70 ms, gone (< 50 mV) by 0.55 s | Keep playback muted for at least 1 s and check the real transient on the bench |
 | Bias option (470 nF in R9B/R10B, 1 MΩ to 10 V / GND) | Signal at the speaker −0.3 dB across 22–55 kHz; the 10 V DC across the speaker settles in ≈ 1.1 s (90 %) | Fitting the bias later costs almost no signal |
-| Mic clock line: Teensy pin → R20 → 75 mm board trace → 152 mm JST cable → 2 mics. Swept: pad driver 25–50 Ω, cable 100–150 Ω, load 8–20 pF, 1 ns source edge | R20 = 33 Ω with the Teensy pad's reset drive (~25 Ω, total ≈ 58 Ω): edges 1.1–2.2 ns, peak ≤ 4.6 V, low ≥ −1.3 V in the worst corner, no false clock edges, duty 50 %. With R20 = 0 Ω: 5.7 V peaks and false edges. With 47 Ω and a weak pad driver: edges up to 5 ns | Keep 33 Ω. Keep the pad drive strength at DSE 5–6 (21–30 Ω), not weaker. The mic's clock pin is rated −0.3 to +5.0 V; check the edges at the mic with a scope at bring-up |
+| Mic clock at the mic board, 33 Ω fitted, pad model 25–50 Ω, cable 100–150 Ω, 8–20 pF load, 1 ns source edge | Across eight cases, −1.14 to +4.44 V, 1.14–3.28 ns rise and fall, 50% duty. No repeated logic crossings. | **Requires measurement.** A larger series resistor reduces ringing but 47 Ω reached 5.15 ns. None of 0, 22, 33 or 47 Ω met every limit across the sweep. |
+
+The [updated sweep](simulation/sim3.py) checks both edges. The previous rising-edge minimum missed the negative excursion. These are unclamped transmission-line estimates, with idealized driver and cable parameters. They show a risk, not measured pin voltage. The Knowles SPH0641LU4H-1 Rev B sheets 2 and 4 specify a −0.3 to +5.0 V absolute clock range, a −0.3 to +3.6 V logic input range, 48–52% duty and a 3 ns maximum edge time. The simulation uses 10–90% edge times as a screening measure.
 
 ![Extra checks: power-up, bias option, mic clock](simulation/sim3.png)
 
@@ -394,26 +392,27 @@ This model approximates TI's chip, so it's strong evidence but not proof. TI giv
   python3 v2/simulation/sim1.py     # chirp numbers
   python3 v2/simulation/sim2.py     # stability sweep table
   python3 v2/simulation/plots.py    # driver_sim.png (run sim1.py first)
+  python3 v2/simulation/sim3.py     # 22–55 kHz sweep, startup, bias and both clock edges
   ```
 
 ---
 
 ## 10. Bring-up tests (in order)
 
-| # | Test | Pass if |
-|---|---|---|
-| 1 | Main board + Teensy on USB, no cables | 4.75–5.25 V at +5V, 3.3 V at +3V3, Teensy boots, USB current < 120 mA, nothing warm |
-| 2 | Play a chirp. Probe DAC_L/R and A/B/C/D out with a scope (or at least measure current) | Clean signals, A and B opposite in phase, no ringing with no signal |
-| 3 | Plug in the speaker board | Same waveforms, current rises only a few mA, op-amp at most warm |
-| 4 | Plug in the mic board. Record with the speaker 3 cm from the mics | Chirp visible 22–55 kHz on both mics, each mic on its own pin, ones density ≈ 0.50 |
-| 5 | Assemble in the frame and wear it | Lip and jaw motion visible in the echo profile; compare SNR with v1 |
-| 6 | 30-minute streaming run | No dropped samples, nothing hot |
+Use an off-head fixture. Remove USB power before changing cables or parts. The test pads are on the underside, so finish electrical checks before closing the housing. **TP1 on the mic board is clock. TP1 on the carrier is +5 V.**
 
-**If something's wrong:**
-- Ringing or oscillation: fit 47–56 Ω in the R9B/R10B/R14B/R15B spots, or fit the Zobel network.
-- Inverter ringing: fit 10–22 pF across R8/R13.
-- Bad mic clock edges: change R20 (22–47 Ω) or the Teensy pad drive strength (DSE) in firmware.
-- Output too low: fit the bias network (section 4).
+| Step | Check | What to look for |
+|---|---|---|
+| 1. Unpowered | Inspect the small-board ports, seals, connector orientation and header rows. Meter each disconnected cable end-to-end and check adjacent pins for shorts. | Straight-through on every pin. Mic J1 pin 1 is supply, 2 and 4 ground. Speaker J1 carries two isolated output pairs. Check each unplugged speaker pair for roughly 7–11 nF at 1 kHz. |
+| 2. Carrier only | Use a current-limited USB source, Teensy fitted, playback muted. Reference TP4 or TP17. Check TP1, TP2, TP3 and TP5 after settling. | USB rail, 3.3 V digital and analog rails, midpoint near half the USB rail. Compare current before and after enabling clocks. The estimated 155 mA is a running budget, not an idle trip threshold. Stop for rail collapse, unexpected current or heating. |
+| 3. Digital clocks | Verify TP13 at 12.288 MHz and LRCK at U1 pin 15 at 192 kHz, with 64 bit clocks per stereo frame. Check TP14 at startup and in ultrasonic mode. | Correct startup sequence in section 7. Leave the speakers disconnected. |
+| 4. Clock at cable end | Use a spare unpopulated mic board with a fitted connector and representative dummy load if available. Confirm again at **mic-board TP1** with the actual cable and mics, using a low-capacitance probe and short ground spring. | Review both edges against section 9. Stop for excursions beyond ratings or repeated crossings. Tune pad drive, cable or R20 one at a time and remeasure speed and voltage together. Check rising-edge capture on both data lines at carrier TP15/16. |
+| 5. DAC and bridge | With the speaker cable removed, start with a low-level signal on one channel at a time. Inspect TP7/8, then TP9/10 and TP11/12. Repeat into a 7–11 nF dummy load per pair at the far end of the speaker cable. | Each bridge pair should swing in opposition about VMID. Check idle DC, startup, shutdown, clipping and high-frequency oscillation. TP9–12 are **before** the 47 Ω resistors. Measure across the load as well. |
+| 6. Acoustic test | Attach real speakers with power off. Start low, one speaker at a time, then test both. Compare the four paths before and after installation. | Check for blocked ports, mechanical coupling, dropouts and crosstalk. Verify both chime and ultrasonic exposure before wearing. Check temperature and dropped samples over a 30-minute bench run. |
+
+**Scope grounding** — Both speaker terminals are driven. Use a differential probe, or two matched channels with both ground clips on board GND and subtract CH2 from CH1. Never connect a grounded scope clip to a speaker terminal. See [Tektronix measurement guidance](https://download.tek.com/document/3AW_19134_2_MR_Letter.pdf).
+
+**Design references** — [TI PCM5102A, pin functions and PLL clock table](https://www.ti.com/lit/ds/symlink/pcm5102a.pdf), [TI OPA4350, section 7.3.4](https://www.ti.com/lit/ds/symlink/opa4350.pdf), Knowles SPH0641LU4H-1 Rev B sheets 2–5 and 8–10, and USound Conamara UA-C0503-3T September 2024 pages 3–4, 8 and 10–11. The behavioral simulation does not establish stability on the assembled board.
 
 ---
 
@@ -426,7 +425,7 @@ This model approximates TI's chip, so it's strong evidence but not proof. TI giv
 | 3 | Firmware changes (section 7); the mic half can be tested on the v1 rig |
 | 4 | ~~Update the frame for the final board sizes~~ Done 2026-12-10. First test print 2026-12-18; v2.1 frame (`cad/concepts/parts_v21.py`) done 2026-12-19. Next: re-print and test-fit |
 | 5 | ~~Place JLC orders A and B; order cables~~ Done 2026-12-10 |
-| 6 | Bring-up tests 1–4, then assemble into the frame, tests 5–6, then data collection |
+| 6 | Bench steps 1–5, then acoustic checks before and after installation, then data collection |
 
 ---
 
@@ -437,7 +436,7 @@ This model approximates TI's chip, so it's strong evidence but not proof. TI giv
 | Speaker board assembly fails | The datasheet allows hand soldering to the speaker's pads (340 °C, 1–2 s, max 5 s): wire speakers directly, as on v1 |
 | JLC can't do low-temp paste | Speaker board with spring (pogo) pins, which USound's own test setup uses: speakers drop in with no solder. Or a local shop reflows with SnBi paste at ≤ 200 °C |
 | Driver unstable on real speakers | Use the spare footprints: 47–56 Ω extra isolation, Zobel, inverter caps |
-| Output too low at 2–3 cm | Fit the DC bias network; raise to 1.0 FS (check for clipping); or move to Tarvos (13.5 Vp) in v3 |
+| Output too low at 2–3 cm | Check ports, seals, placement and measured drive. Keep the 0.7 FS limit. Review the optional bias circuit separately before fitting it |
 | Mic edges or noise | Tune R20 or the pad drive strength, shorten the cable |
 | Later: battery or wireless | Add LiPo + PowerBoost and cut VUSB–VIN, or a BLE bridge (sends echo profiles, not raw PDM) |
 
@@ -509,6 +508,6 @@ Changes from the first draft, after checking it against the datasheets and the v
 - Mic and speaker boards ship as panels of 2 with rails, because 7 mm is below JLC's assembly minimum.
 - Only the first board of each panel is assembled (BOM/CPL leave out the `_2` parts): 2 assembled mic boards and 2 speaker boards (one each to use, one spare), 4 mics and 4 speakers fitted by hand.
 - 2026-12-10: JLC fits everything except the mics and speakers (both small panels Economic), shipped to India; mics and speakers from DigiKey, fitted by hand. Before that: speaker panel briefly full JLC assembly (Standard + about USD 80 low-temp paste), mic panel Standard (the mic is Standard-only at JLC).
-- Speaker order must be **Standard** PCBA: JLC offers low-temp paste on Standard only.
+- The earlier Standard PCBA requirement applied only to JLC fitting the speakers. The final order omits them.
 - New simulations (section 9): speaker 7–11 nF, power-up, bias option, mic clock line. R20 stays 33 Ω.
 

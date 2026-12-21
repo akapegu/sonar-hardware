@@ -1,0 +1,194 @@
+<div id="sonar23">
+<style>
+#sonar23{container-type:inline-size;min-width:0}
+#sonar23 .topline,#sonar23 .actionline{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+#sonar23 .actionline{margin:14px 0 12px}
+#sonar23 .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,26%);gap:20px}
+#sonar23 .space{background-color:var(--card);background-image:radial-gradient(circle,color-mix(in srgb,var(--foreground) 10%,transparent) .7px,transparent .9px);background-size:20px 20px;position:relative;overflow:hidden;border-radius:12px;border:1px solid var(--border);height:clamp(300px,49cqw,500px)}
+#sonar23 canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#sonar23 canvas:active{cursor:grabbing}
+#sonar23 .details,#sonar23 .view{min-width:0}
+#sonar23 .details h3{margin-bottom:8px}
+#sonar23 .details table{width:100%;margin:5px 0 12px}
+#sonar23 td{vertical-align:top;overflow-wrap:anywhere}
+#sonar23 td+td{padding-left:8px}
+#sonar23 .bottom{display:flex;align-items:center;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:11px}
+#sonar23 .spacer{margin-top:12px}
+#sonar23 .slider{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px}
+#sonar23 [hidden]{display:none!important}
+#sonar23 .status{position:absolute;inset:40% 10% auto;text-align:center}
+#sonar23 .dot{display:inline-block;border-radius:50%;width:9px;height:9px;margin-right:5px}
+@container(max-width:790px){#sonar23 .layout{grid-template-columns:1fr;gap:12px}#sonar23 .details table td{padding-block:5px}#sonar23 .space{height:clamp(256px,60cqw,420px)}}
+</style>
+<div class="topline"><h2>Sonar glasses <span class="text-muted">v2.3</span></h2></div>
+<div class="viz-row spacer" id="s23compare" role="group" aria-label="Lower corner shape" hidden>
+<button type="button" class="btn" data-round="1" aria-pressed="true">v2.4 · Rounded</button>
+<button type="button" class="btn" data-round="0" aria-pressed="false">v2.3 · Original</button>
+</div>
+<div class="actionline">
+<div class="viz-row" role="group" aria-label="Display mode">
+<button type="button" class="btn" data-mode="solid" aria-pressed="true">Assembled</button>
+<button type="button" class="btn" data-mode="xray" aria-pressed="false">X-ray</button>
+<button type="button" class="btn" data-mode="explode" aria-pressed="false">Exploded</button>
+<button type="button" class="btn" data-mode="boards" aria-pressed="false">Boards only</button>
+</div>
+<div class="viz-controls"><label class="form-label">Inspect
+<select class="form-select" id="s23focus">
+<option value="all">Full rig</option><optgroup label="Assemblies"><option value="mic">Mic pod</option><option value="section">Mic cross-section</option><option value="speaker">Speaker pod</option><option value="housing">Left housing</option></optgroup>
+<optgroup label="Individual parts"><option value="front">Frame front</option><option value="left">Left arm and tray</option><option value="lid">Housing lid</option><option value="right">Right arm</option><option value="button">Retainer and screw</option><option value="micpcb">Mic board</option><option value="spkpcb">Speaker board</option><option value="main">Carrier and Teensy</option></optgroup>
+</select></label></div></div>
+<div class="layout"><div class="view">
+<div class="space"><canvas class="cursor-interaction" aria-label="Rotatable CAD assembly of the Sonar glasses with frame, electronics and hardware"></canvas><div role="status" class="status">Preparing the 3D model…</div></div>
+<div class="bottom"><div class="viz-controls"><label class="form-label">View
+<select class="form-select" id="s23cam"><option value="iso">Three-quarter</option><option value="front">Front</option><option value="back">Cheek side</option><option value="side">Left side</option><option value="top">Top</option><option value="below">Underside</option><option value="custom" disabled>Free orbit</option></select></label>
+<button type="button" class="btn" id="s23fit">Fit view</button>
+</div>
+<label class="form-check"><input type="checkbox" class="form-check-input" id="s23labels" checked><span class="form-check-label">Labels</span></label></div>
+<label class="slider form-label" hidden>Separation <input class="form-range" type="range" id="s23amount" min="0" max="100" value="80"><output class="tabular-nums">80%</output></label>
+<div class="viz-controls spacer" id="s23ports" hidden><label class="form-label">Mic opening
+<select class="form-select" id="s23hole"><option value="new">v2.3 · Inset flare</option><option value="old">v2.2 · Original flare</option><option value="straight">v2.2 · Straight</option></select></label></div>
+</div>
+<div class="details" aria-live="polite"><h3></h3><table class="table table-sm"><tbody></tbody></table><p class="text-small text-muted"></p>
+<div class="viz-row text-small spacer" id="s23key"></div></div>
+</div>
+</div>
+<script>
+(async()=>{
+const root=document.getElementById('sonar23'), $=s=>root.querySelector(s), all=s=>[...root.querySelectorAll(s)]
+const canvas=$('canvas'), ctx=canvas.getContext('2d'), status=$('.status'), focus=$('#s23focus'), camera=$('#s23cam'), slider=$('#s23amount'), hole=$('#s23hole'), labels=$('#s23labels')
+const rad=Math.PI/180, modes=all('[data-mode]'), pal={frame:['#455668','Frame'],lid:['#71869b','Lid'],pcb:['#119b77','PCB'],teensy:['#087567','Teensy'],sensor:['#bdcbd3','Transducer'],metal:['#cbd4dc','Screw / USB'],chip:['#334250','Components'],orange:['#fc8533','Retainer'],gold:['#e8ae46','Pins'],plug:['#efd59f','Plug / wires']}
+const comparison=@COMPARE@
+let rounded=comparison
+const variants=all('[data-round]')
+if(comparison){
+ $('#s23compare').hidden=false
+ focus.querySelector('optgroup').insertBefore(new Option('Lower corner','corner'),focus.querySelector('[value="speaker"]'))
+ focus.value='corner'
+}
+const meta=@MESHES@
+try{
+const raw=Uint8Array.from(atob('@DATA@'),c=>c.charCodeAt(0))
+const bytes=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+let pos=0
+const objects=meta.map(([name,mat,travel,n,m])=>{
+ const v=new Float32Array(3*n), f=new Uint16Array(bytes,pos+6*n,m), q=new Int16Array(bytes,pos,n*3)
+ for(let i=3;i<q.length;i++)q[i]+=q[i-3]
+ for(let i=0;i<q.length;i++)v[i]=q[i]/200
+ for(let i=1;i<m;i++)f[i]+=f[i-1]
+ pos+=6*n+2*m
+ const color=parseInt(pal[mat][0].slice(1),16)
+ return {name:name.replace(/^round_/,''),updated:name.startsWith('round_'),mat,travel,v,f,p:new Float32Array(v.length),rgb:[color>>16,(color>>8)&255,color&255],shell:mat==='frame'||mat==='lid'}
+})
+if(pos!==bytes.byteLength)throw Error('Model size mismatch')
+let mode='solid',zoom=1,pan=[0,0],az=33,el=24,active=[],moving=false,queued=false,timer
+const presets={iso:[33,24],front:[0,0],back:[180,0],side:[90,0],top:[0,90],below:[0,-90]}
+const own={corner:[180,0],mic:[163,-21],speaker:[197,-30],section:[-81.24,0],housing:[64,26],micpcb:[166,48],spkpcb:[168,-45],main:[68,22],button:[144,20],left:[60,25],right:[-65,23],lid:[64,25],front:[23,16]}
+if(comparison){[az,el]=own.corner;camera.value='back'}
+const notes={
+corner:['Outer corner', [['Board centre','43.5 mm off axis'],['Front projection added','0 mm'],['Pilot diameter','1.7 mm'],['Cable groove depth','2.5 mm']],'Cheek-side view of the bare rim. Both corners use the same curve.'],
+all:['Complete assembly',[['Front width','127.0 mm'],['Overall width','145.9 mm'],['Front to tip','150.8 mm'],['Eye / bridge','48 / 20 mm'],['Pod centres','±43.5 mm'],['Arm toe-in','1° each'],['Printed parts','8'],['M2 screws','11']],'Both boards sit 2 mm farther toward the temples. The left housing extends beyond the front.'],
+mic:['Left mic pod',[['Microphones','2 × SPH0641'],['Spacing','15 mm'],['PCB','22 × 7 × 0.8 mm'],['PCB ports','Ø0.50 mm'],['Frame openings','3 mm nominal'],['Retainers','2 × M2 × 5']],'The components face up. Each mic listens through the PCB and the underside of the rim.'],
+section:['Through the outer mic',[['PCB thickness','0.8 mm'],['PCB port','Ø0.50 mm'],['Floor','~1 mm'],['Slot play','0.25 mm']],'The front is on the right in the initial view. The narrow PCB port opens into the wider hole in the rim.'],
+speaker:['Right speaker pod',[['Speakers','2 × USound'],['Spacing','15 mm'],['PCB','22 × 7 × 0.8 mm'],['Openings','Ø6 mm nominal'],['Rear vent space','0.5 mm'],['Retainers','2 × M2 × 5']],'Both speakers face down. The four-wire connector exits toward the cheek.'],
+housing:['Left housing',[['Length','87 mm'],['Height','26 mm'],['Front thickness','10 mm'],['Rear thickness','22.7 mm'],['Pin space','2.1 mm'],['Lid screws','3 × M2 × 8']],'The carrier sits on rails. The thick end of the lid clears the Teensy and rear USB connector.'],
+front:['Frame front',[['Width','127.0 mm'],['Height','43.1 mm'],['Depth','21.8 mm'],['Pod centres','±43.5 mm'],['Cable groove depth','2.5 mm']],'The two lower pockets open toward the cheeks. Use the cheek-side view to trace the cable grooves.'],
+left:['Left arm and tray',[['Length','138 mm'],['Height','30 mm'],['Lug screws','2 × M2 × 5']],'The inner housing wall, guide rails and arm are printed as one piece.'],
+right:['Right arm',[['Length','137.5 mm'],['Height','27.8 mm'],['Lug screws','2 × M2 × 6']],'The fork fits around the right lug. Both screws enter from the outside.'],
+lid:['Housing lid',[['Length','87 mm'],['Height','26 mm'],['Fasteners','3 × M2 × 8']],'Six slots vent the enclosure. The small circular opening gives access to the program button.'],
+button:['Retainer and screw',[['Disc diameter','5.5 mm'],['Thickness','1.8 mm'],['Pilot','Ø1.7 × 4.2 mm'],['Screw','M2 × 5 mm'],['Quantity','4 pairs']],'Each disc overlaps a bare PCB corner. Thread grip and cheek clearance remain untested.'],
+micpcb:['Microphone board',[['Board','22 × 7 × 0.8 mm'],['Port spacing','15 mm'],['Connector','6-pin JST SH']],'Two bottom-port microphones and two capacitors sit above the board.'],
+spkpcb:['Speaker board',[['Board','22 × 7 × 0.8 mm'],['Speaker spacing','15 mm'],['Connector','4-pin JST SH']],'The transducers and plug sit on the underside of the board.'],
+main:['Carrier and Teensy',[['Carrier','66 × 20 × 1.6 mm'],['Controller','Teensy 4.0'],['Header pins','2 × 14'],['Socket height','8.5 mm']],'Component bodies, plugs and pins show their fit envelopes. Flexible cable runs are omitted.']
+}
+function selectObjects(){
+ let k=focus.value
+ const groups={all:'front left right lid leftFix rightFix lidFix mic micPlug micDisc micFix speaker speakerPlug speakerDisc speakerFix carrier teensy',housing:'left lid leftFix lidFix carrier teensy',main:'carrier teensy',micpcb:'mic micPlug',spkpcb:'speaker speakerPlug',button:'micDisc micFix',mic:'mic micPlug micDisc micFix '+({new:'micShell',old:'oldShell',straight:'straightShell'}[hole.value]),speaker:'speaker speakerPlug speakerDisc speakerFix speakerShell',section:'portBoard portMic '+({new:'flaredCut',old:'oldCut',straight:'straightCut'}[hole.value])}
+ if(comparison){
+  groups.section='portBoard portMic flaredCut'
+  groups.mic='mic micPlug micDisc micFix micShell'
+  $('.topline span').textContent=rounded?'v2.4':'v2.3'
+  variants.forEach(b=>b.setAttribute('aria-pressed',Boolean(+b.dataset.round)===rounded))
+ }
+ const swapped=['front','corner','micShell','speakerShell','flaredCut']
+ let ids=(groups[k]||k).split(' '), a=objects.filter(o=>ids.includes(o.name)&&o.updated===(rounded&&swapped.includes(o.name)))
+ if(k==='button')a=a.slice(0,2)
+ const board=o=>['mic','micPlug','speaker','speakerPlug','carrier','teensy','portBoard','portMic'].includes(o.name)
+ const ok={solid:true,xray:a.some(o=>o.shell)&&a.some(board),explode:new Set(a.map(o=>o.travel.join())).size>1,boards:a.some(board)&&a.some(o=>!board(o))}
+ if(!ok[mode])mode='solid'
+ modes.forEach(b=>{b.disabled=!ok[b.dataset.mode];b.setAttribute('aria-pressed',b.dataset.mode===mode)})
+ active=mode==='boards'?a.filter(board):a
+ $('.slider').hidden=mode!=='explode'
+ $('#s23ports').hidden=comparison||!['mic','section'].includes(k)
+ const [title,values,note]=notes[k],rows=[...values]
+ if(!$('#s23ports').hidden)rows.push(['Shift toward front',hole.value==='new'?'0.65 mm':'0 mm'],['Rear wall target',hole.value==='new'?'1.20 mm':'0.85 mm'])
+ let caption=note
+ if(comparison){
+  if(k==='mic'||k==='section')rows.push(['Mic opening inset','0.65 mm'],['Plug faces','Cheek'])
+  if(k==='corner'){
+   rows.unshift(['Corner profile',rounded?'Long curve':'6 mm radius'],['Width at z = −18 mm',rounded?'117.0 mm':'119.2 mm'])
+   caption=rounded?'The side now curves into the lower rim earlier. The small round hole is the outer retainer pilot.':'The older side stays almost vertical down to the short corner radius.'
+  }
+  if(k==='all'||k==='front')caption='Both pod boards keep the original orientation and rear cable exit. The lower corners are mirrored.'
+ }
+ $('.details h3').textContent=title
+ $('tbody').innerHTML=rows.map(([k,v])=>'<tr><td>'+k+'</td><td class="text-end">'+v+'</td></tr>').join('')
+ $('.details p').textContent=caption
+ $('#s23key').innerHTML=[...new Set(active.map(o=>o.mat))].filter(m=>!['chip','gold','lid','teensy'].includes(m)).map(m=>'<span><i class="dot" style="background:'+pal[m][0]+'"></i>'+pal[m][1]+'</span>').join('')
+}
+function leaders(){
+  const targets={all:[['speaker','Speakers'],['mic','Microphones'],['carrier','Carrier'],['teensy','Teensy 4.0']],mic:[['micDisc','Retainer'],['micPlug','6-pin plug'],['mic','Mic PCB']],speaker:[['speakerDisc','Retainer'],['speakerPlug','4-pin plug'],['speaker','Speaker PCB']],section:[['portMic','Mic body'],['portBoard','PCB'],[hole.value==='new'?'flaredCut':hole.value+'Cut','Rim']],housing:[['carrier','Carrier'],['teensy','Teensy 4.0'],['lid','Lid']],main:[['carrier','Carrier'],['teensy','Teensy 4.0']],button:[['micDisc','Retainer'],['micFix','M2 × 5']],micpcb:[['mic','Microphones'],['micPlug','JST SH']],spkpcb:[['speaker','Speakers'],['speakerPlug','JST SH']]}
+  if(comparison)targets.corner=[]
+  return targets
+}
+@RENDER@
+function save(){
+ const modelContent={part:focus.value,mode,opening:hole.value,rounded}
+ const privateContent={az,el,zoom,pan,labels:labels.checked,amount:slider.value,camera:camera.value}
+ window.openai?.setWidgetState?.({modelContent,privateContent})?.catch(()=>{})
+}
+function restore(state){
+ const a=state?.modelContent,b=state?.privateContent
+ if(a&&b&&(!comparison||typeof a.rounded==='boolean')&&notes[a.part]&&modes.some(x=>x.dataset.mode===a.mode)&&[b.az,b.el,b.zoom].every(Number.isFinite)&&Array.isArray(b.pan)&&b.pan.length===2){
+  if(comparison&&typeof a.rounded==='boolean')rounded=a.rounded
+  focus.value=a.part;mode=a.mode;hole.value=['new','old','straight'].includes(a.opening)?a.opening:'new'
+  az=b.az;el=b.el;zoom=b.zoom;pan=b.pan;labels.checked=b.labels;slider.value=b.amount;camera.value=b.camera
+ }
+ $('output').textContent=slider.value+'%';selectObjects();schedule()
+}
+function update(){selectObjects();schedule();save()}
+variants.forEach(b=>b.onclick=()=>{rounded=Boolean(+b.dataset.round);update()})
+modes.forEach(b=>b.onclick=()=>{mode=b.dataset.mode;fit();update()})
+focus.onchange=()=>{aim(focus.value==='corner'?'back':'iso');update()}
+camera.onchange=()=>{aim(camera.value);schedule();save()}
+hole.onchange=update
+$('#s23fit').onclick=()=>{fit();schedule();save()}
+labels.onchange=()=>{schedule();save()}
+slider.oninput=()=>{$('output').textContent=slider.value+'%';schedule(true)}
+slider.onchange=save
+const touches=new Map()
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);touches.set(e.pointerId,[e.clientX,e.clientY])}
+function pinch(){const [a,b]=touches.values();return Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1]))}
+function zoomBy(f){zoom=Math.max(.36,Math.min(20,zoom*f))}
+canvas.onpointermove=e=>{
+ const last=touches.get(e.pointerId)
+ if(!last)return
+ const before=touches.size===2?pinch():0
+ touches.set(e.pointerId,[e.clientX,e.clientY])
+ const dx=e.clientX-last[0],dy=e.clientY-last[1]
+ if(before)zoomBy(pinch()/before)
+ else if(e.shiftKey||e.buttons===2){pan[0]+=dx;pan[1]+=dy}
+ else{az-=dx*.42;el=Math.max(-90,Math.min(90,el+dy*.42));camera.value='custom'}
+ schedule(true)
+}
+canvas.onlostpointercapture=canvas.onpointercancel=canvas.onpointerup=e=>{if(touches.delete(e.pointerId))save()}
+canvas.oncontextmenu=e=>e.preventDefault()
+canvas.ondblclick=()=>{fit();schedule();save()}
+let wheelTimer
+canvas.addEventListener('wheel',e=>{e.preventDefault();zoomBy(Math.exp(-e.deltaY*(e.deltaMode?.05:.002)));schedule(true);clearTimeout(wheelTimer);wheelTimer=setTimeout(save,200)},{passive:false})
+new ResizeObserver(()=>schedule()).observe(canvas)
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>schedule())
+window.addEventListener('openai:set_globals',e=>{if(e.detail?.globals?.widgetState)restore(e.detail.globals.widgetState)})
+restore(window.openai?.widgetState)
+}catch(err){status.textContent='Could not open the 3D model. '+err.message;console.error(err)}
+})()
+</script>
