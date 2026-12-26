@@ -418,6 +418,25 @@ Use an off-head fixture. Remove USB power before changing cables or parts. The t
 
 ## 11. Plan
 
+### Current priority — validate ultrasound-only V2
+
+Keep the current hardware unchanged while establishing the baseline. Complete and document these checks before integrating new sensors.
+
+- [ ] Complete [bench checkout](#10-bring-up-tests-in-order), including the mic clock, both microphones, both speakers and stable USB capture.
+- [ ] Verify fit and retention on the assembled v2.5 frame. Compare all four echo paths before and after mounting.
+- [ ] Record silent commands, rest and head movement across sessions, removing and refitting the glasses between sessions.
+- [ ] Save the firmware revision, capture settings and signal quality for each path. Report held-out session accuracy and hands-free false triggers so we can compare later builds against V2.
+
+### Next phase — IMU and bone conduction
+
+After V2 validation, add six-axis motion tracking and test a contact vibration sensor at the **nose pad** first. Evaluate the [ST LSM6DSV16BX](https://www.st.com/en/mems-and-sensors/lsm6dsv16bx.html) as a single-chip option. Check Teensy interface compatibility and synchronization before committing to a board design.
+
+- Compare speakers off and on at rest to identify frame vibration from the chirps.
+- Record whispers and fully silent mouthing separately. [NasoVoce](https://arxiv.org/abs/2603.10324) motivates the nose-pad placement for whispers. Whether it helps silent speech remains open.
+- On the same held-out sessions, compare ultrasound alone, ultrasound plus IMU, and both plus vibration. If nose contact is inconsistent, compare placement near the ear.
+
+### Build log
+
 | Step | Work |
 |---|---|
 | 1 | ~~Ask JLC support about low-temp paste~~ Done 2026-12-08: JLC offers it (180 ± 5 °C, Standard PCBA, ENIG OK, ≈ USD 80, via PCBA Remark). Optional: confirm in chat that the oven peak stays ≤ 200 °C |

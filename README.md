@@ -5,7 +5,7 @@ send ultrasonic chirps (inaudible, above 20 kHz) at the mouth and cheeks. Two mi
 them record the echoes. The echo pattern changes with lip and jaw movement, and a small model
 trained on the wearer turns those changes into words, with no sound and no camera.
 
-**Current build · 21 December 2026** — The v2.5 slim frame is being printed. The exported parts passed digital clearance checks. Assembly, fit, clock quality and acoustic performance still need physical testing.
+**Current priority** — Finish and validate ultrasound-only V2 on the v2.5 slim frame. Once the hardware checks and repeatable recognition baseline are documented, integrate a six-axis IMU and test bone conduction at the nose pad. [Validation checklist and next phase](v2/README.md#11-plan)
 
 **[Download the v2.5 print kit](https://github.com/akapegu/sonar-hardware/raw/main/v2/cad/Sonar-v2.5-slim-frame.zip)** · [Assembly guide](v2/cad/concepts/print_v25/PRINT.md) · [CAD and revision history](v2/cad/README.md)
 
