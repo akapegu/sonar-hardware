@@ -10,7 +10,7 @@ Results of the bring-up tests in [README.md §10](README.md), newest last. Each 
 | Teensy talks to the computer over USB | **Pass** (new Teensy, 31 Dec 2026) |
 | Main board: 5 V and 3.3 V to GND, unpowered | Skipped (no meter yet) |
 | Main board with Teensy, mic boards unplugged | **Pass**: Teensy stays connected, no USB over-current (31 Dec 2026) |
-| Mic test (M1, M2 on each mic board) | **Fail, first try**: both data lines stuck (31 Dec 2026), checking |
+| Mic test (M1, M2 on each mic board) | **Blocked**: the mic cable reads as reversed (31 Dec 2026) |
 | Speaker test (low level, one speaker at a time, off-head) | Not yet; firmware not written |
 
 ## Log
@@ -80,3 +80,27 @@ Neither mic is driving its data line. The board files were checked: mic board J1
 3. No 3.3 V at the mic board, or mics damaged in rework.
 
 USB was left unplugged until the seating and cable are checked.
+
+### 31 Dec 2026: wiring check says the mic cable is reversed
+
+The Teensy was confirmed seated correctly by eye. [`firmware/mic_wiring_check`](firmware/mic_wiring_check/mic_wiring_check.ino) was then uploaded. It holds the mic clock (pin 21) steady, LOW then HIGH, and reads both data pins with the Teensy's weak pull-down and pull-up. With no clock the mics sleep and release their data lines, so on correct wiring both lines should simply follow the pull.
+
+| Clock | Pull | DATA1 (pin 8) | DATA2 (pin 6) |
+|---|---|---|---|
+| LOW | down | 0 | 1 |
+| LOW | up | 0 | 1 |
+| HIGH | down | 0 | 1 |
+| HIGH | up | 0 | 1 |
+
+Both lines are held, not floating: DATA1 low and DATA2 high, whatever the pull. This is what a reversed (pin 1 to pin 6) cable gives:
+- DATA2 lands on the mic board's VDD, fed through a mic's data pin from the main board's 3.3 V.
+- DATA1 lands on the mic board's ground. That ground is now on the clock line, but a mic's protection diode holds it near 0 V.
+
+Correct wiring with dead or unpowered mics would leave both lines floating. So the cable, not the boards, is the first thing to fix.
+
+Next steps:
+1. Read the part number on the cable's bag. The README calls for JST A06SR06SR30K152B (pin 1 to pin 1).
+2. If that is what arrived, the README's A/B note is wrong; correct it.
+3. Then fit a straight-through cable, or move the six wires on one plug into mirrored positions.
+
+The mics were powered through the reversed cable for about two minutes with the clock running, so they may be damaged. The next mic test will tell.
