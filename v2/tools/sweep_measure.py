@@ -5,7 +5,7 @@ Records 1.5 s of silence, then a 10 -> 95 kHz sweep on speaker channel 1, then o
 while both mics record. For each mic and channel it compares the sweep's peak level in every
 1 kHz band with the silence noise floor in that band, and prints the SNR.
 
-Usage:  python v2/tools/sweep_measure.py [-p PORT] [-l LEVEL 0..4] [--channels 12]
+Usage:  python v2/tools/sweep_measure.py [-p PORT] [-l LEVEL 0..6] [--channels 12]
 Writes captures/sweep_<time>.npz and .png (captures/ is git-ignored).
 """
 import argparse
@@ -93,7 +93,7 @@ def band_db(x):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("-p", "--port")
-    ap.add_argument("-l", "--level", default="3", help="0..4 = 3/6/12/25/35%% FS (default 25%%)")
+    ap.add_argument("-l", "--level", default="3", help="0..6 = 3/6/12/25/35/50/70%% FS (default 25%%)")
     ap.add_argument("--channels", default="12")
     ap.add_argument("--npz", help="re-analyse a saved capture instead of recording")
     a = ap.parse_args()

@@ -13,18 +13,18 @@
 // mic1/mic2), with header byte 29 = speaker channel playing (0 = silent) and the last u16 =
 // sweep frequency in 0.1 kHz at the time the packet was sent (0 when silent).
 //
-// Commands (one line): "W<ch><lvl>": sweep on channel 1 or 2, lvl 0..4 = 3/6/12/25/35% FS.
+// Commands (one line): "W<ch><lvl>": sweep on channel 1 or 2, lvl 0..6 = 3/6/12/25/35/50/70% FS.
 //
-// SAFETY: silent at start-up and between commands; 1.5 s settle before any sound; hard cap 35% FS
+// SAFETY: silent at start-up and between commands; 1.5 s settle before any sound; hard cap 70% FS (README section 7 limit)
 // (compile-time, every sample clamped); 50 ms fade-in, 20 ms fade-out; each sweep stops by itself;
 // one channel at a time; keep both boards on the table, off-head.
 
 #include <Arduino.h>
 
 static constexpr float FS = 192000.0f;
-static constexpr float LEVEL_CAP = 0.35f;
+static constexpr float LEVEL_CAP = 0.70f;
 static_assert(LEVEL_CAP <= 0.70f, "README section 7: amplitude at or below 0.7 FS");
-static const float LEVELS[] = {0.03f, 0.06f, 0.12f, 0.25f, 0.35f};
+static const float LEVELS[] = {0.03f, 0.06f, 0.12f, 0.25f, 0.35f, 0.50f, 0.70f};
 static constexpr int32_t SAMPLE_LIMIT = (int32_t)(LEVEL_CAP * 2147483647.0f);
 static constexpr uint32_t SETTLE_MS = 1500;
 static constexpr double F0 = 10000.0, F1 = 95000.0, SWEEP_S = 4.0;
@@ -213,7 +213,7 @@ static void handle_commands() {
       continue;
     }
     bool ok = n == 3 && buf[0] == 'W' && (buf[1] == '1' || buf[1] == '2') && buf[2] >= '0' &&
-              buf[2] <= '4';
+              buf[2] <= '6';
     if (ok && millis() >= SETTLE_MS && !playing) {
       noInterrupts();
       target = LEVELS[buf[2] - '0'];

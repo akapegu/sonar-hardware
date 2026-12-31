@@ -192,3 +192,17 @@ So at glasses distance the whole planned 22–55 kHz band reaches the mic, the s
 A repeat at 4 cm then failed: the DAC transmitter had stalled after the previous run (sweep frequency stuck at 10 kHz, the ch 2 sweep refused as busy, so no sound). The SAI2 refill interrupt had stopped. `sweep_measure` now enables the FIFO-error interrupt, resets the TX FIFO on an underrun, runs a 20 ms watchdog in `loop()`, and reports DAC underruns in the packet header; the tool warns if the sweep frequency never advances. After uploading the fix, the repeat ran with 0 DAC underruns and matched (median SNR, mic 1, ch 1 / ch 2): 18–23 kHz 13 / 19 dB, 24–34 kHz 8 / 12 dB, 35–37 kHz 10 / 10 dB, **38–58 kHz 22 / 22 dB**, 59–66 kHz 12 / 7 dB, 67–90 kHz 9 / 6 dB. Mic 2 still nothing.
 
 The same stall could hit `chirp_192k`, which has the old FEF handling; port the fix before using it for long runs.
+
+### 70% FS (31 Dec)
+
+`sweep_measure` now allows 50% and 70% FS (levels 5 and 6); 0.7 FS is the README section 7 ceiling, where the simulation shows no op-amp clipping. Board 1, 4 cm, standing up, plain side to the speakers, level 6 (70%). Clean stream: 0 missing packets, 0 mic FIFO errors, 0 DAC underruns.
+
+| Path | 10–24 kHz | 25–34 kHz | 35–37 kHz | 38–57 kHz | 58–64 kHz | 65–94 kHz |
+|---|---|---|---|---|---|---|
+| Speaker ch 1 → mic 1 | 15–30 dB | 5–20 dB (dip at 31–33) | 15–24 dB | **26–35 dB** | 19–24 dB | 8–15 dB |
+| Speaker ch 2 → mic 1 | 14–29 dB | 11–15 dB | 22–30 dB | **23–40 dB** | 9–21 dB | 3–16 dB |
+| Speaker ch 1 → mic 2 | noise | noise | noise | 10–16 dB only at 43–53 kHz | noise | noise |
+| Speaker ch 2 → mic 2 | noise | noise | noise | 12–20 dB only at 42–53 kHz | noise | noise |
+
+- Mic 1 gained the expected ~6 dB over 35%; the whole 22–55 kHz band is now above 15 dB on channel 2, and on channel 1 except the 31–33 kHz dip.
+- Mic 2 is **not dead acoustically**: at the strongest frequencies it picks up the sweep at the right time, but about 20–25 dB below mic 1, and nothing in the audible range. That fits a mostly blocked sound hole (flux or paste) better than a dead mic, so cleaning the hole is worth trying before replacing it.
