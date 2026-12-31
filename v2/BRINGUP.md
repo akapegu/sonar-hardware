@@ -234,3 +234,18 @@ The loss is much larger at low frequencies. A partly blocked port would lose the
 **Decision:** replace board 1 M2 (the D2-side hole) with the one spare mic at a local microsoldering shop: low heat, short time, port aligned over the board hole, thin paste kept out of the hole, no-clean flux, no washing, no ultrasonic bath, no compressed air. Board 2 (M1 about 10 dB weak, M2 all 0s) stays the backup; ask for M2's joints to be reflowed. Re-test with `tools/sweep_measure.py -l 6` afterwards.
 
 The proper mic cable will be ordered after the repair: JST A06SR06SR30K102A (4 in, DigiKey 455-3643-ND), since the …152A is out of stock until May 2027 and the modelled route is about 7 cm. Until then the hand-crossed …152B is in use.
+
+### Board 1 after the M2 swap (31 Dec, evening)
+
+A local microsoldering shop replaced board 1 M2 with the spare mic. Same setup (4 cm, standing, plain side to the speakers, 70% FS), clean stream (0 missing, 0 FIFO errors, 0 DAC underruns):
+
+| kHz | 10–20 | 22–36 | 38–56 | 58–70 | top band over 15 dB |
+|---|---|---|---|---|---|
+| New M2, ch 1 / ch 2 | **51–66 / 54–60 dB** | 31–54 / 45–51 dB | **41–48 / 44–60 dB** | 33–39 / 26–45 dB | 94 / 90 kHz |
+| M1, ch 1 / ch 2 | 21–30 / 17–26 dB | 7–19 / 17–23 dB | 25–32 / 21–36 dB | 10–22 / 8–20 dB | 66 / 82 kHz |
+
+Silence floors match (both ones density 0.500, same noise PSD in every band), so the difference is sensitivity. The new M2 is about **30–40 dB louder than M1 at 10–20 kHz and 15–20 dB louder at 38–56 kHz**. Two mics of the same model 15 mm apart on one board should agree within a few dB. M1's own figures are unchanged from every earlier run, so M1 was never a healthy reference: it shows the same shape of loss as the old M2 (worst at low frequencies), only milder. The first hand fitting most likely damaged both board 1 mics.
+
+Consequences:
+- With a healthy mic, the speaker-to-mic path at 4 cm and 70% FS gives 40–60 dB per 1 kHz band over the whole 22–55 kHz chirp band and stays above 15 dB up to about 90 kHz. The earlier band limits (about 65 kHz top, the 24–34 kHz dip) were limits of M1, not of the speakers.
+- M1 should be replaced too. No spare mics are left: order more SPH0641LU4H-1 and use the same shop and process that fitted the new M2.
