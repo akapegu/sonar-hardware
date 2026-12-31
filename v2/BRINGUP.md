@@ -179,3 +179,12 @@ The first two runs had the mic board lying flat, its sound holes facing the ceil
 A repeat on board 1 matched: mic 1 at 17–20 dB from 40 to 58 kHz on both speakers, about 10 dB at 60 kHz, nothing at 65 kHz and above; mic 2 nothing.
 
 Board 2, same placement: mic 1 hears the same band but about 10 dB weaker (13 dB at 40 kHz, 6–9 dB at 45–55 kHz, nothing at 20–37 kHz or 60 kHz and above). Mic 2 reads all 0s, as before. Next: inspect the sound holes on both boards (flux or paste), and use board 1 for now.
+
+Board 1 again, boards **4 cm apart** (close to the glasses geometry), level **35% FS** (the sketch cap):
+
+| Path | 18–23 kHz | 24–34 kHz | 35–37 kHz | 38–58 kHz | 59–66 kHz | 67–90 kHz |
+|---|---|---|---|---|---|---|
+| Speaker ch 1 → mic 1 | 10–16 dB | 3–15 dB (dip at 31–34) | 13–18 dB | **21–29 dB** | 13–16 dB | ≤ 12 dB, mostly noise |
+| Speaker ch 2 → mic 1 | 13–18 dB | 6–15 dB (dip at 27–29) | 14–16 dB | **20–29 dB** | 11–16 dB | ≤ 13 dB, mostly noise |
+
+So at glasses distance the whole planned 22–55 kHz band reaches the mic, the strongest part is 38–58 kHz, and the usable top is about 65 kHz. These are 1 kHz / 10 ms band figures; a matched filter over a 5 ms, 15 kHz-wide chirp adds roughly 19 dB of processing gain, so the weaker 24–34 kHz stretch should still be usable. Mic 2 still hears nothing.
