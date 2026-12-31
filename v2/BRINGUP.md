@@ -11,7 +11,7 @@ Results of the bring-up tests in [README.md §10](README.md), newest last. Each 
 | Main board: 5 V and 3.3 V to GND, unpowered | Skipped (no meter yet) |
 | Main board with Teensy, mic boards unplugged | **Pass**: Teensy stays connected, no USB over-current (31 Dec 2026) |
 | Mic test (M1, M2 on each mic board) | **Blocked**: the mic cable is reversed; waiting for a straight cable or a re-pinned one |
-| Speaker test (low level, one speaker at a time, off-head) | Not yet; firmware not written |
+| Speaker test (low level, one speaker at a time, off-head) | **Pass (audible)**: both channels beep at 3 kHz (31 Dec 2026); ultrasonic output not yet measured |
 
 ## Log
 
@@ -118,3 +118,17 @@ The 4-pin speaker cables are the matching …305B, so they are probably pin 1 to
 An attempt to swap the wires on one plug of the reversed cable pulled one wire out without its crimp contact. That plug is now unusable without new SH contacts and a crimper. The second …152B cable is untouched.
 
 The mic test now waits for a straight-through JST SH 6-pin cable (…152A), or for the two boards to be wired directly, pin 1 to pin 1. Run `firmware/mic_wiring_check` before powering the mics through any new cable.
+
+### 31 Dec 2026: speakers beep on both channels
+
+Setup: mic cable unplugged, speaker board on its 4-pin …305B cable, board on the table at arm's length. [`firmware/speaker_beep`](firmware/speaker_beep/speaker_beep.ino) was uploaded. It drives the PCM5102A on I2S2 (pins 2/3/4) at 44.1 kHz through the Teensy Audio library and plays one 0.8 s 3 kHz beep per command. It is silent at start-up, refuses to play in the first 1.5 s, and is capped at 35% of full scale.
+
+| Beep | Heard (listener ~30 cm away) |
+|---|---|
+| Channel 1, 3% | No |
+| Channel 1, 6%, 12%, 25% | Yes (beeps not counted separately) |
+| Channel 2, 12% and 25% | Yes, both |
+
+So the DAC, both bridge channels, the speaker cable and both speakers pass at audible frequencies. Not yet checked:
+- which physical speaker each channel drives (the …305B is probably pin 1 to pin 4, which swaps them);
+- the ultrasonic output (22–55 kHz), which needs the mics or a measurement mic.
