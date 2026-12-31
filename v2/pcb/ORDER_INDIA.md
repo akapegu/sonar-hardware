@@ -46,8 +46,8 @@ Orientation check before soldering (board drawn with the Teensy sockets on the l
 | MEMS microphone | Knowles **SPH0641LU4H-1** | 4 (+2 spare) | 2 per board, 2 boards |
 | MEMS speaker | USound **UA-C0503-3T** (DigiKey 2000-UA-C0503-3T-ND) | 4 (+1 spare) | 2 per board, 2 boards. DigiKey India listed ₹996.41 each, 86 in stock (2026-12-10) |
 | Low-temp solder paste | Sn42Bi58 (e.g. Chip Quik SMDLTLFP) | 1 syringe | for the speakers. Rework shops rarely stock it |
-| Mic cable | JST **A06SR06SR30K152B** (6-pin, 152 mm) | 2 | not the …152**A** ("Reversed") |
-| Speaker cable | JST **A04SR04SR30K305B** (4-pin, 305 mm) | 2 | not …305**A** |
+| Mic cable | JST **A06SR06SR30K152A** (6-pin, 152 mm) | 2 | not …152**B**: it tested as pin 1 to pin 6 between these boards (31 Dec 2026) |
+| Speaker cable | JST **A04SR04SR30K305B** (4-pin, 305 mm) | 2 | probably pin 1 to pin 4 (untested); fine for speakers. …305**A** for pin 1 to pin 1 |
 | Teensy 4.0 with male pins soldered | — | 1 | plugs into JT1/JT2 |
 
 Spare mics and speakers cover a part lost or damaged during hand soldering.

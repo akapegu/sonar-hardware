@@ -82,8 +82,8 @@ For US delivery to an individual, JLC ships DDP: it pre-collects the import duty
 
 | Item | Qty | Notes |
 |---|---|---|
-| JST-SH **6-pin** cable, 1.0 mm, 152 mm, **pin 1 to pin 1**: JST **A06SR06SR30K152B** | 2 (1 spare) | Mic cable. DigiKey / Mouser. **Not the …152A version**: DigiKey lists the A versions as "Reversed" |
-| JST-SH **4-pin** cable, 1.0 mm, 305 mm, **pin 1 to pin 1**: JST **A04SR04SR30K305B** | 2 (1 spare) | Speaker cable. **Not …305A** ("Reversed"). Check every cable with a meter before first use (section 5) |
+| JST-SH **6-pin** cable, 1.0 mm, 152 mm, **pin 1 to pin 1 between our boards**: JST **A06SR06SR30K152A** (DigiKey 455-3003-ND) | 2 (1 spare) | Mic cable. **Not …152B**: DigiKey lists it as standard, but on 31 Dec 2026 it tested as pin 1 to pin 6 between these boards ([BRINGUP.md](BRINGUP.md)). Run `firmware/mic_wiring_check` before trusting any new cable |
+| JST-SH **4-pin** cable, 1.0 mm, 305 mm: JST **A04SR04SR30K305B** (bought) | 2 (1 spare) | Speaker cable. Probably pin 1 to pin 4, like the 6-pin B (untested). Harmless for the speakers: channel 1 then drives speaker 2 with flipped polarity, so firmware swaps channels. For pin 1 to pin 1, buy …305A. Check every cable before first use (section 5) |
 | Long micro-USB cable | 1 | Teensy to laptop |
 | M2 countersunk self-tapping screws | 7 | 2 × M2×5 (left arm), 2 × M2×6 (right arm), 3 × M2×8 (housing lid) |
 | PETG filament | — | Frame |
@@ -510,7 +510,7 @@ Changes from the first draft, after checking it against the datasheets and the v
 
 | Change | Why |
 |---|---|
-| **Cables: JST …152B / …305B, not …A** | DigiKey lists the A versions as "Reversed" (pin 1 to pin N). A reversed mic cable would put 3.3 V on a data pin |
+| **Cables: JST …152B / …305B, not …A** | DigiKey lists the A versions as "Reversed" (pin 1 to pin N). A reversed mic cable would put 3.3 V on a data pin. **Corrected 31 Dec 2026:** the …152B tested as pin 1 to pin 6 between these boards, so the mic cable is now …152A |
 | **PLL 921.6 → 1228.8 MHz** | No divider setting gives the DAC's 12.288 MHz from 921.6 MHz (odd divide); 1228.8 MHz works with even divides for both |
 | **Bias supply 12 V → 10 V** | The datasheet's bias is 10 V DC |
 | **Medium-temp paste removed; low-temp via remark; reflow limits in the remark** | JLC's medium paste runs at 210 ± 5 °C, above 200 °C |

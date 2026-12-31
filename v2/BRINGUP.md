@@ -10,7 +10,7 @@ Results of the bring-up tests in [README.md §10](README.md), newest last. Each 
 | Teensy talks to the computer over USB | **Pass** (new Teensy, 31 Dec 2026) |
 | Main board: 5 V and 3.3 V to GND, unpowered | Skipped (no meter yet) |
 | Main board with Teensy, mic boards unplugged | **Pass**: Teensy stays connected, no USB over-current (31 Dec 2026) |
-| Mic test (M1, M2 on each mic board) | **Blocked**: the mic cable reads as reversed (31 Dec 2026) |
+| Mic test (M1, M2 on each mic board) | **Blocked**: the mic cable is reversed; waiting for a straight cable or a re-pinned one |
 | Speaker test (low level, one speaker at a time, off-head) | Not yet; firmware not written |
 
 ## Log
@@ -104,3 +104,11 @@ Next steps:
 3. Then fit a straight-through cable, or move the six wires on one plug into mirrored positions.
 
 The mics were powered through the reversed cable for about two minutes with the clock running, so they may be damaged. The next mic test will tell.
+
+### 31 Dec 2026: cable confirmed reversed
+
+The DigiKey order history shows the mic cable bought was **455-3015-ND, JST A06SR06SR30K152B**, the part the README specified. DigiKey lists it as standard; its …152A twin (455-3003-ND) is the one listed as "Reversed".
+
+Laid flat with both plugs free, both plugs show their contact windows on the same side. For a flat cable whose plugs point in opposite directions, that means pin 1 goes to pin 6. The electrical check above and this look agree: **this …152B is pin 1 to pin 6 between our two boards.** The README and order lists now call for the …152A and say to run `firmware/mic_wiring_check` on any new cable.
+
+The 4-pin speaker cables are the matching …305B, so they are probably pin 1 to pin 4 as well (untested). That is harmless for the speakers, which have no DC bias: channel 1 then drives speaker 2 with flipped polarity, and the firmware can swap channels.

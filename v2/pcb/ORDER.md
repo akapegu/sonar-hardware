@@ -106,8 +106,8 @@ The second (bare) board of each panel is a spare for practice or a second build.
 | Knowles **SPH0641LU4H-1** mic | 5 (4 + 1 spare) | [423-1402-1-ND](https://www.digikey.in/en/products/detail/knowles/SPH0641LU4H-1/423-1402-1-ND/5332430) | ₹344.30 each |
 | USound **UA-C0503-3T** speaker | 7 (4 + 3 spare) | [2000-UA-C0503-3T-ND](https://www.digikey.in/en/products/detail/usound-gmbh/UA-C0503-3T/24400155) | ₹996.41 each |
 | Chip Quik **SMDLTLFP** low-temp paste (15 g syringe) | not bought | [SMDLTLFP-ND](https://www.digikey.in/en/products/detail/chip-quik-inc/SMDLTLFP/2682721) | ₹1,492.28. The shop's own paste is used instead: it must be 138 °C Sn-Bi (Sn42Bi58), not 183 °C Sn63/Pb37 |
-| JST **A06SR06SR30K152B** mic cable (6-pin, 152 mm, socket to socket) | 2 | 455-3015-ND | ₹195.54. **Not** …152**A** (that one is "Reversed") |
-| JST **A04SR04SR30K305B** speaker cable (4-pin, 305 mm, socket to socket) | 2 | 455-3018-ND | ₹163.73. **Not** …305**A** ("Reversed") |
+| JST **A06SR06SR30K152A** mic cable (6-pin, 152 mm, socket to socket) | 2 | 455-3003-ND | **Not** …152**B** (455-3015-ND): bought first, and it tested as pin 1 to pin 6 between these boards (see ../BRINGUP.md) |
+| JST **A04SR04SR30K305B** speaker cable (4-pin, 305 mm, socket to socket) | 2 | 455-3018-ND | ₹163.73. Bought. Probably pin 1 to pin 4 (untested); fine for the speakers, firmware swaps channels. …305**A** for pin 1 to pin 1 |
 | Teensy 4.0 **with male pins soldered** | 1 | — | plugs into the main board's sockets |
 | Long micro-USB cable | 1 | — | |
 
