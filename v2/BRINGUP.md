@@ -158,3 +158,20 @@ The second …152B cable was cut in the middle and rejoined crossed: one half fl
 | Same, board 1 re-seated | **PASS**: both mics ones density 0.500, 0% stuck, RMS −73 and −72 dBFS; 2343 packets, none missing, 3200 kHz |
 
 So the board 1 mics survived the minutes on the reversed cable, and the crossed cable carries all six lines (board 1 mic 2 streams through the same DATA2 wire). Board 2 mic 2 is a fault on that board: the mic, its solder joints, or the connector seating. It has not been inspected yet.
+
+### 31 Dec 2026: frequency range, speaker to mic
+
+[`firmware/sweep_measure`](firmware/sweep_measure/sweep_measure.ino) plays a linear 10 to 95 kHz sweep over 4 s at 25% FS (DAC at 192 kHz) on one channel while both mics record at 3.2 MHz. [`tools/sweep_measure.py`](tools/sweep_measure.py) compares each 1 kHz band as the sweep passes it with the silence median in that band (about 5 dB means nothing). Mic board 1, hand-crossed cable, boards about 15 cm apart.
+
+The first two runs had the mic board lying flat, its sound holes facing the ceiling or the table: weak signal on mic 1 only. Third run, mic board standing with its back (port side) facing the speakers:
+
+| Path | 10–17 kHz | 18–37 kHz | 38–57 kHz | 60–95 kHz |
+|---|---|---|---|---|
+| Speaker ch 1 → mic 1 | 10–15 dB | noise | 11–18 dB | noise |
+| Speaker ch 2 → mic 1 | 7–13 dB | noise | **18–25 dB** (16 dB at 57 kHz) | noise |
+| Either speaker → mic 2 | noise | noise | noise | noise |
+
+- The sweep lands at the right frequency and time, so the DAC really runs at 192 kHz.
+- **Upper limit with this setup: about 57 kHz.** The signal falls about 3 dB per kHz above 55 kHz, much faster than the mic noise floor rises (about 0.6 dB per kHz), so it is a real roll-off, not just noise.
+- The 18–37 kHz gap is from one mic and one placement; it needs checking on the glasses before changing the chirp band (now 22–55 kHz).
+- Mic 2 streams normally (ones density 0.500) but hears nothing, not even the audible part. Suspect a blocked sound hole (flux or paste from hand fitting) or a damaged mic.
