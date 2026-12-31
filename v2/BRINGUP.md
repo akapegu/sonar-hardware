@@ -10,7 +10,7 @@ Results of the bring-up tests in [README.md §10](README.md), newest last. Each 
 | Teensy talks to the computer over USB | **Pass** (new Teensy, 31 Dec 2026) |
 | Main board: 5 V and 3.3 V to GND, unpowered | Skipped (no meter yet) |
 | Main board with Teensy, mic boards unplugged | **Pass**: Teensy stays connected, no USB over-current (31 Dec 2026) |
-| Mic test (M1, M2 on each mic board) | **Blocked**: the mic cable is reversed; waiting for a straight cable or a re-pinned one |
+| Mic test (M1, M2 on each mic board) | **Board 1: Pass**, both mics stream clean PDM at 3.2 MHz through a hand-crossed cable (31 Dec 2026). **Board 2:** mic 1 passes, mic 2 (DATA2) reads all 0s |
 | Speaker test (low level, one speaker at a time, off-head) | **Pass (audible)**: both channels play 3 kHz and a 3–20 kHz sweep with the DAC at 192 kHz (31 Dec 2026); 22–55 kHz chirps play without underruns, but the ultrasonic output is not yet measured |
 
 ## Log
@@ -144,3 +144,17 @@ So the DAC, both bridge channels, the speaker cable and both speakers pass at au
 | `C13`, `C23`: back-to-back 5 ms 22 to 55 kHz chirps for 2 s, 25% | Nothing heard (as expected); 0 underruns; output level unmeasured |
 
 So the DAC runs at 192 kHz and both channels pass the audible band. Whether the 22–55 kHz band reaches the air waits for the mics.
+
+### 31 Dec 2026: hand-crossed mic cable, mics pass
+
+The second …152B cable was cut in the middle and rejoined crossed: one half flipped over, then each wire twisted to its partner and taped separately. That gives 1↔6, 2↔5, 3↔4, the same as a …152A.
+
+| Step | Result |
+|---|---|
+| `firmware/mic_wiring_check`, board 1 | DATA1 and DATA2 both FLOATING (follow the pull): no longer reversed |
+| `v1/firmware/mic_capture`, board 1, first try | Both mics all 0s; the board was later found not fully plugged in |
+| Same, board 2 (never powered through the reversed cable) | Mic 1 ok (ones density 0.500, 0% stuck); mic 2 all 0s |
+| Same, board 2, after redoing the DATA2 join | Unchanged: mic 1 ok, mic 2 all 0s |
+| Same, board 1 re-seated | **PASS**: both mics ones density 0.500, 0% stuck, RMS −73 and −72 dBFS; 2343 packets, none missing, 3200 kHz |
+
+So the board 1 mics survived the minutes on the reversed cable, and the crossed cable carries all six lines (board 1 mic 2 streams through the same DATA2 wire). Board 2 mic 2 is a fault on that board: the mic, its solder joints, or the connector seating. It has not been inspected yet.
