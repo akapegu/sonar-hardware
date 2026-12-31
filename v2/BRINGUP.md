@@ -112,3 +112,9 @@ The DigiKey order history shows the mic cable bought was **455-3015-ND, JST A06S
 Laid flat with both plugs free, both plugs show their contact windows on the same side. For a flat cable whose plugs point in opposite directions, that means pin 1 goes to pin 6. The electrical check above and this look agree: **this …152B is pin 1 to pin 6 between our two boards.** The README and order lists now call for the …152A and say to run `firmware/mic_wiring_check` on any new cable.
 
 The 4-pin speaker cables are the matching …305B, so they are probably pin 1 to pin 4 as well (untested). That is harmless for the speakers, which have no DC bias: channel 1 then drives speaker 2 with flipped polarity, and the firmware can swap channels.
+
+### 31 Dec 2026: re-pinning attempt
+
+An attempt to swap the wires on one plug of the reversed cable pulled one wire out without its crimp contact. That plug is now unusable without new SH contacts and a crimper. The second …152B cable is untouched.
+
+The mic test now waits for a straight-through JST SH 6-pin cable (…152A), or for the two boards to be wired directly, pin 1 to pin 1. Run `firmware/mic_wiring_check` before powering the mics through any new cable.
