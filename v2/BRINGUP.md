@@ -175,3 +175,7 @@ The first two runs had the mic board lying flat, its sound holes facing the ceil
 - **Upper limit with this setup: about 57 kHz.** The signal falls about 3 dB per kHz above 55 kHz, much faster than the mic noise floor rises (about 0.6 dB per kHz), so it is a real roll-off, not just noise.
 - The 18–37 kHz gap is from one mic and one placement; it needs checking on the glasses before changing the chirp band (now 22–55 kHz).
 - Mic 2 streams normally (ones density 0.500) but hears nothing, not even the audible part. Suspect a blocked sound hole (flux or paste from hand fitting) or a damaged mic.
+
+A repeat on board 1 matched: mic 1 at 17–20 dB from 40 to 58 kHz on both speakers, about 10 dB at 60 kHz, nothing at 65 kHz and above; mic 2 nothing.
+
+Board 2, same placement: mic 1 hears the same band but about 10 dB weaker (13 dB at 40 kHz, 6–9 dB at 45–55 kHz, nothing at 20–37 kHz or 60 kHz and above). Mic 2 reads all 0s, as before. Next: inspect the sound holes on both boards (flux or paste), and use board 1 for now.
