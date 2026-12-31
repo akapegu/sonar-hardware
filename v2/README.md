@@ -82,7 +82,7 @@ For US delivery to an individual, JLC ships DDP: it pre-collects the import duty
 
 | Item | Qty | Notes |
 |---|---|---|
-| JST-SH **6-pin** cable, 1.0 mm, 152 mm, **pin 1 to pin 1 between our boards**: JST **A06SR06SR30K152A** (DigiKey 455-3003-ND) | 2 (1 spare) | Mic cable. **Not …152B**: DigiKey lists it as standard, but on 31 Dec 2026 it tested as pin 1 to pin 6 between these boards ([BRINGUP.md](BRINGUP.md)). If …152A is out of stock (DigiKey, 31 Dec 2026: none until May 2027), the same reversed cable in 8 in, **A06SR06SR30K203A**, works; any length must end in **A**. Run `firmware/mic_wiring_check` before trusting any new cable |
+| JST-SH **6-pin** cable, 1.0 mm, 152 mm, **pin 1 to pin 1 between our boards**: JST **A06SR06SR30K152A** (DigiKey 455-3003-ND) | 2 (1 spare) | Mic cable. **Not …152B**: DigiKey lists it as standard, but on 31 Dec 2026 it tested as pin 1 to pin 6 between these boards ([BRINGUP.md](BRINGUP.md)). If …152A is out of stock (DigiKey, 31 Dec 2026: none until May 2027), the same reversed cable in 4 in (**A06SR06SR30K102A**) or 8 in (**A06SR06SR30K203A**) works; any length must end in **A**. Run `firmware/mic_wiring_check` before trusting any new cable |
 | JST-SH **4-pin** cable, 1.0 mm, 305 mm: JST **A04SR04SR30K305B** (bought) | 2 (1 spare) | Speaker cable. Probably pin 1 to pin 4, like the 6-pin B (untested). Harmless for the speakers: channel 1 then drives speaker 2 with flipped polarity, so firmware swaps channels. For pin 1 to pin 1, buy …305A. Check every cable before first use (section 5) |
 | Long micro-USB cable | 1 | Teensy to laptop |
 | M2 countersunk self-tapping screws | 7 | 2 × M2×5 (left arm), 2 × M2×6 (right arm), 3 × M2×8 (housing lid) |
@@ -276,8 +276,8 @@ Silkscreen an orientation mark for each speaker over its (−) pad. The datashee
 
 - Cables must be straight-through (pin 1 to pin 1). Check with a meter before plugging in.
 - Route both cables in the frame's back-face grooves:
-  - mic cable along the left rim (about 12 cm);
-  - speaker cable from the right rim, across the top rim, down to the left temple (about 25–30 cm).
+  - mic cable along the left rim (about 7 cm plug to plug in `cad/glasses_v2.py`, so a 4 in / 102 mm cable fits);
+  - speaker cable from the right rim, across the top rim, down to the left temple (about 23 cm in the model; the 305 mm cable fits).
 - Leave a slack loop where a cable passes a joint.
 
 ---
