@@ -8,7 +8,8 @@
 //   Mic start-up rule: 1.6 MHz (standard mode) for 200 ms, then 3.2 MHz (ultrasonic mode).
 //   Mic clock on pin 21, mic 1 DATA on pin 8, mic 2 DATA on pin 6.
 //
-// USB packets: same layout as v1 mic_capture ("SNR1", 32-byte header, 1024 words interleaved
+// USB packets: same layout as v1 mic_capture (the FIFO-error field carries mic overruns in its low
+// 16 bits and DAC underruns/recoveries in its high 16 bits) ("SNR1", 32-byte header, 1024 words interleaved
 // mic1/mic2), with header byte 29 = speaker channel playing (0 = silent) and the last u16 =
 // sweep frequency in 0.1 kHz at the time the packet was sent (0 when silent).
 //
@@ -36,6 +37,7 @@ static volatile uint32_t elapsed = 0;
 static float level = 0.0f;
 static double phase = 0.0;
 static volatile uint32_t tx_underruns = 0;
+static volatile uint32_t tx_isr_count = 0;   // watchdog: must keep rising
 
 // ---- mic side -------------------------------------------------------------------------------
 static const uint32_t RING_WORDS = 131072;
@@ -73,7 +75,16 @@ static inline double sweep_freq(uint32_t n) {
   return F0 + (F1 - F0) * t / SWEEP_S;
 }
 
+static void tx_recover() {
+  // After a TX FIFO underrun the SAI can stop moving data with FRF clear, so the refill
+  // interrupt never comes back. Reset the FIFO and clear the flag; the FRF loop refills it.
+  tx_underruns++;
+  I2S2_TCSR |= I2S_TCSR_FR | I2S_TCSR_FEF;
+}
+
 static void sai2_tx_isr() {
+  tx_isr_count++;
+  if (I2S2_TCSR & I2S_TCSR_FEF) tx_recover();
   while (I2S2_TCSR & I2S_TCSR_FRF) {
     for (int i = 0; i < 8; i++) {
       const uint8_t ch = playing;
@@ -95,10 +106,7 @@ static void sai2_tx_isr() {
       if (remaining == 0 && level <= 0.0f && ch) playing = 0;
     }
   }
-  if (I2S2_TCSR & I2S_TCSR_FEF) {
-    tx_underruns++;
-    I2S2_TCSR |= I2S_TCSR_FEF;
-  }
+  if (I2S2_TCSR & I2S_TCSR_FEF) tx_recover();
   asm volatile("dsb");
 }
 
@@ -159,7 +167,7 @@ static void dac_begin() {
   CORE_PIN2_CONFIG = 2;
   CORE_PIN3_CONFIG = 2;
   CORE_PIN4_CONFIG = 2;
-  I2S2_TCSR = I2S_TCSR_TE | I2S_TCSR_BCE | I2S_TCSR_FRIE;
+  I2S2_TCSR = I2S_TCSR_TE | I2S_TCSR_BCE | I2S_TCSR_FRIE | I2S_TCSR_FEIE;
 }
 
 static void mic_set_bclk(uint32_t div) {
@@ -239,6 +247,18 @@ void loop() {
   }
   handle_commands();
 
+  // Watchdog: if the DAC interrupt has not run for 20 ms, the transmitter has stalled.
+  static uint32_t last_isr = 0, last_isr_ms = 0;
+  if (tx_isr_count != last_isr) {
+    last_isr = tx_isr_count;
+    last_isr_ms = millis();
+  } else if (millis() - last_isr_ms > 20) {
+    noInterrupts();
+    tx_recover();
+    interrupts();
+    last_isr_ms = millis();
+  }
+
   bool open = Serial.dtr();
   if (open && !was_open) {
     noInterrupts();
@@ -258,7 +278,8 @@ void loop() {
   if (avail < PKT_WORDS) return;
 
   noInterrupts();
-  uint32_t tw = total_words, dw = dropped_words, fe = fifo_errors;
+  uint32_t tw = total_words, dw = dropped_words;
+  uint32_t fe = (fifo_errors & 0xFFFF) | (tx_underruns << 16);  // low: mic overruns, high: DAC underruns
   uint8_t ch = playing;
   uint32_t el = elapsed;
   interrupts();

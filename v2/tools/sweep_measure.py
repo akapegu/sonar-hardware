@@ -112,8 +112,12 @@ def main():
         chunks, tags = capture(port, schedule, t)
     seq, dw, fe, khz, chs, fq = tags.T
     gaps = int(np.sum(np.diff(seq) != 1))
-    print(f"packets {len(seq)}, missing {gaps}, dropped words {dw[-1]}, FIFO errors {fe[-1]}, "
-          f"mic clock {khz[-1]} kHz")
+    rx_err, tx_err = fe[-1] & 0xFFFF, fe[-1] >> 16
+    print(f"packets {len(seq)}, missing {gaps}, dropped words {dw[-1]}, mic FIFO errors {rx_err}, "
+          f"DAC underruns {tx_err}, mic clock {khz[-1]} kHz")
+    playing = fq[chs > 0]
+    if len(playing) and playing.max() <= playing.min():
+        print("WARNING: sweep frequency never advanced: the DAC transmitter is stalled")
     if gaps or dw[-1] or khz[-1] != 3200:
         print("WARNING: stream not clean; results may be off")
 

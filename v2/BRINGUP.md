@@ -188,3 +188,7 @@ Board 1 again, boards **4 cm apart** (close to the glasses geometry), level **35
 | Speaker ch 2 → mic 1 | 13–18 dB | 6–15 dB (dip at 27–29) | 14–16 dB | **20–29 dB** | 11–16 dB | ≤ 13 dB, mostly noise |
 
 So at glasses distance the whole planned 22–55 kHz band reaches the mic, the strongest part is 38–58 kHz, and the usable top is about 65 kHz. These are 1 kHz / 10 ms band figures; a matched filter over a 5 ms, 15 kHz-wide chirp adds roughly 19 dB of processing gain, so the weaker 24–34 kHz stretch should still be usable. Mic 2 still hears nothing.
+
+A repeat at 4 cm then failed: the DAC transmitter had stalled after the previous run (sweep frequency stuck at 10 kHz, the ch 2 sweep refused as busy, so no sound). The SAI2 refill interrupt had stopped. `sweep_measure` now enables the FIFO-error interrupt, resets the TX FIFO on an underrun, runs a 20 ms watchdog in `loop()`, and reports DAC underruns in the packet header; the tool warns if the sweep frequency never advances. After uploading the fix, the repeat ran with 0 DAC underruns and matched (median SNR, mic 1, ch 1 / ch 2): 18–23 kHz 13 / 19 dB, 24–34 kHz 8 / 12 dB, 35–37 kHz 10 / 10 dB, **38–58 kHz 22 / 22 dB**, 59–66 kHz 12 / 7 dB, 67–90 kHz 9 / 6 dB. Mic 2 still nothing.
+
+The same stall could hit `chirp_192k`, which has the old FEF handling; port the fix before using it for long runs.
