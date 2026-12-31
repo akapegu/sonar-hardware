@@ -205,4 +205,32 @@ The same stall could hit `chirp_192k`, which has the old FEF handling; port the 
 | Speaker ch 2 → mic 2 | noise | noise | noise | 12–20 dB only at 42–53 kHz | noise | noise |
 
 - Mic 1 gained the expected ~6 dB over 35%; the whole 22–55 kHz band is now above 15 dB on channel 2, and on channel 1 except the 31–33 kHz dip.
-- Mic 2 is **not dead acoustically**: at the strongest frequencies it picks up the sweep at the right time, but about 20–25 dB below mic 1, and nothing in the audible range. That fits a mostly blocked sound hole (flux or paste) better than a dead mic, so cleaning the hole is worth trying before replacing it.
+- Mic 2 is **not dead acoustically**: at the strongest frequencies it picks up the sweep at the right time, but about 20–25 dB below mic 1, and nothing in the audible range. (First reading; see the follow-up below, which rules out a simple blockage.)
+
+### Board 1 mic 2: diagnosis (31 Dec)
+
+Four more 70% runs on board 1 (same 4 cm setup, all with 0 missing packets, 0 FIFO errors, 0 DAC underruns) repeat the result: mic 1 at 25–38 dB over 38–56 kHz, mic 2 only 8–20 dB at 44–54 kHz and nothing elsewhere.
+
+**Which physical mic is "mic 2" (DATA2).** In `pcb/design.py`, M1 (DATA1) sits at x = 3.5 mm and M2 (DATA2) at x = 18.5 mm; the test pads run TP1 CLK (x = 9), TP2 DATA1 (x = 11), TP3 DATA2 (x = 13). So on the plain side, the sound hole next to the **D2** pad is M2 and the one next to **CLK** is M1. Checked with paper pressed over each hole during a sweep:
+
+| Covered | Mic 1, 38–56 kHz | Mic 2 |
+|---|---|---|
+| Nothing | 25–38 dB | faint, 44–54 kHz |
+| Hole by CLK | **11–21 dB** (about 15 dB lower; 10–14 kHz unchanged, as expected for paper) | unchanged |
+| Hole by D2 | 26–36 dB (unaffected) | slightly lower at 44–50 kHz |
+
+So the cable's DATA1 and DATA2 wires are not swapped, and the faulty mic is the one behind the hole on the D2 side.
+
+**Not the wiring.** Mic 2 sends clean PDM: ones density 0.500, audio-band noise floor the same as mic 1 (about −88 dB). A bad data wire or a timing fault gives all 0s or bit errors with a far higher noise floor. The clock and power wires are shared with mic 1, which works.
+
+**Frequency-dependent loss.** Comparing mic 2 against mic 1 with the cross-spectrum over the sweep (Welch, 8192-point segments, 4 kHz bands, four runs) gives mic 2 / mic 1:
+
+| kHz | 8–36 | 40–48 | 48–56 |
+|---|---|---|---|
+| Mic 2 relative to mic 1 | below −35 dB (same as silence, not detected) | about −25 to −30 dB | **about −18 to −22 dB** (coherence 0.3–0.4) |
+
+The loss is much larger at low frequencies. A partly blocked port would lose the highs first, so this points to a leak in the mic itself (a damaged membrane or package, which equalises pressure and removes low frequencies), or to a sealed port with mic 2 picking up only structure-borne vibration (consistent with covering its hole changing little). Neither can be cleaned: the SPH0641LU4H-1 datasheet forbids washing or brushing after reflow, ultrasonic cleaning, inserting anything in the port, vacuum over the port, and air over 30 psi.
+
+**Decision:** replace board 1 M2 (the D2-side hole) with the one spare mic at a local microsoldering shop: low heat, short time, port aligned over the board hole, thin paste kept out of the hole, no-clean flux, no washing, no ultrasonic bath, no compressed air. Board 2 (M1 about 10 dB weak, M2 all 0s) stays the backup; ask for M2's joints to be reflowed. Re-test with `tools/sweep_measure.py -l 6` afterwards.
+
+The proper mic cable will be ordered after the repair: JST A06SR06SR30K102A (4 in, DigiKey 455-3643-ND), since the …152A is out of stock until May 2027 and the modelled route is about 7 cm. Until then the hand-crossed …152B is in use.
