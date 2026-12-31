@@ -141,6 +141,6 @@ So the DAC, both bridge channels, the speaker cable and both speakers pass at au
 |---|---|
 | `T13`: 3 kHz tone, ch 1, 25% | Heard; 0 underruns |
 | `S13`, `S23`: linear 3 to 20 kHz over 2 s, 25% | Both heard, rising then fading at the top of hearing; 0 underruns |
-| `C13`, `C23`: back-to-back 5 ms 22 to 55 kHz chirps for 2 s, 25% | Played with 0 underruns; output level unmeasured |
+| `C13`, `C23`: back-to-back 5 ms 22 to 55 kHz chirps for 2 s, 25% | Nothing heard (as expected); 0 underruns; output level unmeasured |
 
 So the DAC runs at 192 kHz and both channels pass the audible band. Whether the 22–55 kHz band reaches the air waits for the mics.
