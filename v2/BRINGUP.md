@@ -8,8 +8,8 @@ Results of the bring-up tests in [README.md §10](README.md), newest last. Each 
 |---|---|
 | Boards fitted (mics and speakers on 2 mic boards and 2 speaker boards) | Done by a rework shop; meter checks not yet done |
 | Teensy talks to the computer over USB | **Pass** (new Teensy, 31 Dec 2026) |
-| Main board: 5 V and 3.3 V to GND, unpowered | Not yet |
-| Main board with Teensy, mic boards unplugged | Not yet |
+| Main board: 5 V and 3.3 V to GND, unpowered | Skipped (no meter yet) |
+| Main board with Teensy, mic boards unplugged | **Pass**: Teensy stays connected, no USB over-current (31 Dec 2026) |
 | Mic test (M1, M2 on each mic board) | Not yet |
 | Speaker test (low level, one speaker at a time, off-head) | Not yet; firmware not written |
 
@@ -50,3 +50,15 @@ Next steps:
 2. Check the mic boards across C1/C2.
 3. Fit the Teensy, with the mic boards unplugged, and check the rails.
 4. Run the mic test.
+
+### 31 Dec 2026: Teensy on the main board
+
+No meter was available, so the unpowered resistance check was skipped. Instead the power-up was short and watched: the Teensy was fitted to the main board with the mic and speaker cables unplugged, then USB connected.
+
+| Check | Result |
+|---|---|
+| Teensy seen by the computer | Yes, `Teensyduino RawHID` on `usb:1100000` |
+| Stays connected | 15 of 15 checks over 30 s |
+| USB over-current messages in the system log | None |
+
+The rails were not measured (no meter). The 5 V, 3.3 V and A3V3 test pads, and the 5 V to 3.3 V check, are still to do once a meter is available.
