@@ -10,7 +10,7 @@ Results of the bring-up tests in [README.md §10](README.md), newest last. Each 
 | Teensy talks to the computer over USB | **Pass** (new Teensy, 31 Dec 2026) |
 | Main board: 5 V and 3.3 V to GND, unpowered | Skipped (no meter yet) |
 | Main board with Teensy, mic boards unplugged | **Pass**: Teensy stays connected, no USB over-current (31 Dec 2026) |
-| Mic test (M1, M2 on each mic board) | Not yet |
+| Mic test (M1, M2 on each mic board) | **Fail, first try**: both data lines stuck (31 Dec 2026), checking |
 | Speaker test (low level, one speaker at a time, off-head) | Not yet; firmware not written |
 
 ## Log
@@ -62,3 +62,21 @@ No meter was available, so the unpowered resistance check was skipped. Instead t
 | USB over-current messages in the system log | None |
 
 The rails were not measured (no meter). The 5 V, 3.3 V and A3V3 test pads, and the 5 V to 3.3 V check, are still to do once a meter is available.
+
+### 31 Dec 2026: first mic test, data lines stuck
+
+One mic board was connected (USB unplugged first), then `v1/firmware/mic_capture` was uploaded. Its pins match v2: clock on 21, data on 8 and 6, and the DAC pins 2/3/4 held low. The capture used `v1/tools/mic_capture.py` for 6 s.
+
+| Check | Result |
+|---|---|
+| USB stream | 2343 packets, none missing, no dropped words, no FIFO errors |
+| Clock | 3200 kHz, 200,000 words/s per mic as expected |
+| Mic 1 (pin 8) | All 0s (ones density 0.000), 100% stuck words |
+| Mic 2 (pin 6) | All 1s (ones density 1.000), 100% stuck words |
+
+Neither mic is driving its data line. The board files were checked: mic board J1 pins 1–6 are VDD, GND, CLK, GND, DATA1, DATA2, and main board J1 matches. The main board sockets put DATA1 on Teensy pin 8, DATA2 on pin 6, CLK on 21 through R20, +5V on VIN and +3V3 on 3.3V. The design is consistent, so the suspects are physical:
+1. The Teensy seated rotated or offset in its socket. It runs from its own USB either way, so showing up on the computer does not prove it is seated correctly.
+2. A reversed cable. That would put the mic board's ground on pin 8 (reads 0) and its supply on pin 6 (reads 1), which matches the result.
+3. No 3.3 V at the mic board, or mics damaged in rework.
+
+USB was left unplugged until the seating and cable are checked.
