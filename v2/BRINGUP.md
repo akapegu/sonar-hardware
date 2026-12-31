@@ -11,7 +11,7 @@ Results of the bring-up tests in [README.md §10](README.md), newest last. Each 
 | Main board: 5 V and 3.3 V to GND, unpowered | Skipped (no meter yet) |
 | Main board with Teensy, mic boards unplugged | **Pass**: Teensy stays connected, no USB over-current (31 Dec 2026) |
 | Mic test (M1, M2 on each mic board) | **Blocked**: the mic cable is reversed; waiting for a straight cable or a re-pinned one |
-| Speaker test (low level, one speaker at a time, off-head) | **Pass (audible)**: both channels beep at 3 kHz (31 Dec 2026); ultrasonic output not yet measured |
+| Speaker test (low level, one speaker at a time, off-head) | **Pass (audible)**: both channels play 3 kHz and a 3–20 kHz sweep with the DAC at 192 kHz (31 Dec 2026); 22–55 kHz chirps play without underruns, but the ultrasonic output is not yet measured |
 
 ## Log
 
@@ -132,3 +132,15 @@ Setup: mic cable unplugged, speaker board on its 4-pin …305B cable, board on t
 So the DAC, both bridge channels, the speaker cable and both speakers pass at audible frequencies. Not yet checked:
 - which physical speaker each channel drives (the …305B is probably pin 1 to pin 4, which swaps them);
 - the ultrasonic output (22–55 kHz), which needs the mics or a measurement mic.
+
+### 31 Dec 2026: DAC at 192 kHz, sweep and chirps
+
+[`firmware/chirp_192k`](firmware/chirp_192k/chirp_192k.ino) drives SAI2 directly with the README section 7 clocks: PLL4 1228.8 MHz, SAI2 root /25 = 49.152 MHz, BCLK 12.288 MHz, 2 x 32-bit I2S words per frame, 192 kHz. Same safety as speaker_beep: silent at start-up, 1.5 s settle, cap 35% FS (compile-time), 50 ms fade-in, 20 ms fade-out, one channel per command, each sound stops by itself. Setup unchanged: mic cable unplugged, speaker board on the table.
+
+| Command | Result |
+|---|---|
+| `T13`: 3 kHz tone, ch 1, 25% | Heard; 0 underruns |
+| `S13`, `S23`: linear 3 to 20 kHz over 2 s, 25% | Both heard, rising then fading at the top of hearing; 0 underruns |
+| `C13`, `C23`: back-to-back 5 ms 22 to 55 kHz chirps for 2 s, 25% | Played with 0 underruns; output level unmeasured |
+
+So the DAC runs at 192 kHz and both channels pass the audible band. Whether the 22–55 kHz band reaches the air waits for the mics.
