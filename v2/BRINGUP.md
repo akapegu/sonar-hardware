@@ -325,3 +325,18 @@ The shop fitted a new SPH0641LU4H-1 at board 1 M1. On the glasses, sonar at 25% 
 After the shop cleared the M1 sound hole and refitted the mic (same visit): **M1 hears.** Sonar at 25% FS, clean stream, ones density 0.500 throughout: spk1→mic1 **26.6 dB**, spk2→mic1 **16.3 dB** (mic 2: 23.3 / 36.8 dB). Room noise now reaches M1 (0.1–1 kHz −103 dB, was −124). Against M2 it is about equal in the 22–37 kHz band but about 20 dB lower at 39–55 kHz (−118 against −92 dB). A blocked board hole was the cause of the deaf M1. Still to check: whether the high-band gap is the mic or its position in the frame (an off-frame test with both ports the same distance from the speakers).
 
 Back in the (current) frame, 25% FS, clean stream: spk1→mic1 **38.0 dB**, spk1→mic2 34.3 dB, spk2→mic1 **16.8 dB**, spk2→mic2 30.8 dB. M1's 39–55 kHz band stays about 25 dB under M2's (−118 against −93 dB) in both placements, so the upper-band loss belongs to this mic or its hole, not to where it sits. Three strong paths and one weaker but usable.
+
+### Key-press digits with all four paths (2 Jan)
+
+Five more sittings (6–10) after the M1 fix, same protocol (20 takes, 50% FS, glasses off and on between sittings), all streams clean. Leave-one-sitting-out, 60 epochs, vote of 3 seeds:
+
+| Training data | Paths | Held-out sittings | Mean (chance 10%) |
+|---|---|---|---|
+| Sittings 6–10 | all four | 30 / 80 / 50 / 60 / 80% | **60.0%** ([results](results/press4p_all4.json)) |
+| Sittings 6–10 | mic 2 only | 40 / 80 / 55 / 60 / 65% | **60.0%** ([results](results/press4p_mic2.json)) |
+| Sittings 1–10 | mic 2 only | 25 / 75 / 75 / 80 / 60 / 35 / 75 / 50 / 70 / 85% | **63.0%** ([results](results/press10_mic2.json)) |
+
+- With 80 training clips, adding M1 does not change the mean (60% either way), though the all-four model is better on sitting 10 (80 against 65%) and on Four, Five and One. The weak spk2→mic1 path and the small data set limit what the extra paths can add so far.
+- Doubling the training data (180 clips from ten sittings, mic 2 paths only) lifts the mean to 63%, and to 71% if the first sitting of each day is left aside.
+- **The first sitting of each day is always the worst** (sitting 1: 30% then 25%; sitting 6: 30–40% then 35%). Likely the wearer warming up (mouthing style settles after the first 20 words) or the fit changing most at the first wear. A short warm-up sitting before recording, marked as practice, would test this.
+- Confusions: Nine ↔ Eight and Six ↔ Nine, as in v1.
