@@ -11,7 +11,7 @@ Results of the bring-up tests in [README.md §10](README.md), newest last. Each 
 | Main board: 5 V and 3.3 V to GND, unpowered | Skipped (no meter yet) |
 | Main board with Teensy, mic boards unplugged | **Pass**: Teensy stays connected, no USB over-current (31 Dec 2026) |
 | Mic test (M1, M2 on each mic board) | **Board 1: Pass**, both mics stream clean PDM at 3.2 MHz through a hand-crossed cable (31 Dec 2026). **Board 2:** mic 1 passes, mic 2 (DATA2) reads all 0s |
-| Speaker test (low level, one speaker at a time, off-head) | **Pass (audible)**: both channels play 3 kHz and a 3–20 kHz sweep with the DAC at 192 kHz (31 Dec 2026); 22–55 kHz chirps play without underruns, but the ultrasonic output is not yet measured |
+| Speaker test (low level, one speaker at a time, off-head) | **Pass (audible)**: both channels play 3 kHz and a 3–20 kHz sweep with the DAC at 192 kHz (31 Dec 2026); 22–55 kHz chirps play without underruns. **Ultrasonic pass** with the new M2 (4 cm, 70% FS): 40–60 dB per 1 kHz band over 22–55 kHz on both channels, above 15 dB to about 90 kHz. Not yet done: which physical speaker is which channel, absolute SPL (estimated 82–94 dB ±10 dB at 4 cm) |
 
 ## Log
 
