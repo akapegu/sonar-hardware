@@ -209,7 +209,28 @@ class Device:
         threading.Thread(target=self._watchdog, daemon=True).start()
 
     def send(self, s):
-        self.ser.write((s + "\n").encode())
+        try:
+            self.ser.write((s + "\n").encode())
+        except Exception:
+            pass
+
+    def _reconnect(self):
+        import serial
+
+        try:
+            self.ser.close()
+        except Exception:
+            pass
+        while True:
+            time.sleep(1.0)
+            try:
+                port = find_port()
+                self.ser = serial.Serial(port, timeout=0.05)
+                self.last_seq = None
+                print(f"Teensy back on {port}")
+                return
+            except BaseException:
+                continue
 
     def start(self, level, rec=None):
         with self.lock:
@@ -312,7 +333,16 @@ class Device:
         buf = bytearray()
         self.want_start = False
         while True:
-            buf += self.ser.read(self.ser.in_waiting or 1)
+            try:
+                buf += self.ser.read(self.ser.in_waiting or 1)
+            except Exception as e:                      # USB unplugged: save what we have, then wait for it
+                print(f"Teensy disconnected ({e}); waiting for it to come back")
+                with self.lock:
+                    self.running = False
+                self.last_saved = self.save_session() or getattr(self, "last_saved", None)
+                self._reconnect()
+                buf = bytearray()
+                continue
             while True:
                 i = buf.find(MAGIC)
                 if i < 0:
