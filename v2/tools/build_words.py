@@ -7,9 +7,11 @@ peak (about 0-27 cm extra path), then the v1 "enhanced" feature: |4-frame averag
 |4-frame average 50 ms earlier|. One clip per cue, from CUE0 to CUE1 seconds after the cue.
 
 Usage:  python v2/tools/build_words.py captures/sonar_*_digits_b*.npz -o captures/digits_v2.npz
-Output: X (N, 4 paths, 160 bins, frames) float16, y (word), block (which capture), paths.
+Output: X (N, 4 paths, 160 bins, frames) float16, y (word), block (which capture), sitting (from
+'_s<k>b<j>' in the file name, else 1), paths.
 """
 import argparse
+import re
 import sys
 from pathlib import Path
 
@@ -57,7 +59,7 @@ def main():
     ap.add_argument("captures", nargs="+")
     ap.add_argument("-o", "--out", required=True)
     a = ap.parse_args()
-    X, Y, B = [], [], []
+    X, Y, B, S = [], [], [], []
     n = int(round((CUE1 - CUE0) * 200))
     for bi, p in enumerate(sorted(a.captures)):
         E, t, cues = features(p)
@@ -70,8 +72,10 @@ def main():
             X.append(E[:, i0:i0 + n, :].transpose(0, 2, 1).astype(np.float16))   # (4, BINS, frames)
             Y.append(w)
             B.append(bi)
+            mm = re.search(r"_s(\d+)b\d+", Path(p).name)
+            S.append(int(mm.group(1)) if mm else 1)
         print(f"{Path(p).name}: {sum(1 for b in B if b == bi)} clips")
-    np.savez_compressed(a.out, X=np.stack(X), y=np.array(Y), block=np.array(B), paths=np.array(PATHS))
+    np.savez_compressed(a.out, X=np.stack(X), y=np.array(Y), block=np.array(B), sitting=np.array(S), paths=np.array(PATHS))
     print(f"saved {a.out}: X {np.stack(X).shape}")
 
 

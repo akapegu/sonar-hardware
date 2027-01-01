@@ -66,6 +66,7 @@ def main():
     ap.add_argument("--paths", default="0,1,2,3")
     ap.add_argument("--seeds", type=int, default=1)
     ap.add_argument("--out", default="results.json")
+    ap.add_argument("--group", default="block", choices=["block", "sitting"], help="what to hold out")
     a = ap.parse_args()
     d = np.load(a.data)
     paths = [int(p) for p in a.paths.split(",")]
@@ -73,7 +74,7 @@ def main():
     words = d["y"].astype(str)
     classes = sorted(set(words))
     y = np.array([classes.index(w) for w in words])
-    blocks = d["block"]
+    blocks = d[a.group]
     dev = "cuda" if torch.cuda.is_available() else "cpu"
     print(f"{len(X)} clips, {len(classes)} words, blocks {sorted(set(blocks))}, input {X.shape[1:]}, device {dev}")
     conf = np.zeros((len(classes), len(classes)), int)
@@ -90,13 +91,13 @@ def main():
         fold_acc.append(acc)
         for t, p in zip(y[te], pred):
             conf[t, p] += 1
-        print(f"  hold out block {b}: {acc * 100:.1f}% ({(pred == y[te]).sum()}/{te.sum()})  [{time.time() - t0:.0f} s]")
+        print(f"  hold out {a.group} {b}: {acc * 100:.1f}% ({(pred == y[te]).sum()}/{te.sum()})  [{time.time() - t0:.0f} s]")
     print(f"mean {np.mean(fold_acc) * 100:.1f}%  (chance {100 / len(classes):.1f}%)")
     print("confusion (rows = mouthed, cols = predicted):", classes)
     for i, c in enumerate(classes):
         print(f"  {c:>6s} " + " ".join(f"{v:2d}" for v in conf[i]))
     json.dump(dict(classes=classes, fold_acc=fold_acc, confusion=conf.tolist(), paths=paths,
-                   epochs=a.epochs, n=len(X)), open(a.out, "w"), indent=1)
+                   epochs=a.epochs, n=len(X), group=a.group), open(a.out, "w"), indent=1)
 
 
 if __name__ == "__main__":

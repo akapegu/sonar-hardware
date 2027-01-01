@@ -292,3 +292,14 @@ Results in [`results/quick_all4.json`](results/quick_all4.json) and [`results/qu
 ### Board 1 M1 re-soldered (31 Dec, late)
 
 With no spare left, the shop removed board 1's original M1 and soldered the same part back. Sonar mode on the table, 25% FS, clean stream: spk1→mic1 0.9 dB, spk2→mic1 0.9 dB (before: 3 / 15 dB), while mic 2 gave 33 / 40 dB. M1 still streams valid PDM (ones density 0.500, 6,249 unique words, no stuck pattern), but its level in every band equals its own noise floor (−134 dB at 1–8 kHz, where mic 2 picks up room noise at −124 dB; −119 dB at 39–55 kHz against mic 2's −95 dB). So M1 is now electrically alive and acoustically deaf: a blocked port or misaligned hole, or a membrane damaged by the extra heat cycles. It needs a new SPH0641LU4H-1. Board 2 was not reworked.
+
+### Second digit sitting, re-wear test (31 Dec, late)
+
+Mic 2 only (M1 deaf). Glasses taken off and put back on, then three more blocks of 20 digits at 50% FS, same protocol (`--tag digits_s2b1..3`); all streams clean (no missing packets, FIFO or DAC errors). `build_words.py` now records the sitting from `_s<k>b<j>` in the file name, and `train_words.py --group sitting` holds out a whole sitting. 120 clips, paths 1,3, 60 epochs, vote of 3 seeds:
+
+| Held out | Folds | Mean (chance 10%) |
+|---|---|---|
+| One block of six (train on 100 clips from both sittings) | 45 / 45 / 40 / 35 / 55 / 35% | **42.5%** |
+| One sitting (train on the other sitting's 60 clips) | 18.3% / 16.7% | **17.5%** |
+
+Results in [`results/s12_mic2_blocks.json`](results/s12_mic2_blocks.json) and [`results/s12_mic2_sitting.json`](results/s12_mic2_sitting.json). Within a sitting the digits stay separable (about 40–50%), but a model from one sitting barely transfers to the other: re-wearing shifts the echo picture (fit, distance to the mouth) more than the digits differ. Doubling the data did not raise the mixed score, so the limit is the signal (one mic, two paths), not only the clip count. Next: the M1 replacement (four paths), more sittings so the model sees several fits, and a per-sitting calibration (e.g. normalising each path by its still-period profile).
