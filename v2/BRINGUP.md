@@ -307,3 +307,13 @@ Results in [`results/s12_mic2_blocks.json`](results/s12_mic2_blocks.json) and [`
 ### Key-press word sessions (1 Jan)
 
 v1's protocol, ported: `python v2/tools/live_server.py`, open http://localhost:8780/collect. A session prompts each word `reps` times in random order (default digits × 2 = 20, 50% FS, 25/35/50 allowed, hard stop after 150 s). Space starts a take, the wearer mouths the word, space ends it (auto-end after 3 s); `x` redoes the last take, `q` ends and saves. The raw stream and the take boundaries (in stream samples, so exact) go to `captures/sonar_<time>_press_s<sitting>b<block>.npz`. `build_words.py` cuts each take from 0.3 s before the first press to 0.3 s after the second and centres it, zero-padded, in a 512-frame (2.56 s) window, as v1 did. Scripted end-to-end check on the Teensy at 25%: clean stream, calibrated, redo dropped the redone take, 2 clips built. Plan: several short sittings, glasses off and on between them, so the model sees several fits (v1's first 90% came from 5 sittings × 30 takes).
+
+### First key-press result: 5 sittings, mic 2 only (31 Dec, late)
+
+Five sittings of 20 key-press takes (each digit ×2, 50% FS), glasses off and on between sittings; all streams clean, takes 0.9–1.9 s (median 1.2 s). Leave-one-sitting-out, paths 1,3 (M1 deaf), 512-frame windows, 60 epochs, vote of 3 seeds ([`results/press5_mic2.json`](results/press5_mic2.json)):
+
+| Held-out sitting | 1 | 2 | 3 | 4 | 5 | Mean (chance 10%) |
+|---|---|---|---|---|---|---|
+| Accuracy | 30% | 70% | 55% | 75% | 55% | **57.0%** |
+
+Against the cued sittings (17.5% when a whole sitting was held out), exact key-press boundaries plus four other wearings in training lift unseen-wearing accuracy to 57% with only 80 training clips and two of four paths. Zero (9/10), Three (8/10), Eight and Two (7/10) are best; Four, Nine and One are weakest (Four → Two 4 times). Sitting 1, the first with the new page, is the outlier. v1 reached 90% with 5 sittings × 30 takes and all four paths; the new M1 and more sittings are the next steps.
