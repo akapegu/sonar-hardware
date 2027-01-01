@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>v2 word sessions</title>
+<style>
+:root { --bg: #14181b; --panel: #1b2024; --fg: #e8ecea; --muted: #7d8a90; --line: #2a3238; --accent: #6fd3c1; --warn: #f0a35e; --rec: #ef6b5b; }
+html, body { height: 100%; margin: 0; background: var(--bg); color: var(--fg); font: 15px system-ui, sans-serif; }
+body { display: grid; grid-template-rows: auto auto minmax(180px, 38vh) 1fr; gap: 10px; padding: 14px 18px; box-sizing: border-box; }
+header { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; color: var(--muted); }
+h1 { margin: 0; font-size: 18px; font-weight: 600; color: var(--fg); }
+#bar { display: flex; gap: 18px; align-items: center; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+#bar b { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+.bad { color: var(--warn) !important; }
+label { display: inline-flex; gap: 6px; align-items: center; }
+select, input { background: #1d2327; color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; font: inherit; }
+input[type=number] { width: 4em; }
+input#words { width: 22em; }
+#panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; display: grid; place-items: center; text-align: center; padding: 12px; }
+#word { font-size: clamp(48px, 11vh, 120px); font-weight: 700; letter-spacing: .02em; line-height: 1.1; }
+#word.rec { color: var(--rec); }
+#word.idle { color: var(--muted); font-size: clamp(26px, 5vh, 44px); font-weight: 600; }
+#instr { font-size: 17px; color: var(--muted); margin-top: 8px; }
+#prog { font-size: 13px; color: var(--muted); margin-top: 10px; font-variant-numeric: tabular-nums; }
+canvas { width: 100%; height: 100%; min-height: 0; background: #fff; border-radius: 10px; image-rendering: pixelated; }
+kbd { border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; color: var(--fg); font: 12px ui-monospace, monospace; }
+</style>
+</head>
+<body>
+<header>
+  <h1>v2 word sessions · key press</h1>
+  <span><kbd>space</kbd> start / end a word · <kbd>x</kbd> redo last · <kbd>q</kbd> end and save · <kbd>Enter</kbd> start session</span>
+</header>
+<div id="bar">
+  <label>Sitting <input id="sitting" type="number" min="1" value="1"></label>
+  <label>Level <select id="level"><option value="25">25%</option><option value="35">35%</option><option value="50" selected>50%</option></select></label>
+  <label>Each word × <input id="reps" type="number" min="1" max="4" value="2"></label>
+  <label>Words <input id="words" value="zero,one,two,three,four,five,six,seven,eight,nine"></label>
+  <span>SNR: <b id="snr">–</b></span>
+  <span id="health">stream: –</span>
+</div>
+<div id="panel">
+  <div>
+    <div id="word" class="idle">Put the glasses on, then press Enter</div>
+    <div id="instr">Sitting = one wearing. Take the glasses off and on before a new sitting.</div>
+    <div id="prog"></div>
+  </div>
+</div>
+<canvas id="live" aria-label="Live echo change for the four speaker-microphone paths"></canvas>
+<script>
+const $ = id => document.getElementById(id);
+const GAP_MS = 700, MAX_TAKE_MS = 3000;
+let state = "idle", queue = [], total = 0, done = 0, current = null, timer = null, autoEnd = null, labels = [], info = null;
+async function post(p, body) { return (await fetch(p, { method: "POST", body: JSON.stringify(body || {}) })).json(); }
+function show(word, cls, instr) { $("word").textContent = word; $("word").className = cls || ""; $("instr").innerHTML = instr || ""; }
+function prog(extra) { $("prog").textContent = info ? `sitting ${info.sitting} · block ${info.block} · ${info.level}% · ${done}/${total} words${extra || ""}` : ""; }
+
+fetch("/next_sitting", { method: "POST", body: "{}" }).then(r => r.json()).then(r => {
+  $("sitting").value = r.blocks ? r.sitting + 1 : 1;
+  if (r.blocks) $("instr").innerHTML = `Last saved: sitting ${r.sitting}. New wearing → keep ${r.sitting + 1}; same wearing → set ${r.sitting}.`;
+});
+
+async function sessionStart() {
+  info = await post("/session_start", { level: $("level").value, reps: +$("reps").value, sitting: +$("sitting").value, words: $("words").value });
+  queue = info.prompts.slice(); total = queue.length; done = 0;
+  state = "settling"; show("Keep still…", "idle", "measuring the direct sound (about 1.5 s)"); prog();
+  clearInterval(timer); timer = setInterval(draw, 100);
+}
+function nextPrompt() {
+  if (!queue.length) { sessionEnd(); return; }
+  current = queue[0]; state = "ready";
+  show(current, "", "press <kbd>space</kbd>, mouth the word silently, press <kbd>space</kbd>"); prog();
+}
+async function takeStart() {
+  const r = await post("/take_start", { word: current });
+  if (!r.ok) return;
+  state = "recording"; show(current, "rec", "mouth it now · then <kbd>space</kbd>");
+  autoEnd = setTimeout(() => takeEnd("auto"), MAX_TAKE_MS);
+}
+async function takeEnd(how) {
+  if (state !== "recording") return;
+  clearTimeout(autoEnd); state = "gap";
+  const r = await post("/take_end", { how });
+  queue.shift(); done = r.n ?? done + 1;
+  show("·", "idle", how === "auto" ? "ended after 3 s" : ""); prog();
+  setTimeout(() => { if (state === "gap") nextPrompt(); }, GAP_MS);
+}
+async function redo() {
+  if (state !== "ready" && state !== "gap") return;
+  const r = await post("/redo");
+  if (!r.ok) return;
+  queue.unshift(r.word); done = Math.max(0, done - 1);
+  state = "gap"; show("redo", "idle", `again: ${r.word}`); prog();
+  setTimeout(() => { if (state === "gap") nextPrompt(); }, GAP_MS);
+}
+async function sessionEnd() {
+  if (state === "idle" || state === "saving") return;
+  clearTimeout(autoEnd); state = "saving"; show("Saving…", "idle", "");
+  const r = await post("/stop");
+  finish(r.saved);
+}
+function finish(saved) {
+  clearInterval(timer); state = "idle";
+  show(saved ? "Saved" : "Nothing saved", "idle",
+       saved ? `${saved}<br>For a new sitting: take the glasses off and on, then press <kbd>Enter</kbd>.` : "press <kbd>Enter</kbd> to start");
+  prog();
+  if (saved && info) $("sitting").value = info.sitting + 1;
+}
+async function draw() {
+  let r; try { r = await (await fetch("/live")).json(); } catch { return; }
+  labels = r.paths || labels;
+  const s = r.stats || {};
+  const ok = !s.missing && !s.dropped && !s.fifo && !s.dac;
+  $("health").innerHTML = `stream: <b class="${ok ? "" : "bad"}">${ok ? "clean" : `missing ${s.missing}, dropped ${s.dropped}, mic FIFO ${s.fifo}, DAC ${s.dac}`}</b>`;
+  if (r.calibrated) $("snr").textContent = r.snr.map((v, i) => `${i + 1}: ${v} dB`).join(" · ");
+  if (!r.running && state !== "idle" && state !== "saving") { finish(r.last_saved); return; }
+  if (state === "settling" && r.calibrated) nextPrompt();
+  if (r.running) prog(` · ${Math.round(r.elapsed)} / ${r.max_session} s`);
+  if (!r.ready) return;
+  const raw = Uint8Array.from(atob(r.data), c => c.charCodeAt(0));
+  const P = 4, B = r.bins, F = r.frames, cv = $("live");
+  const W = Math.round(cv.clientWidth * devicePixelRatio / 2), H = Math.round(cv.clientHeight * devicePixelRatio / 2);
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const gap = Math.max(3, Math.round(H * 0.012)), stripH = Math.floor((H - (P - 1) * gap) / P);
+  const ctx = cv.getContext("2d"), img = ctx.createImageData(W, H), d = img.data;
+  d.fill(255);
+  for (let p = 0; p < P; p++) {
+    const y0 = p * (stripH + gap);
+    for (let y = 0; y < stripH; y++) {
+      const bin = B - 1 - Math.floor(y * B / stripH);
+      for (let x = 0; x < W; x++) {
+        const v = raw[(p * B + bin) * F + Math.min(F - 1, Math.floor(x * F / W))];
+        const t = (v - 127.5) / 127.5, o = ((y0 + y) * W + x) * 4;
+        if (t >= 0) { d[o] = 255; d[o + 1] = 255 * (1 - t); d[o + 2] = 255 * (1 - t); }
+        else { d[o] = 255 * (1 + t); d[o + 1] = 255 * (1 + t); d[o + 2] = 255; }
+      }
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  ctx.font = `${Math.max(11, Math.round(stripH * 0.14))}px system-ui`;
+  for (let p = 0; p < P; p++) {
+    const y = p * (stripH + gap) + 6, label = labels[p] || "", w = ctx.measureText(label).width;
+    ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.fillRect(6, y - 2, w + 12, stripH * 0.14 + 8);
+    ctx.fillStyle = "#1f2328"; ctx.fillText(label, 12, y + stripH * 0.14 + 1);
+  }
+}
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT" && e.key !== "Enter") return;
+  if (e.key === " ") {
+    e.preventDefault();
+    if (state === "ready") takeStart(); else if (state === "recording") takeEnd("space");
+  } else if (e.key === "Enter") {
+    e.preventDefault(); if (e.target.blur) e.target.blur();
+    if (state === "idle") sessionStart();
+  } else if (e.key === "x") redo();
+  else if (e.key === "q") sessionEnd();
+});
+setInterval(() => { if (state === "idle") fetch("/live").catch(() => {}); }, 1000);
+</script>
+</body>
+</html>

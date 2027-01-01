@@ -10,13 +10,20 @@ Processing (streaming, same maths as tools/sonar_capture.py): raw PDM -> 200 kHz
 from the direct peak of each path over the first second, crop 0..~27 cm of extra path, 4-frame
 (20 ms) coherent average, |now| - |50 ms ago|.
 
+Key-press word sessions (like v1's collection page): open http://localhost:8780/collect. Each
+session prompts words in random order; space starts a take, you mouth the word, space ends it. The
+raw stream and the take boundaries are saved to captures/sonar_<time>_press_s<sitting>b<block>.npz,
+which build_words.py turns into training clips. Take the glasses off and on between sittings.
+
 Usage:  python v2/tools/live_server.py [-p PORT] [--http 8780]
 SAFETY: silent until you press Enter; stops when you press Enter again, when the page stops polling
 for 3 s, or when this server exits (the firmware also goes silent when the serial port closes).
+Word sessions run at 50% FS at most and stop by themselves after MAX_SESSION_S.
 """
 import argparse
 import base64
 import json
+import random
 import struct
 import sys
 import threading
@@ -40,6 +47,11 @@ AVG, LAG = 4, 10               # 20 ms coherent average, 50 ms difference (200 f
 KEEP = 1200                    # 6 s shown
 SKIP_S, CAL_S = 0.25, 1.0      # ignore the fade-in, then find the direct peaks over 1 s
 LEVELS = {"12": "2", "25": "3", "35": "4", "50": "5", "70": "6"}
+COLLECT_LEVELS = ("25", "35", "50")   # word sessions are longer: 50% FS at most
+MAX_SESSION_S = 150.0
+MAX_TAKE_S = 3.0
+DIGITS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
+CAPTURES = HERE.parents[1] / "captures"
 PATHS = ["spk 1 (22–37 kHz) → mic 1", "spk 1 (22–37 kHz) → mic 2",
          "spk 2 (39–55 kHz) → mic 1", "spk 2 (39–55 kHz) → mic 2"]
 
@@ -191,31 +203,100 @@ class Device:
         self.stats = dict(packets=0, missing=0, dropped=0, fifo=0, dac=0)
         self.words_total = 0
         self.last_seq = None
+        self.rec = None              # dict while a word session is recording
+        self.t_start = 0.0
         threading.Thread(target=self._reader, daemon=True).start()
         threading.Thread(target=self._watchdog, daemon=True).start()
 
     def send(self, s):
         self.ser.write((s + "\n").encode())
 
-    def start(self, level):
+    def start(self, level, rec=None):
         with self.lock:
             self.level = level if level in LEVELS else "25"
             self.live.reset()
             self.words_total = 0
             self.want_start = True
             self.running = True
+            self.rec = rec
+            self.t_start = time.time()
             self.last_poll = time.time()
 
     def stop(self):
         self.send("X")
         with self.lock:
             self.running = False
+        return self.save_session()
+
+    # ---- key-press word sessions ----
+    def session_start(self, level, reps, sitting, words):
+        level = level if level in COLLECT_LEVELS else "50"
+        words = words or DIGITS
+        prompts = [w for w in words for _ in range(max(1, int(reps)))]
+        random.shuffle(prompts)
+        sitting = max(1, int(sitting))
+        block = 1 + len(list(CAPTURES.glob(f"sonar_*_press_s{sitting}b*.npz")))
+        rec = dict(chunks=[], tags=[], takes=[], open=None, prompts=prompts, sitting=sitting, block=block,
+                   name=time.strftime("sonar_%Y%m%d_%H%M%S") + f"_press_s{sitting}b{block}", level=level)
+        self.start(level, rec)
+        return dict(prompts=prompts, sitting=sitting, block=block, level=level)
+
+    def now_s(self):
+        with self.lock:
+            return self.words_total // 2 / FS
+
+    def take_start(self, word):
+        r = self.rec
+        if r is None or not self.running or self.live.grid is None:
+            return dict(ok=False, reason="not ready")
+        r["open"] = (word, self.now_s())
+        return dict(ok=True)
+
+    def take_end(self, how="space"):
+        r = self.rec
+        if r is None or r["open"] is None:
+            return dict(ok=False)
+        w, t0 = r["open"]
+        t1 = min(self.now_s(), t0 + MAX_TAKE_S)
+        r["takes"].append(dict(word=w, start=t0, end=t1, redo=False, how=how))
+        r["open"] = None
+        return dict(ok=True, dur=round(t1 - t0, 2), n=sum(not t["redo"] for t in r["takes"]))
+
+    def redo(self):
+        r = self.rec
+        if r is None or not r["takes"]:
+            return dict(ok=False)
+        r["takes"][-1]["redo"] = True
+        return dict(ok=True, word=r["takes"][-1]["word"])
+
+    def save_session(self):
+        with self.lock:
+            r, self.rec = self.rec, None
+        if r is None:
+            return None
+        takes = [t for t in r["takes"] if not t["redo"]]
+        if not takes or not r["chunks"]:
+            print("word session ended with no takes: nothing saved")
+            return None
+        CAPTURES.mkdir(exist_ok=True)
+        out = CAPTURES / (r["name"] + ".npz")
+        np.savez_compressed(out, tags=np.array(r["tags"], np.int64), words=np.concatenate(r["chunks"]),
+                            cue_w=np.array([t["word"] for t in takes]),
+                            cue_t=np.array([t["start"] for t in takes]),
+                            cue_end=np.array([t["end"] for t in takes]),
+                            how=np.array([t["how"] for t in takes]),
+                            level=int(r["level"]), sitting=r["sitting"], block=r["block"])
+        print(f"saved {out.name}: {len(takes)} takes")
+        return out.name
 
     def _watchdog(self):
         while True:
             time.sleep(0.5)
             if self.running and time.time() - self.last_poll > 3.0:
                 print("page stopped polling: stopping the chirps")
+                self.stop()
+            elif self.running and self.rec is not None and time.time() - self.t_start > MAX_SESSION_S:
+                print(f"word session reached {MAX_SESSION_S:.0f} s: stopping the chirps")
                 self.stop()
 
     def _reader(self):
@@ -247,10 +328,13 @@ class Device:
                 with self.lock:
                     if not self.running:
                         continue
+                    if self.rec is not None:
+                        self.rec["chunks"].append(w)
+                        self.rec["tags"].append((seq, dw, fe, khz, mask, cc))
                     self._handle(w, mask)
 
     def _handle(self, w, mask):
-        if self.want_start and self.words_total >= 40_000:   # ~0.1 s of silence first (noise reference)
+        if self.want_start and self.words_total >= 100_000:  # ~0.25 s of silence first (noise reference for the SNR readout)
             self.send("S" + LEVELS[self.level])
             self.want_start = False
         if mask and self.live.on_sample is None:
@@ -275,8 +359,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         d = self.dev
-        if self.path in ("/", "/index.html"):
-            b = (HERE / "live.html").read_bytes()
+        if self.path in ("/", "/index.html", "/collect"):
+            b = (HERE / ("collect.html" if self.path == "/collect" else "live.html")).read_bytes()
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(b)))
@@ -286,7 +370,9 @@ class Handler(BaseHTTPRequestHandler):
             d.last_poll = time.time()
             img = d.live.snapshot() if d.running else None
             r = dict(running=d.running, level=d.level, stats=d.stats, paths=PATHS,
-                     snr=[round(s, 1) for s in d.live.snr], calibrated=d.live.grid is not None)
+                     snr=[round(s, 1) for s in d.live.snr], calibrated=d.live.grid is not None,
+                     session=d.rec is not None, elapsed=round(time.time() - d.t_start, 1) if d.running else 0,
+                     max_session=MAX_SESSION_S, last_saved=getattr(d, "last_saved", None))
             if img is not None:
                 r.update(ready=True, bins=int(img.shape[1]), frames=int(img.shape[2]),
                          data=base64.b64encode(img.tobytes()).decode())
@@ -304,8 +390,21 @@ class Handler(BaseHTTPRequestHandler):
             d.start(str(body.get("level", "25")))
             self._json(dict(ok=True))
         elif self.path == "/stop":
-            d.stop()
-            self._json(dict(ok=True))
+            d.last_saved = d.stop() or getattr(d, "last_saved", None)
+            self._json(dict(ok=True, saved=d.last_saved))
+        elif self.path == "/session_start":
+            words = [w.strip().lower() for w in str(body.get("words", "")).split(",") if w.strip()]
+            self._json(d.session_start(str(body.get("level", "50")), body.get("reps", 2),
+                                       body.get("sitting", 1), words))
+        elif self.path == "/take_start":
+            self._json(d.take_start(str(body.get("word", ""))))
+        elif self.path == "/take_end":
+            self._json(d.take_end(str(body.get("how", "space"))))
+        elif self.path == "/redo":
+            self._json(d.redo())
+        elif self.path == "/next_sitting":
+            n = [int(p.stem.split("_press_s")[1].split("b")[0]) for p in CAPTURES.glob("sonar_*_press_s*b*.npz")]
+            self._json(dict(sitting=max(n) if n else 1, blocks=len(n)))
         else:
             self.send_error(404)
 
@@ -318,6 +417,7 @@ def main():
     dev = Device(a.port or find_port())
     Handler.dev = dev
     print(f"live echo picture: open http://localhost:{a.http}  (Enter on the page starts/stops the chirps)")
+    print(f"key-press word sessions: open http://localhost:{a.http}/collect")
     try:
         ThreadingHTTPServer(("127.0.0.1", a.http), Handler).serve_forever()
     finally:
