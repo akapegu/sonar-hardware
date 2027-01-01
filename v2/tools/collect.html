@@ -51,7 +51,7 @@ kbd { border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; color: 
 <script>
 const $ = id => document.getElementById(id);
 const GAP_MS = 700, MAX_TAKE_MS = 3000;
-let state = "idle", queue = [], total = 0, done = 0, current = null, timer = null, autoEnd = null, labels = [], info = null;
+let state = "idle", total = 0, done = 0, current = null, timer = null, autoEnd = null, labels = [], info = null, busy = false;
 async function post(p, body) { return (await fetch(p, { method: "POST", body: JSON.stringify(body || {}) })).json(); }
 function show(word, cls, instr) { $("word").textContent = word; $("word").className = cls || ""; $("instr").innerHTML = instr || ""; }
 function prog(extra) { $("prog").textContent = info ? `sitting ${info.sitting} · block ${info.block} · ${info.level}% · ${done}/${total} words${extra || ""}` : ""; }
@@ -63,36 +63,36 @@ fetch("/next_sitting", { method: "POST", body: "{}" }).then(r => r.json()).then(
 
 async function sessionStart() {
   info = await post("/session_start", { level: $("level").value, reps: +$("reps").value, sitting: +$("sitting").value, words: $("words").value });
-  queue = info.prompts.slice(); total = queue.length; done = 0;
+  total = info.total; done = 0; current = info.word;
   state = "settling"; show("Keep still…", "idle", "measuring the direct sound (about 1.5 s)"); prog();
   clearInterval(timer); timer = setInterval(draw, 100);
 }
 function nextPrompt() {
-  if (!queue.length) { sessionEnd(); return; }
-  current = queue[0]; state = "ready";
+  if (!current) { sessionEnd(); return; }
+  state = "ready";
   show(current, "", "press <kbd>space</kbd>, mouth the word silently, press <kbd>space</kbd>"); prog();
 }
 async function takeStart() {
-  const r = await post("/take_start", { word: current });
-  if (!r.ok) return;
-  state = "recording"; show(current, "rec", "mouth it now · then <kbd>space</kbd>");
-  autoEnd = setTimeout(() => takeEnd("auto"), MAX_TAKE_MS);
+  state = "starting";
+  const r = await post("/take_start");
+  if (!r.ok) { state = "ready"; return; }
+  current = r.word; state = "recording"; show(current, "rec", "mouth it now · then <kbd>space</kbd>");
+  clearTimeout(autoEnd); autoEnd = setTimeout(() => takeEnd("auto"), MAX_TAKE_MS);
 }
 async function takeEnd(how) {
   if (state !== "recording") return;
   clearTimeout(autoEnd); state = "gap";
   const r = await post("/take_end", { how });
-  queue.shift(); done = r.n ?? done + 1;
+  if (r.ok) { current = r.word; done = r.n; }
   show("·", "idle", how === "auto" ? "ended after 3 s" : ""); prog();
   setTimeout(() => { if (state === "gap") nextPrompt(); }, GAP_MS);
 }
 async function redo() {
-  if (state !== "ready" && state !== "gap") return;
+  if (state !== "ready") return;
+  state = "gap";
   const r = await post("/redo");
-  if (!r.ok) return;
-  queue.unshift(r.word); done = Math.max(0, done - 1);
-  state = "gap"; show("redo", "idle", `again: ${r.word}`); prog();
-  setTimeout(() => { if (state === "gap") nextPrompt(); }, GAP_MS);
+  if (r.ok) { current = r.word; done = r.n; show("redo", "idle", `again: ${r.word}`); prog(); }
+  setTimeout(() => { if (state === "gap") nextPrompt(); }, r.ok ? GAP_MS : 0);
 }
 async function sessionEnd() {
   if (state === "idle" || state === "saving") return;
@@ -146,6 +146,7 @@ async function draw() {
   }
 }
 document.addEventListener("keydown", e => {
+  if (e.repeat) { if (e.key === " ") e.preventDefault(); return; }   // holding a key must not count twice
   if (e.target.tagName === "INPUT" && e.key !== "Enter") return;
   if (e.key === " ") {
     e.preventDefault();

@@ -236,21 +236,27 @@ class Device:
         random.shuffle(prompts)
         sitting = max(1, int(sitting))
         block = 1 + len(list(CAPTURES.glob(f"sonar_*_press_s{sitting}b*.npz")))
-        rec = dict(chunks=[], tags=[], takes=[], open=None, prompts=prompts, sitting=sitting, block=block,
+        rec = dict(chunks=[], tags=[], takes=[], open=None, prompts=prompts, queue=list(prompts), sitting=sitting, block=block,
                    name=time.strftime("sonar_%Y%m%d_%H%M%S") + f"_press_s{sitting}b{block}", level=level)
         self.start(level, rec)
-        return dict(prompts=prompts, sitting=sitting, block=block, level=level)
+        return dict(total=len(prompts), word=prompts[0], sitting=sitting, block=block, level=level)
 
     def now_s(self):
         with self.lock:
             return self.words_total // 2 / FS
 
-    def take_start(self, word):
+    # The server owns the word order: the page only shows what these calls return.
+    def _state(self, r, **kw):
+        return dict(kw, word=r["queue"][0] if r["queue"] else None, n=sum(not t["redo"] for t in r["takes"]),
+                    total=len(r["prompts"]))
+
+    def take_start(self):
         r = self.rec
-        if r is None or not self.running or self.live.grid is None:
+        if r is None or not self.running or self.live.grid is None or not r["queue"]:
             return dict(ok=False, reason="not ready")
-        r["open"] = (word, self.now_s())
-        return dict(ok=True)
+        if r["open"] is None:
+            r["open"] = (r["queue"][0], self.now_s())
+        return self._state(r, ok=True)
 
     def take_end(self, how="space"):
         r = self.rec
@@ -260,14 +266,17 @@ class Device:
         t1 = min(self.now_s(), t0 + MAX_TAKE_S)
         r["takes"].append(dict(word=w, start=t0, end=t1, redo=False, how=how))
         r["open"] = None
-        return dict(ok=True, dur=round(t1 - t0, 2), n=sum(not t["redo"] for t in r["takes"]))
+        if r["queue"] and r["queue"][0] == w:
+            r["queue"].pop(0)
+        return self._state(r, ok=True, dur=round(t1 - t0, 2))
 
     def redo(self):
         r = self.rec
-        if r is None or not r["takes"]:
-            return dict(ok=False)
+        if r is None or r["open"] is not None or not r["takes"] or r["takes"][-1]["redo"]:
+            return dict(ok=False)         # only the last finished take, and only once
         r["takes"][-1]["redo"] = True
-        return dict(ok=True, word=r["takes"][-1]["word"])
+        r["queue"].insert(0, r["takes"][-1]["word"])
+        return self._state(r, ok=True)
 
     def save_session(self):
         with self.lock:
@@ -397,7 +406,7 @@ class Handler(BaseHTTPRequestHandler):
             self._json(d.session_start(str(body.get("level", "50")), body.get("reps", 2),
                                        body.get("sitting", 1), words))
         elif self.path == "/take_start":
-            self._json(d.take_start(str(body.get("word", ""))))
+            self._json(d.take_start())
         elif self.path == "/take_end":
             self._json(d.take_end(str(body.get("how", "space"))))
         elif self.path == "/redo":
