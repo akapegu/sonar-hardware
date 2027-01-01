@@ -288,3 +288,7 @@ One sitting, glasses on throughout, 50% FS: three blocks of 20 cued digits (`son
 | Mic 2 only (spk1→mic2, spk2→mic2) | 55% | 50% | 40% | **48.3%** |
 
 Results in [`results/quick_all4.json`](results/quick_all4.json) and [`results/quick_mic2.json`](results/quick_mic2.json). Dropping the faulty M1 helps. For scale: v1's first digit result (90%) trained on 150 clips; this is 40, with one working mic, and no re-wear between blocks. The digits are clearly separable above chance; more sessions and the M1 replacement are the obvious next steps.
+
+### Board 1 M1 re-soldered (31 Dec, late)
+
+With no spare left, the shop removed board 1's original M1 and soldered the same part back. Sonar mode on the table, 25% FS, clean stream: spk1→mic1 0.9 dB, spk2→mic1 0.9 dB (before: 3 / 15 dB), while mic 2 gave 33 / 40 dB. M1 still streams valid PDM (ones density 0.500, 6,249 unique words, no stuck pattern), but its level in every band equals its own noise floor (−134 dB at 1–8 kHz, where mic 2 picks up room noise at −124 dB; −119 dB at 39–55 kHz against mic 2's −95 dB). So M1 is now electrically alive and acoustically deaf: a blocked port or misaligned hole, or a membrane damaged by the extra heat cycles. It needs a new SPH0641LU4H-1. Board 2 was not reworked.
