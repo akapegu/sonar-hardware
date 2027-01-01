@@ -277,3 +277,14 @@ Worn, cued, **70% FS** (same protocol; no discomfort reported). Direct-path SNR:
 ### Live echo picture (31 Dec)
 
 [`tools/live_server.py`](tools/live_server.py) + [`tools/live.html`](tools/live.html): the v2 version of v1's signals page. `python v2/tools/live_server.py`, open http://localhost:8780, Enter starts/stops the chirps (level 12–70%). It streams the same processing as `sonar_capture.py` (200 kHz, complex matched filter per band, direct-peak frame grid found over the first second, 0–27 cm crop, 20 ms average, |now| − |50 ms ago|) and draws the last 6 s for all four paths in red/blue. Offline replay of a 17 s capture runs about 12× faster than real time and reproduces the direct-path SNRs. Works live on the glasses. Silent until Enter; stops on Enter, if the page stops polling for 3 s, or when the server exits.
+
+### First digit check (31 Dec)
+
+One sitting, glasses on throughout, 50% FS: three blocks of 20 cued digits (`sonar_capture.py --words digits --reps 2 --cue-every 2.5 --still 3`; the Mac says a digit, the wearer mouths it silently). All streams clean. [`tools/build_words.py`](tools/build_words.py) cuts one clip per cue (0.2–2.4 s after the cue, 4 paths × 160 bins × 440 frames, v1's enhanced feature: |20 ms average now| − |50 ms earlier|, scaled per path per block). [`tools/train_words.py`](tools/train_words.py) trains v1's model (ResNet-18 with one input channel per path) on RunPod, leaving one block out (40 training clips, 4 per digit), 60 epochs, vote of 3 seeds:
+
+| Paths | Block 1 | Block 2 | Block 3 | Mean (chance 10%) |
+|---|---|---|---|---|
+| All four | 30% | 50% | 40% | 40.0% |
+| Mic 2 only (spk1→mic2, spk2→mic2) | 55% | 50% | 40% | **48.3%** |
+
+Results in [`results/quick_all4.json`](results/quick_all4.json) and [`results/quick_mic2.json`](results/quick_mic2.json). Dropping the faulty M1 helps. For scale: v1's first digit result (90%) trained on 150 clips; this is 40, with one working mic, and no re-wear between blocks. The digits are clearly separable above chance; more sessions and the M1 replacement are the obvious next steps.

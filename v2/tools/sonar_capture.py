@@ -33,12 +33,19 @@ C_CM_PER_SAMPLE = 34300.0 / FS
 CMD = {"both": "S", "1": "A", "2": "B"}
 
 
-def pdm_to_200k(words):
+def pdm_to_200k(words, chunk=1_000_000, ov=2_000):
+    """PDM words (one mic) -> 200 kHz audio, one sample per 16-bit word. Chunked (overlap-save) so long
+    recordings do not need gigabytes of memory."""
     from scipy.signal import resample_poly
 
-    bits = np.unpackbits(words.astype(">u2").view(np.uint8)).astype(np.float32) * 2 - 1
-    x = resample_poly(bits, 1, DEC)
-    return x - x.mean()
+    out = np.empty(len(words), np.float32)
+    for s0 in range(0, len(words), chunk):
+        a, b = max(0, s0 - ov), min(len(words), s0 + chunk + ov)
+        bits = np.unpackbits(words[a:b].astype(">u2").view(np.uint8)).astype(np.float32) * 2 - 1
+        x = resample_poly(bits, 1, DEC)
+        n = min(chunk, len(words) - s0)
+        out[s0:s0 + n] = x[s0 - a:s0 - a + n]
+    return out - out.mean()
 
 
 def chirp_ref(f0, f1):
@@ -72,8 +79,18 @@ def main():
     ap.add_argument("--still", type=float, default=2.0, help="seconds of chirps at the start used as the 'still' baseline")
     ap.add_argument("--cues", help="spoken cues via macOS 'say', e.g. open,close (alternating)")
     ap.add_argument("--cue-every", type=float, default=2.0, help="seconds between cues (first cue after --still + 1 s)")
+    ap.add_argument("--words", help="word session: comma list (or 'digits'); each said --reps times in random order, "
+                                    "one every --cue-every s; sets --seconds")
+    ap.add_argument("--reps", type=int, default=3)
+    ap.add_argument("--tag", default="", help="added to the file name, e.g. digits_s01")
     a = ap.parse_args()
 
+    word_list = None
+    if a.words and not a.npz:
+        ws = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"] if a.words == "digits" \
+            else [w.strip() for w in a.words.split(",") if w.strip()]
+        word_list = list(np.random.default_rng().permutation(ws * a.reps))
+        a.seconds = a.still + 1.0 + len(word_list) * a.cue_every + 1.0
     if a.npz:
         d = np.load(a.npz)
         tags, words = d["tags"], d["words"]
@@ -85,16 +102,22 @@ def main():
         sched = [(1.0, CMD[a.mode] + a.level), (1.0 + a.seconds, "X")]
         print(f"Recording {total:.1f} s from {port}: 1 s silence, then chirps ({a.mode}, level {a.level}) ...")
         cue_times = []
-        if a.cues:
-            import subprocess
-            import threading
-
+        if word_list:
+            t_c = 1.0 + a.still + 1.0
+            for wd in word_list:
+                cue_times.append((t_c, wd))
+                t_c += a.cue_every
+        elif a.cues:
             words_c = a.cues.split(",")
             t_c, k = 1.0 + a.still + 1.0, 0
             while t_c < 1.0 + a.seconds - 0.5:
                 cue_times.append((t_c, words_c[k % len(words_c)]))
                 t_c += a.cue_every
                 k += 1
+        if cue_times:
+            import subprocess
+            import threading
+
             t_start = time.time()
 
             def speak():
@@ -104,7 +127,7 @@ def main():
             threading.Thread(target=speak, daemon=True).start()
         chunks, tags = capture(port, sched, total)
         words = np.concatenate(chunks)
-        out = Path("captures") / time.strftime("sonar_%Y%m%d_%H%M%S")
+        out = Path("captures") / (time.strftime("sonar_%Y%m%d_%H%M%S") + (f"_{a.tag}" if a.tag else ""))
         out.parent.mkdir(exist_ok=True)
         np.savez_compressed(out.with_suffix(".npz"), tags=tags, words=words,
                             cue_t=np.array([c[0] for c in cue_times]), cue_w=np.array([c[1] for c in cue_times]))

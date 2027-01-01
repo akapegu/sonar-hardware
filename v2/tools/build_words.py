@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+"""Cut word clips from cued v2 sonar sessions (sonar_capture.py --words ...) for training.
+
+Per capture: 200 kHz audio per mic, complex matched filter per band, 1000-sample frame grid with
+each path's direct peak found over the chirp period, crop 160 bins from 20 samples before the direct
+peak (about 0-27 cm extra path), then the v1 "enhanced" feature: |4-frame average now| minus
+|4-frame average 50 ms earlier|. One clip per cue, from CUE0 to CUE1 seconds after the cue.
+
+Usage:  python v2/tools/build_words.py captures/sonar_*_digits_b*.npz -o captures/digits_v2.npz
+Output: X (N, 4 paths, 160 bins, frames) float16, y (word), block (which capture), paths.
+"""
+import argparse
+import sys
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from sonar_capture import BANDS, FRAME, FS, chirp_ref, matched, pdm_to_200k  # noqa: E402
+
+PRE, BINS = 20, 160
+AVG, LAG = 4, 10
+CUE0, CUE1 = 0.2, 2.4          # clip window after each cue (s); 'say' starts ~0.3-0.5 s late
+PATHS = ["spk1->mic1", "spk1->mic2", "spk2->mic1", "spk2->mic2"]
+
+
+def features(path):
+    d = np.load(path)
+    tags, words = d["tags"], d["words"]
+    mask = tags[:, 4]
+    spp = 512
+    on = np.where(mask > 0)[0]
+    s0, s1 = (on[0] + 40) * spp, (on[-1] - 10) * spp
+    n_fr = (s1 - s0) // FRAME
+    x = [pdm_to_200k(words[m::2]) for m in range(2)]
+    crops = []
+    for b in (1, 2):
+        ref = chirp_ref(*BANDS[b])
+        for m in range(2):
+            y = matched(x[m], ref)
+            fr = np.abs(y[s0:s0 + n_fr * FRAME]).reshape(n_fr, FRAME)
+            dpk = int(np.argmax(fr[: min(n_fr, 400)].mean(0)))
+            idx = s0 + dpk - PRE + FRAME * np.arange(n_fr - 1)[:, None] + np.arange(BINS)[None, :]
+            crops.append(y[idx])                              # (frames, BINS) complex
+    C = np.stack(crops)                                       # (4, frames, BINS)
+    k = np.ones(AVG) / AVG
+    avg = np.apply_along_axis(lambda v: np.convolve(v, k, mode="full")[:len(v)], 1, C)  # causal 4-frame mean
+    E = np.zeros(C.shape, np.float32)
+    E[:, LAG:] = np.abs(avg[:, LAG:]) - np.abs(avg[:, :-LAG])
+    t_frame = (s0 - PRE) / FS + np.arange(C.shape[1]) / 200   # recording time (s) of each frame
+    cues = list(zip(d["cue_t"].astype(float), d["cue_w"].astype(str)))
+    return E, t_frame, cues
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("captures", nargs="+")
+    ap.add_argument("-o", "--out", required=True)
+    a = ap.parse_args()
+    X, Y, B = [], [], []
+    n = int(round((CUE1 - CUE0) * 200))
+    for bi, p in enumerate(sorted(a.captures)):
+        E, t, cues = features(p)
+        scale = np.percentile(np.abs(E), 99, axis=(1, 2), keepdims=True) + 1e-12   # per path, per capture
+        E = E / scale
+        for tc, w in cues:
+            i0 = int(np.searchsorted(t, tc + CUE0))
+            if i0 + n > E.shape[1]:
+                continue
+            X.append(E[:, i0:i0 + n, :].transpose(0, 2, 1).astype(np.float16))   # (4, BINS, frames)
+            Y.append(w)
+            B.append(bi)
+        print(f"{Path(p).name}: {sum(1 for b in B if b == bi)} clips")
+    np.savez_compressed(a.out, X=np.stack(X), y=np.array(Y), block=np.array(B), paths=np.array(PATHS))
+    print(f"saved {a.out}: X {np.stack(X).shape}")
+
+
+if __name__ == "__main__":
+    main()
