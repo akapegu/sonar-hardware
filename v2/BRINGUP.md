@@ -249,3 +249,18 @@ Silence floors match (both ones density 0.500, same noise PSD in every band), so
 Consequences:
 - With a healthy mic, the speaker-to-mic path at 4 cm and 70% FS gives 40–60 dB per 1 kHz band over the whole 22–55 kHz chirp band and stays above 15 dB up to about 90 kHz. The earlier band limits (about 65 kHz top, the 24–34 kHz dip) were limits of M1, not of the speakers.
 - M1 should be replaced too. No spare mics are left: order more SPH0641LU4H-1 and use the same shop and process that fitted the new M2.
+
+### Sonar mode on the glasses (31 Dec)
+
+The boards are now fitted in the printed frame: speaker board in the right rim pod, mic board (board 1, new M2) in the left rim pod with the sound holes open through notches in the pod, main board and Teensy in the left temple housing, hand-crossed mic cable taped along the rim. Speakers and mics are now about 7 cm apart, across the bridge.
+
+[`firmware/sonar_v2`](firmware/sonar_v2/sonar_v2.ino) plays 5 ms linear chirps back to back on both speakers at once (channel 1: 22–37 kHz, channel 2: 39–55 kHz; README section 7 item 9) while both mics stream; commands `S<lvl>` / `A<lvl>` / `B<lvl>` / `X`, same safety as `sweep_measure` (silent until commanded and whenever the port is closed, 70% cap, fades). [`tools/sonar_capture.py`](tools/sonar_capture.py) decimates the PDM by 16 to 200 kHz (1000 samples per chirp), matched-filters each mic with each band's chirp (four paths), aligns on the direct peak, and plots the echo profile and the change between chirps over 0–48 cm of extra path. On a synthetic signal the two bands are separated by about 37 dB.
+
+Glasses on the table, clean streams (0 missing packets, 0 FIFO errors, 0 DAC underruns):
+
+| Level | spk1→mic1 | spk1→mic2 | spk2→mic1 | spk2→mic2 |
+|---|---|---|---|---|
+| 12% FS, direct-path SNR | 2 dB | 25 dB | 11 dB | 31 dB |
+| 25% FS, direct-path SNR | 3 dB | 30 dB | 15 dB | 35 dB |
+
+At 25%, a hand waved 10–20 cm in front of the glasses shows clearly as moving echoes in both mic 2 paths (and faintly in spk2→mic1), and the profiles go still when the hand is withdrawn. Mic 1 (still the badly fitted original) gives almost nothing in the lower band. Next: worn test (still, then mouth open/close), then replace M1.
