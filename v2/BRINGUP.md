@@ -340,3 +340,15 @@ Five more sittings (6–10) after the M1 fix, same protocol (20 takes, 50% FS, g
 - Doubling the training data (180 clips from ten sittings, mic 2 paths only) lifts the mean to 63%, and to 71% if the first sitting of each day is left aside.
 - **The first sitting of each day is always the worst** (sitting 1: 30% then 25%; sitting 6: 30–40% then 35%). Likely the wearer warming up (mouthing style settles after the first 20 words) or the fit changing most at the first wear. A short warm-up sitting before recording, marked as practice, would test this.
 - Confusions: Nine ↔ Eight and Six ↔ Nine, as in v1.
+
+Six more sittings the same evening (11 = warm-up, then 12–16), all streams clean. Leave-one-sitting-out, 60 epochs, vote of 3 seeds:
+
+| Training data | Paths | Mean (chance 10%) | Sittings 12–16 |
+|---|---|---|---|
+| Sittings 6–16 (220 clips) | all four | **76.8%** ([results](results/press_p11_all4.json)) | 65 / 85 / 80 / 100 / 90% (84%) |
+| Sittings 6–16 | mic 2 only | 75.5% ([results](results/press_p11_mic2.json)) | 65 / 70 / 75 / 95 / 75% (76%) |
+| Sittings 1–16 (320 clips, two days) | mic 2 only | 71.2% ([results](results/press_p16_mic2.json)) | 75 / 70 / 70 / 90 / 70% (75%) |
+
+- More sittings from one day lift the four-path model from 60% to 77%; on the latest five sittings the four paths beat mic 2 alone by about 8 points (84 against 76%).
+- Adding the previous day's sittings (mic 2 only) does not help (71.2%): the fit or wearer changed between days more than more data can cover yet.
+- The warm-up sitting (11) scored 80%, so the weak first sittings of each day were not simply warm-up; sitting 6 (first after a long break) stays the weakest (30% four paths).
