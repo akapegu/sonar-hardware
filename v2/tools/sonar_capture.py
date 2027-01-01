@@ -69,22 +69,45 @@ def main():
     ap.add_argument("-s", "--seconds", type=float, default=10.0)
     ap.add_argument("--mode", default="both", choices=list(CMD))
     ap.add_argument("--npz")
+    ap.add_argument("--still", type=float, default=2.0, help="seconds of chirps at the start used as the 'still' baseline")
+    ap.add_argument("--cues", help="spoken cues via macOS 'say', e.g. open,close (alternating)")
+    ap.add_argument("--cue-every", type=float, default=2.0, help="seconds between cues (first cue after --still + 1 s)")
     a = ap.parse_args()
 
     if a.npz:
         d = np.load(a.npz)
         tags, words = d["tags"], d["words"]
+        cue_times = list(zip(d["cue_t"], d["cue_w"])) if "cue_t" in d else []
         out = Path(a.npz).with_suffix("")
     else:
         port = a.port or find_port()
         total = 1.0 + a.seconds + 0.3
         sched = [(1.0, CMD[a.mode] + a.level), (1.0 + a.seconds, "X")]
         print(f"Recording {total:.1f} s from {port}: 1 s silence, then chirps ({a.mode}, level {a.level}) ...")
+        cue_times = []
+        if a.cues:
+            import subprocess
+            import threading
+
+            words_c = a.cues.split(",")
+            t_c, k = 1.0 + a.still + 1.0, 0
+            while t_c < 1.0 + a.seconds - 0.5:
+                cue_times.append((t_c, words_c[k % len(words_c)]))
+                t_c += a.cue_every
+                k += 1
+            t_start = time.time()
+
+            def speak():
+                for tc, wd in cue_times:
+                    time.sleep(max(0.0, t_start + tc - time.time()))
+                    subprocess.Popen(["say", "-r", "220", wd])
+            threading.Thread(target=speak, daemon=True).start()
         chunks, tags = capture(port, sched, total)
         words = np.concatenate(chunks)
         out = Path("captures") / time.strftime("sonar_%Y%m%d_%H%M%S")
         out.parent.mkdir(exist_ok=True)
-        np.savez_compressed(out.with_suffix(".npz"), tags=tags, words=words)
+        np.savez_compressed(out.with_suffix(".npz"), tags=tags, words=words,
+                            cue_t=np.array([c[0] for c in cue_times]), cue_w=np.array([c[1] for c in cue_times]))
 
     seq, dw, fe, khz, mask, cc = tags.T
     gaps = int(np.sum(np.diff(seq) != 1))
@@ -153,7 +176,39 @@ def main():
         ax[r, 0].set_ylabel("extra path beyond direct (cm)")
     fig.tight_layout()
     fig.savefig(out.with_suffix(".png"), dpi=80)
-    print(f"saved {out.with_suffix('.npz')} and {out.with_suffix('.png')}")
+
+    # Slow movements (mouth): average 10 chirps (50 ms), compare with the still start.
+    from scipy.ndimage import uniform_filter1d
+
+    t0_rec = (on[0] + 40) * spp / FS          # recording time of frame 0 (s); cues are on the same clock
+    n_still = int(a.still * 200) - 40
+    fig2, ax2 = plt.subplots(2, 4, figsize=(18, 8), sharex=True)
+    print("\nChange vs the still start (50 ms average, 3-30 cm extra path), dB vs direct:")
+    for k, nm in enumerate(names):
+        P = paths[nm]
+        ref = np.abs(P[:, PRE]).mean()
+        Ps = uniform_filter1d(P.real, 10, axis=0) + 1j * uniform_filter1d(P.imag, 10, axis=0)
+        base = np.median(Ps[:max(n_still, 20)].real, 0) + 1j * np.median(Ps[:max(n_still, 20)].imag, 0)
+        D = np.abs(Ps - base)
+        t = t0_rec + np.arange(len(P)) / 200
+        ax2[0, k].imshow(20 * np.log10(D / ref + 1e-9).T, aspect="auto", vmin=-55, vmax=-15, cmap="viridis",
+                         extent=[t[0], t[-1], POST * C_CM_PER_SAMPLE, -PRE * C_CM_PER_SAMPLE])
+        ax2[0, k].set_title(f"{nm}: change vs still start")
+        e = 20 * np.log10(np.sqrt((D[:, PRE + 10:PRE + 180] ** 2).mean(1)) / ref + 1e-12)
+        ax2[1, k].plot(t, e, lw=0.8)
+        ax2[1, k].set_title(f"{nm}: change energy")
+        ax2[1, k].set_xlabel("recording time (s)")
+        ax2[1, k].grid(alpha=0.3)
+        for tc, wd in cue_times:
+            for r in range(2):
+                ax2[r, k].axvline(tc, color="r" if str(wd) == str(cue_times[0][1]) else "c", lw=0.9, ls="--")
+            ax2[1, k].text(tc, ax2[1, k].get_ylim()[1], str(wd), color="k", fontsize=8, va="top")
+        still = e[: max(n_still, 20)]
+        print(f"  {nm:12s} still {np.median(still):6.1f} dB   rest median {np.median(e[max(n_still, 20):]):6.1f} dB   max {e.max():6.1f} dB")
+    ax2[0, 0].set_ylabel("extra path beyond direct (cm)")
+    fig2.tight_layout()
+    fig2.savefig(str(out) + "_motion.png", dpi=80)
+    print(f"saved {out.with_suffix('.npz')}, {out.with_suffix('.png')} and {out}_motion.png")
 
 
 if __name__ == "__main__":

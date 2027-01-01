@@ -264,3 +264,10 @@ Glasses on the table, clean streams (0 missing packets, 0 FIFO errors, 0 DAC und
 | 25% FS, direct-path SNR | 3 dB | 30 dB | 15 dB | 35 dB |
 
 At 25%, a hand waved 10–20 cm in front of the glasses shows clearly as moving echoes in both mic 2 paths (and faintly in spk2→mic1), and the profiles go still when the hand is withdrawn. Mic 1 (still the badly fitted original) gives almost nothing in the lower band. Next: worn test (still, then mouth open/close), then replace M1.
+
+Worn, 25% FS, glasses on the head (no discomfort or audible sound reported):
+
+- Uncued run (still, then mouth open/close about 4 times): compared with a still baseline (chirps averaged over 50 ms), the mic 2 paths rise from −34 / −28 dB (still) to −24 / −19 dB (median while moving), with peaks at about 4.3, 6, 8 and 10 s. The chirp-to-chirp view alone is noise-limited (about −24 to −30 dB), because mouth movement is slow and its echoes are weak.
+- Cued run (`--cues open,close --cue-every 2 --still 3`, the Mac says "open"/"close" every 2 s): the change relative to the start drifts upward (the glasses or head shifted), so a drift-free measure was used: change of the 50 ms-averaged profile over 0.3 s, 3–30 cm extra path. **All six cues are followed by a movement peak 1.0–1.6 s later in both mic 2 paths** (speaker 1: 6.6, 8.3, 10.3, 12.3, 14.3, 16.0 s; speaker 2: 6.6, 8.0, 10.4, 12.1, 14.3, 15.9 s, for cues at 5, 7, 9, 11, 13, 15 s), 6–10 dB above the still level. The ~1.3 s lag is the `say` start-up plus reaction and movement time. Two smaller peaks in the "still" period (about 1.6 and 2.7 s) are the start-up edge and settling.
+
+So mouth opening and closing is detectable on the glasses with one good mic at 25% FS. Limits: only two of four paths work (M1), slow drift from the glasses moving, and the cue timing is approximate. Next: replace M1, try 35–50% FS, and record cued sessions for a first classifier.
