@@ -352,3 +352,19 @@ Six more sittings the same evening (11 = warm-up, then 12–16), all streams cle
 - More sittings from one day lift the four-path model from 60% to 77%; on the latest five sittings the four paths beat mic 2 alone by about 8 points (84 against 76%).
 - Adding the previous day's sittings (mic 2 only) does not help (71.2%): the fit or wearer changed between days more than more data can cover yet.
 - The warm-up sitting (11) scored 80%, so the weak first sittings of each day were not simply warm-up; sitting 6 (first after a long break) stays the weakest (30% four paths).
+
+### Why v2's echo pictures look different from v1's and from the papers (2 Jan)
+
+Compared on real recordings: v1 session s19 (digits, key press, 18–24 / 25–31 kHz, 100 kHz, plain correlation) against v2 sitting 15 (22–37 / 39–55 kHz, 200 kHz, complex envelope). Figures: [pictures](results/v1_vs_v2_pictures.png), [point spread and profiles](results/v1_vs_v2_psf_profiles.png); numbers: [contrast](results/v1_vs_v2_contrast.json), [column test](results/v1_vs_v2_column.json).
+
+What makes the pictures look different:
+1. **Processing.** v1 (like EchoSpeech and SoniSpeech) takes |plain correlation|, which keeps the carrier: every echo becomes fine horizontal fringes. v2 takes the complex envelope, which is smooth. The same v2 data processed v1-style shows the fringes again (right column of the figure).
+2. **Range detail.** One reflector spreads over 7.2 cm of path in v1 (6 kHz per band) and 2.6–2.9 cm in v2 (15–16 kHz). Features are 2.5× thinner in range. Range sidelobes are the same in both (−13.4 / −13.7 dB).
+3. **Reach.** v1's word bursts sit at 0–10 cm extra path; v2's fill 0–27 cm. It is not the frame moving: speaker 1's direct sound changes only 0.2–0.6 dB over 200 ms during words (v1: 1.5–3.8 dB), the changes at 2–8 cm and 15–27 cm are uncorrelated (−0.08 to 0.27), dividing each frame by its direct level changes nothing, and a Hann-windowed reference (lower sidelobes) changes contrast by only −1.2 to +1.8 dB. So they are real echoes from farther parts of the face (chin, jaw, throat) that v1 was too weak to see.
+
+Is the wider band a problem? Not on this evidence:
+- Movement contrast per word (90th percentile of the 20/50 ms feature inside a take against the quiet median) is **4–19 dB on v2** against **2–8 dB on v1**.
+- Splitting each v2 chirp into lower and upper halves: similar contrast (spk1→mic2 9.5 / 11.2 dB, spk2→mic2 18.5 / 17.5 dB). Only spk2→mic1 is weak in its upper half (6.2 / 3.8 dB), which is M1's weak 39–55 kHz response, not the band.
+- Speaker 2's direct sound wobbles more than speaker 1's (1.3–3.3 against 0.2–0.6 dB), as expected from a 6–9 mm wavelength. It is more sensitive to the mouth and also to small fit changes, which may be one reason sittings on different days transfer poorly.
+- v1-style plain correlation on v2 data gives 1.5–3 dB more contrast (the fringes follow sub-millimetre phase changes). `build_words.py --real` builds that variant; training it against the complex version is pending (RunPod had no GPUs in EU-RO-1).
+- Still open: cross-talk from speaker 1's harmonics (44–74 kHz) into speaker 2's band (the ch2 filter passes a same-level 2nd harmonic at −17 dB). It can't be separated with both speakers on; it needs a one-speaker capture (`sonar_capture.py --mode 1`).

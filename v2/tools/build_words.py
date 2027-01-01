@@ -30,7 +30,7 @@ PAD, PRESS_T = 0.3, 512        # key-press takes: 0.3 s either side, in a 2.56 s
 PATHS = ["spk1->mic1", "spk1->mic2", "spk2->mic1", "spk2->mic2"]
 
 
-def features(path):
+def features(path, real=False):
     d = np.load(path)
     tags, words = d["tags"], d["words"]
     mask = tags[:, 4]
@@ -42,6 +42,8 @@ def features(path):
     crops = []
     for b in (1, 2):
         ref = chirp_ref(*BANDS[b])
+        if real:                      # v1 / EchoSpeech style: plain correlation, keeps the carrier fringes
+            ref = np.real(ref)
         for m in range(2):
             y = matched(x[m], ref)
             fr = np.abs(y[s0:s0 + n_fr * FRAME]).reshape(n_fr, FRAME)
@@ -63,6 +65,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("captures", nargs="+")
     ap.add_argument("-o", "--out", required=True)
+    ap.add_argument("--real", action="store_true", help="plain (real) correlation as in v1, instead of the complex envelope")
     a = ap.parse_args()
     X, Y, B, S = [], [], [], []
     press = {"_press_" in Path(p).name for p in a.captures}
@@ -71,7 +74,7 @@ def main():
     press = press.pop()
     n = PRESS_T if press else int(round((CUE1 - CUE0) * 200))
     for bi, p in enumerate(sorted(a.captures)):
-        E, t, cues = features(p)
+        E, t, cues = features(p, a.real)
         scale = np.percentile(np.abs(E), 99, axis=(1, 2), keepdims=True) + 1e-12   # per path, per capture
         E = E / scale
         for tc, w, te in cues:

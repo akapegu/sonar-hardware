@@ -1,0 +1,74 @@
+{
+ "v1 spk0->mic1": {
+  "direct_change_words_db": 1.56,
+  "direct_change_quiet_db": 2.92,
+  "near_far_corr_words": 0.18,
+  "first_component_share": 0.31,
+  "contrast_live_after_direct_norm": 8.300000190734863,
+  "contrast_live": 8.300000190734863,
+  "contrast_live_hann_ref": 8.399999618530273
+ },
+ "v1 spk0->mic2": {
+  "direct_change_words_db": 1.92,
+  "direct_change_quiet_db": 2.36,
+  "near_far_corr_words": 0.13,
+  "first_component_share": 0.41,
+  "contrast_live_after_direct_norm": 7.0,
+  "contrast_live": 7.599999904632568,
+  "contrast_live_hann_ref": 8.300000190734863
+ },
+ "v1 spk1->mic1": {
+  "direct_change_words_db": 3.77,
+  "direct_change_quiet_db": 4.97,
+  "near_far_corr_words": 0.33,
+  "first_component_share": 0.2,
+  "contrast_live_after_direct_norm": 4.900000095367432,
+  "contrast_live": 2.4000000953674316,
+  "contrast_live_hann_ref": 3.0
+ },
+ "v1 spk1->mic2": {
+  "direct_change_words_db": 3.39,
+  "direct_change_quiet_db": 5.44,
+  "near_far_corr_words": 0.61,
+  "first_component_share": 0.46,
+  "contrast_live_after_direct_norm": 0.8999999761581421,
+  "contrast_live": 3.9000000953674316,
+  "contrast_live_hann_ref": 3.0999999046325684
+ },
+ "v2 spk1->mic1": {
+  "direct_change_words_db": 0.47,
+  "direct_change_quiet_db": 0.23,
+  "near_far_corr_words": -0.08,
+  "first_component_share": 0.48,
+  "contrast_live_after_direct_norm": 9.199999809265137,
+  "contrast_live": 9.300000190734863,
+  "contrast_live_hann_ref": 9.800000190734863
+ },
+ "v2 spk1->mic2": {
+  "direct_change_words_db": 0.57,
+  "direct_change_quiet_db": 0.18,
+  "near_far_corr_words": -0.04,
+  "first_component_share": 0.46,
+  "contrast_live_after_direct_norm": 9.600000381469727,
+  "contrast_live": 8.800000190734863,
+  "contrast_live_hann_ref": 7.599999904632568
+ },
+ "v2 spk2->mic1": {
+  "direct_change_words_db": 3.31,
+  "direct_change_quiet_db": 1.77,
+  "near_far_corr_words": 0.27,
+  "first_component_share": 0.42,
+  "contrast_live_after_direct_norm": 4.599999904632568,
+  "contrast_live": 4.0,
+  "contrast_live_hann_ref": 5.800000190734863
+ },
+ "v2 spk2->mic2": {
+  "direct_change_words_db": 1.92,
+  "direct_change_quiet_db": 1.31,
+  "near_far_corr_words": 0.12,
+  "first_component_share": 0.53,
+  "contrast_live_after_direct_norm": 19.799999237060547,
+  "contrast_live": 18.700000762939453,
+  "contrast_live_hann_ref": 17.5
+ }
+}

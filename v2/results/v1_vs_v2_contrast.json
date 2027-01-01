@@ -1,0 +1,98 @@
+{
+ "v1 spk0->mic1 | as built": {
+  "live": 8.300000190734863,
+  "slow": 3.5
+ },
+ "v1 spk0->mic1 | complex (v2-style)": {
+  "live": 9.399999618530273,
+  "slow": 4.5
+ },
+ "v1 spk0->mic2 | as built": {
+  "live": 7.599999904632568,
+  "slow": 4.800000190734863
+ },
+ "v1 spk0->mic2 | complex (v2-style)": {
+  "live": 6.800000190734863,
+  "slow": 6.199999809265137
+ },
+ "v1 spk1->mic1 | as built": {
+  "live": 2.4000000953674316,
+  "slow": 0.5
+ },
+ "v1 spk1->mic1 | complex (v2-style)": {
+  "live": 4.900000095367432,
+  "slow": 3.299999952316284
+ },
+ "v1 spk1->mic2 | as built": {
+  "live": 3.9000000953674316,
+  "slow": 2.0
+ },
+ "v1 spk1->mic2 | complex (v2-style)": {
+  "live": 7.0,
+  "slow": 5.0
+ },
+ "v2 spk1->mic1 | as built": {
+  "live": 9.300000190734863,
+  "slow": 16.600000381469727
+ },
+ "v2 spk1->mic1 | real corr (v1-style)": {
+  "live": 10.800000190734863,
+  "slow": 18.299999237060547
+ },
+ "v2 spk1->mic1 | lower half of band": {
+  "live": 10.199999809265137,
+  "slow": 16.600000381469727
+ },
+ "v2 spk1->mic1 | upper half of band": {
+  "live": 8.600000381469727,
+  "slow": 14.800000190734863
+ },
+ "v2 spk1->mic2 | as built": {
+  "live": 8.800000190734863,
+  "slow": 16.299999237060547
+ },
+ "v2 spk1->mic2 | real corr (v1-style)": {
+  "live": 10.800000190734863,
+  "slow": 18.700000762939453
+ },
+ "v2 spk1->mic2 | lower half of band": {
+  "live": 9.5,
+  "slow": 17.700000762939453
+ },
+ "v2 spk1->mic2 | upper half of band": {
+  "live": 11.199999809265137,
+  "slow": 19.5
+ },
+ "v2 spk2->mic1 | as built": {
+  "live": 4.0,
+  "slow": 9.600000381469727
+ },
+ "v2 spk2->mic1 | real corr (v1-style)": {
+  "live": 4.400000095367432,
+  "slow": 9.100000381469727
+ },
+ "v2 spk2->mic1 | lower half of band": {
+  "live": 6.199999809265137,
+  "slow": 16.399999618530273
+ },
+ "v2 spk2->mic1 | upper half of band": {
+  "live": 3.799999952316284,
+  "slow": 7.0
+ },
+ "v2 spk2->mic2 | as built": {
+  "live": 18.700000762939453,
+  "slow": 19.0
+ },
+ "v2 spk2->mic2 | real corr (v1-style)": {
+  "live": 21.5,
+  "slow": 19.600000381469727
+ },
+ "v2 spk2->mic2 | lower half of band": {
+  "live": 18.5,
+  "slow": 19.200000762939453
+ },
+ "v2 spk2->mic2 | upper half of band": {
+  "live": 17.5,
+  "slow": 15.899999618530273
+ }
+}
