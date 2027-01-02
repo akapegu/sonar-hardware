@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sonar v2.7 · Actual size fit check</title>
+<style>
+@page{size:auto;margin:10mm}
+body{margin:0;background:#f0f3f4;color:#192832;font-family:Arial,sans-serif}
+aside{max-width:680px;margin:20px auto;padding:0 16px;font-size:15px;line-height:1.45}
+button{font:inherit;background:#185d55;color:white;border:none;border-radius:7px;padding:8px 18px;margin:0 10px 6px 0;cursor:pointer}
+svg{display:block;width:174mm;max-width:100%;height:auto;margin:0 auto 20px;background:white}
+text{font-family:Arial,sans-serif;font-size:3.4px;fill:#162a34}
+.head{font-size:5.7px;font-weight:bold}.label{font-weight:bold}.small{font-size:3.1px}
+line,path{stroke:#162a34;stroke-width:.32;fill:none;stroke-linejoin:round}
+.shape{fill:#dcebe7;fill-rule:evenodd;stroke:#164c48;stroke-width:.4}
+.case{fill:#e9ecef;fill-rule:evenodd}
+.dash{stroke-dasharray:1.5 1.3;stroke-width:.24}
+@media print{body{background:white}aside{display:none}svg{width:174mm;height:246mm;max-width:none;margin:0 auto}}
+</style></head>
+<body><aside><button type="button" onclick="window.print()">Print at 100%</button>Use portrait A4 or US Letter. Choose actual size and turn off headers and footers. Verify the 50 mm line with a ruler. The screen view scales to fit.</aside>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 174 246" role="img" aria-label="Sonar v2.7, side and top views at actual scale when printed at 100 percent">
+<text class="head" x="7" y="9">Sonar v2.7</text><text x="7" y="15">Ear fit · 137 mm front</text>
+<text x="141" y="7" text-anchor="middle" class="label">Check this line measures 50 mm</text>
+<path d="M116 10V14 M116 12H166 M166 10V14"/>
+<text x="7" y="24" class="label">01   Left side</text><text x="45" y="24">Align the front edges. Compare where the arms turn down.</text>
+<g transform="translate(12.9 51)">
+<path class="shape" d="@SIDE@"/><path class="case" d="@COVER@"/><path class="dash" d="@OLD@"/>
+</g>
+<path class="dash" d="M11 27V75"/><path d="M11 75H16"/><text x="18" y="76">Front</text>
+<path class="dash" d="M88 75H99"/><text x="102" y="76">Previous tip (v2.6)</text>
+<text x="7" y="86" class="label">02   From above</text><text x="45" y="86">Centre the bridges. Compare the inside width and tip spacing.</text>
+<g transform="translate(81 92)">
+<path class="shape" d="@PLAN@"/><path class="case" d="@CASE@"/>
+<path class="dash" d="M0 0V140"/>
+<path d="M-62.2 56.1V60.1 M-62.2 58.1H-18 M18 58.1H62.2 M62.2 56.1V60.1"/>
+<path d="M-61.5 96.1V100.1 M-61.5 98.1H-18 M18 98.1H61.5 M61.5 96.1V100.1"/>
+<g text-anchor="middle">
+<rect x="-17" y="52" width="34" height="13" fill="white"/>
+<text y="57" class="label">124.4 mm</text><text class="small" y="62">60 mm back</text>
+<rect x="-17" y="92" width="34" height="13" fill="white"/>
+<text y="97" class="label">123.0 mm</text><text class="small" y="102">100 mm back</text>
+</g></g>
+<text x="7" y="239" class="small">Use a comfortable pair with the arms open and relaxed. A sharp mismatch at the bend is a reason to revise</text>
+<text x="7" y="244" class="small">the design before ordering. This outline cannot predict clamping force or the tilt of the loaded frame.</text>
+</svg></body></html>

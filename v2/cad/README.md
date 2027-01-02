@@ -1,5 +1,23 @@
 # v2 frame
 
+## v2.8 reinforced frame
+
+[Print-shop ZIP](Sonar-v2.8-print-shop.zip) · [Full kit](Sonar-v2.8-reinforced.zip) · [3D inspector](concepts/viewer_v28/index.html) · [Fit and assembly guide](concepts/print_v28/PRINT.md)
+
+Use the matching v2.8 frame and lid for MJF PA12-HP. Both retain the v2.7 fit around the head and the 87 mm slot spacing. The wire grooves, lower corners, board pockets and electronics housing have extra support. Choose **Inspect → Compare wire grooves** for matching brow sections. Check the new print-service heatmap before ordering. The physical fit and durability still need testing.
+
+## v2.7 ear-fit prototype
+
+[Compare the ear bends in 3D](concepts/viewer_v27/index.html) · [Life-size paper outline](concepts/print_v27/Fit-check.html) · [Print and balance guide](concepts/print_v27/PRINT.md) · [Two-part kit](Sonar-v2.7-ear-fit.zip)
+
+The 137 mm frame width, nose pads and tray carry over from v2.6. The mic and speaker slots move 5 mm inward on each side, restoring the v2.5 spacing of 87 mm across the bridge. The outer corners now curve up from the board supports into the rims. Choose **Mic corner** or **Speaker corner** in the inspector for a close-up. Both tips finish 12.3 mm farther forward and 9.7 mm lower, with a gradual inward turn. A vented lid and a broader right arm reduce the difference in plastic weight. The right arm has a flat outer face for an optional removable strip. There is no added weight in the kit. Compare the outline with comfortable glasses before ordering. Loaded balance, ear fit and durability still need physical validation.
+
+## v2.6 one-piece prototype
+
+[Print kit](Sonar-v2.6-unibody.zip) · [3D inspector](concepts/viewer_v26/index.html) · [Fit and print guide](concepts/print_v26/PRINT.md)
+
+The [137 mm frame](concepts/print_v26/1_unibody.stl) is 10 mm wider than v2.5 and includes both arms and the carrier tray. The [removable lid](concepts/print_v26/2_housing_lid.stl) is unchanged from v2.5. Both boards have open undersides and retain the cheek-side tape strips. The bridge and arm roots have extra material. Check the internal arm gap and cable reach before printing. This revision has been checked in CAD and awaits a physical fit and flex test.
+
 ## Print v2.5
 
 [Download the complete print kit](https://github.com/akapegu/sonar-hardware/raw/main/v2/cad/Sonar-v2.5-slim-frame.zip) and follow the [assembly guide](concepts/print_v25/PRINT.md). Open `Sonar-v2.5.html` from the extracted ZIP in a browser. The orange tape markers are visual guides only.

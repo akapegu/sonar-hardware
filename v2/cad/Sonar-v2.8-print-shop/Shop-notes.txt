@@ -1,0 +1,24 @@
+SONAR v2.8   |   MJF PA12-HP NYLON   |   MILLIMETRES
+
+Please print one of each at 100% scale, natural gray, no extra finish.
+The dimensions below are the bounding boxes in the supplied orientation.
+
+1_unibody_v28.stl       136.96 x 140.45 x 44.66   Keep in one piece
+2_housing_lid_v28.stl    26.00 x  87.00 x 17.80   Separate cover
+
+Choose a build orientation that limits twist in the long arms. Please flag
+any wall or fit concerns before printing. Do not rescale, fill channels or
+automatically thicken walls. The slots and small shelves are functional.
+
+Please remove powder from both lower slots, all wire grooves, screw holes
+and vents. Keep the following features clear and preserve all seating faces.
+
+  Sensor slots   22.56 wide x 1.26 high. A flat 22 x 7 x 0.80 board
+                 slides in from the rear and rests on both end shelves.
+  Side tray      20.50 between guides. With the lid seated, the rail to
+                 lid gap is 2.00 for a 1.60 board.
+  Screw holes    1.70 pilot and 2.30 clearance. Leave the holes untapped
+                 and preserve the countersinks.
+
+Please check the frame for twist and the lid for flush seating and hole
+alignment. Ship both parts loose. No fasteners or assembly required.

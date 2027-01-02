@@ -1,0 +1,29 @@
+SONAR v2.7   /   TWO-PART PROTOTYPE   /   ALL DIMENSIONS IN MILLIMETRES
+
+Please quote one of each, in unfilled SLS PA11 nylon at 100% scale.
+If PA11 is unavailable, please quote unfilled SLS PA12 as an alternative.
+
+1_unibody.stl       136.96 x 140.45 x 43.45    Keep the frame in one piece.
+2_housing_lid.stl    26.00 x  87.00 x 17.80    Print separately.
+
+These are the bounding boxes in the supplied orientation. Please choose
+the build orientation to minimize twist and preserve the narrow slots.
+Use normal process compensation. Keep the finished dimensions as drawn.
+
+Please confirm before printing that the following features can be kept
+open and functional. Flag any likely fit issues before changing geometry.
+
+  Lower rims     Both slots are 22.50 wide x 1.05 high for 22 x 7 x 0.80
+                 boards. Keep the rear entries clear. Preserve the small
+                 shelves at both ends of each opening.
+  Side tray      The closed tray has 1.80 between the rails and lid ribs
+                 for a 1.60 board. Guide spacing is 20.50 for a 20 board.
+  Fasteners      Three pairs of holes. Preserve the 1.70 pilot bores,
+                 2.30 clearance bores and countersinks. Leave untapped.
+
+Please depowder the grooves, slots, holes and vents. Lightly deburr the
+skin-contact surfaces. Avoid aggressive polishing, filler or coatings.
+Before shipping, check for twist, verify that a flat 22 x 7 x 0.80 gauge
+can slide into both lower slots from behind, and confirm that the lid
+seats flush with its three screw holes aligned. No hardware or assembly
+required.
