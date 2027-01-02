@@ -366,5 +366,23 @@ Is the wider band a problem? Not on this evidence:
 - Movement contrast per word (90th percentile of the 20/50 ms feature inside a take against the quiet median) is **4–19 dB on v2** against **2–8 dB on v1**.
 - Splitting each v2 chirp into lower and upper halves: similar contrast (spk1→mic2 9.5 / 11.2 dB, spk2→mic2 18.5 / 17.5 dB). Only spk2→mic1 is weak in its upper half (6.2 / 3.8 dB), which is M1's weak 39–55 kHz response, not the band.
 - Speaker 2's direct sound wobbles more than speaker 1's (1.3–3.3 against 0.2–0.6 dB), as expected from a 6–9 mm wavelength. It is more sensitive to the mouth and also to small fit changes, which may be one reason sittings on different days transfer poorly.
-- v1-style plain correlation on v2 data gives 1.5–3 dB more contrast (the fringes follow sub-millimetre phase changes). `build_words.py --real` builds that variant; training it against the complex version is pending (RunPod had no GPUs in EU-RO-1).
+- v1-style plain correlation on v2 data gives 1.5–3 dB more contrast (the fringes follow sub-millimetre phase changes). Trained on 21 sittings it wins, 89.5% against 85.2% (next section), and is now the default.
 - Still open: cross-talk from speaker 1's harmonics (44–74 kHz) into speaker 2's band (the ch2 filter passes a same-level 2nd harmonic at −17 dB). It can't be separated with both speakers on; it needs a one-speaker capture (`sonar_capture.py --mode 1`).
+
+### Ten more key-press sittings; v1-style processing becomes the default (2 Jan)
+
+Sittings 17–26 the next evening (17 = first of the day), 20 digits each at 50% FS, all streams clean. Leave-one-sitting-out over sittings 6–26 (420 clips, two days), 60 epochs, vote of 3 seeds, one RTX 4090 pod per run:
+
+| Training data | Processing | Paths | Mean (chance 10%) | Sittings 6–16 | Sittings 17–26 |
+|---|---|---|---|---|---|
+| Sittings 6–26 | **plain correlation (v1 style)** | all four | **89.5%** ([results](results/press_p21_real_all4.json)) | 92.7% | 86.0% |
+| Sittings 6–26 | complex envelope | all four | 85.2% ([results](results/press_p21_all4.json)) | 86.8% | 83.5% |
+| Sittings 6–26 | complex envelope | mic 2 only | 79.8% ([results](results/press_p21_mic2.json)) | | |
+| Sittings 17–26 only | complex envelope | all four | 73.0% ([results](results/press_today_all4.json)) | | |
+
+- **More sittings help most**: the same four-path model goes from 76.8% (11 sittings) to 85.2% (21), and sittings from two days now mix well. Trained on one day's 10 sittings alone it reaches only 73%.
+- **v1-style plain correlation beats the complex envelope by 4.3 points** and is never more than 5 points behind on any sitting. It rescues the weakest sitting (6: 45% → 90%). The fringes follow sub-millimetre movement, as the contrast test suggested. `build_words.py` and `live_server.py` now use it by default (`--complex` for the old way).
+- Both mics matter: four paths beat mic 2 alone by 5 points.
+- First sitting of the day is still the weakest (17: 65–70%), and the last one dropped too (26: 60% complex, 80% v1 style), probably tiredness or the fit shifting.
+- Confusions (v1 style): Six → Eight / Nine (4 each), Three → One (6), Two → Four (4).
+

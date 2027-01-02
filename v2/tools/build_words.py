@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Cut word clips from cued v2 sonar sessions (sonar_capture.py --words ...) for training.
 
-Per capture: 200 kHz audio per mic, complex matched filter per band, 1000-sample frame grid with
+Per capture: 200 kHz audio per mic, plain (real) matched filter per band as in v1 (it keeps the
+carrier fringes; --complex for the envelope), 1000-sample frame grid with
 each path's direct peak found over the chirp period, crop 160 bins from 20 samples before the direct
 peak (about 0-27 cm extra path), then the v1 "enhanced" feature: |4-frame average now| minus
 |4-frame average 50 ms earlier|. One clip per cue, from CUE0 to CUE1 seconds after the cue.
@@ -30,7 +31,7 @@ PAD, PRESS_T = 0.3, 512        # key-press takes: 0.3 s either side, in a 2.56 s
 PATHS = ["spk1->mic1", "spk1->mic2", "spk2->mic1", "spk2->mic2"]
 
 
-def features(path, real=False):
+def features(path, real=True):
     d = np.load(path)
     tags, words = d["tags"], d["words"]
     mask = tags[:, 4]
@@ -65,7 +66,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("captures", nargs="+")
     ap.add_argument("-o", "--out", required=True)
-    ap.add_argument("--real", action="store_true", help="plain (real) correlation as in v1, instead of the complex envelope")
+    ap.add_argument("--complex", action="store_true", help="complex envelope instead of v1-style plain (real) correlation")
     a = ap.parse_args()
     X, Y, B, S = [], [], [], []
     press = {"_press_" in Path(p).name for p in a.captures}
@@ -74,7 +75,7 @@ def main():
     press = press.pop()
     n = PRESS_T if press else int(round((CUE1 - CUE0) * 200))
     for bi, p in enumerate(sorted(a.captures)):
-        E, t, cues = features(p, a.real)
+        E, t, cues = features(p, not a.complex)
         scale = np.percentile(np.abs(E), 99, axis=(1, 2), keepdims=True) + 1e-12   # per path, per capture
         E = E / scale
         for tc, w, te in cues:

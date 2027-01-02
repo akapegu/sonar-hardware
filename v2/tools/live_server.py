@@ -6,7 +6,8 @@ profile is changing right now (red = stronger than 50 ms ago, blue = weaker), ov
 Press Enter on the page to start or stop the chirps.
 
 Processing (streaming, same maths as tools/sonar_capture.py): raw PDM -> 200 kHz (one sample per
-16-bit word), complex matched filter per band (22-37 and 39-55 kHz), 1000-sample frame grid found
+16-bit word), plain (real) matched filter per band as in v1 (22-37 and 39-55 kHz; --complex for
+the envelope instead), 1000-sample frame grid found
 from the direct peak of each path over the first second, crop 0..~27 cm of extra path, 4-frame
 (20 ms) coherent average, |now| - |50 ms ago|.
 
@@ -44,6 +45,7 @@ HDR = struct.Struct("<4sIIIIIHHBBH")
 MAGIC = b"SNR1"
 PRE, BINS = 20, 160            # crop: 20 samples before the direct peak, 160 bins (0.8 ms, ~27 cm extra path)
 AVG, LAG = 4, 10               # 20 ms coherent average, 50 ms difference (200 frames/s)
+REAL = True                    # plain correlation (v1 style, keeps carrier fringes): 89.5% vs 85.2% on digits (21 sittings)
 KEEP = 1200                    # 6 s shown
 SKIP_S, CAL_S = 0.25, 1.0      # ignore the fade-in, then find the direct peaks over 1 s
 LEVELS = {"12": "2", "25": "3", "35": "4", "50": "5", "70": "6"}
@@ -61,7 +63,8 @@ class Live:
 
     def __init__(self):
         self.lock = threading.Lock()
-        self.refc = [np.conj(chirp_ref(*BANDS[b])[::-1]) for b in (1, 2)]
+        refs = [chirp_ref(*BANDS[b]) for b in (1, 2)]
+        self.refc = [np.conj((np.real(r) if REAL else r)[::-1]) for r in refs]
         self.reset()
 
     def reset(self):
@@ -452,7 +455,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("-p", "--port")
     ap.add_argument("--http", type=int, default=8780)
+    ap.add_argument("--complex", action="store_true", help="complex envelope instead of v1-style plain correlation")
     a = ap.parse_args()
+    global REAL
+    REAL = not a.complex
     dev = Device(a.port or find_port())
     Handler.dev = dev
     print(f"live echo picture: open http://localhost:{a.http}  (Enter on the page starts/stops the chirps)")
